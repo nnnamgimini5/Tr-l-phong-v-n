@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Trợ Lý AI" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="description" content="Trợ Lý Chuyên Gia AI – Phỏng Vấn Cấp Cao, Tư Vấn Hiện Trường Xây Dựng & Đọc Hồ Sơ Đa Phương Tiện." />
+  <meta name="description" content="Trợ Lý Chuyên Gia AI v2 – Phỏng Vấn Cấp Cao Đa Giọng Nói Nam/Nữ, Tư Vấn Hiện Trường Xây Dựng & Đọc Hồ Sơ Đa Phương Tiện." />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -119,7 +119,7 @@
 
     .brand-sub {
       font-size: 11px;
-      opacity: 0.82;
+      opacity: 0.84;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -277,6 +277,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .muted { color: var(--text-muted); font-size: 13px; }
@@ -405,6 +406,97 @@
       background: var(--primary-soft);
     }
 
+    /* Gender Voice Toggle Box */
+    .voice-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .gender-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 6px 0;
+    }
+
+    .gender-btn {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .gender-btn.active-male {
+      border-color: #1d4ed8;
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .gender-btn.active-female {
+      border-color: #be185d;
+      background: #fce7f3;
+      color: #831843;
+    }
+
+    body.stealth-mode .gender-btn.active-male {
+      border-color: #3b82f6;
+      background: #101924;
+      color: #93c5fd;
+    }
+
+    body.stealth-mode .gender-btn.active-female {
+      border-color: #9d174d;
+      background: #1f0d15;
+      color: #f9a8d4;
+    }
+
+    .panelist-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .panelist-info {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-male {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-female {
+      background: #fce7f3;
+      color: #9d174d;
+    }
+
+    body.stealth-mode .badge-male,
+    body.stealth-mode .badge-female {
+      background: #1a1f29;
+      color: #9ca3af;
+    }
+
     /* Transcript Box */
     .transcript-box {
       background: var(--surface-alt);
@@ -466,6 +558,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .whisper-pill {
@@ -731,7 +824,7 @@
     <header class="app-header">
       <div class="brand-wrap">
         <div class="brand-title" id="headerAppTitle">Trợ Lý Chuyên Gia AI – Phỏng Vấn &amp; Hiện Trường</div>
-        <div class="brand-sub" id="headerActiveRole">PM – Giám đốc Quản lý Dự án • Tập đoàn Novaland</div>
+        <div class="brand-sub" id="headerActiveRole">PM – Giám đốc Quản lý Dự án • Tập đoàn Novaland • 👨 Giọng Nam</div>
       </div>
       <div class="header-actions">
         <button type="button" id="btnEmergencyMute" class="btn-header btn-mute" title="Tắt tiếng khẩn cấp">🔇 Tắt loa</button>
@@ -751,7 +844,7 @@
 
   <!-- COMPACT LIVE STATUS BAR -->
   <div class="status-strip">
-    <div id="globalStatusText"><span class="status-dot" id="globalStatusDot"></span>Sẵn sàng (Offline Core + Gemini)</div>
+    <div id="globalStatusText"><span class="status-dot" id="globalStatusDot"></span>Sẵn sàng (v2 Đa giọng • Offline Core)</div>
     <div class="btn-row" style="gap:4px;">
       <button type="button" id="btnInstallPWA" class="btn btn-sm btn-primary hidden">📲 Cài App</button>
       <span class="badge" id="activeModelBadge">Chưa gắn API Key</span>
@@ -769,7 +862,10 @@
       <div class="card">
         <div class="card-title">
           <span>🎧 Chế độ nhận tư vấn (1 chạm)</span>
-          <span class="badge" id="micInterlockBadge">🔓 Micro sẵn sàng</span>
+          <div class="btn-row" style="gap:4px;">
+            <button type="button" id="btnQuickCandVoice" class="btn btn-sm" title="Chuyển nhanh giọng Ứng viên cho vị trí hiện tại">👨 Ứng viên: Nam</button>
+            <span class="badge" id="micInterlockBadge">🔓 Micro sẵn sàng</span>
+          </div>
         </div>
         <div class="mode-grid" id="audioModeGroup">
           <button type="button" class="mode-btn active" data-mode="earbud">
@@ -942,16 +1038,16 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 3: DIỄN TẬP PHỎNG VẤN THỰC CHIẾN 06 VÒNG (PM NOVALAND)      -->
+    <!-- TAB 3: DIỄN TẬP PHỎNG VẤN THỰC CHIẾN 06 VÒNG – ĐA GIỌNG NAM/NỮ -->
     <!-- ================================================================ -->
     <section id="tab-practice" class="tab-panel">
       <div class="card">
         <div class="card-title">
-          <span>🎭 Phòng Diễn Tập Phỏng Vấn Thực Chiến</span>
+          <span>🎭 Phòng Diễn Tập Hội Đồng Đa Giọng (Nam/Nữ)</span>
           <button type="button" id="btnGenNewQuestion" class="btn btn-sm btn-accent">🎲 AI tạo câu hóc búa mới</button>
         </div>
         <p class="small muted" style="margin:0 0 8px;">
-          Nạp sẵn <strong>06 vòng thực chiến PM – Tập đoàn Novaland</strong> (chạy Offline 100%). Bấm <strong>"🎲 AI tạo câu hóc búa mới"</strong> để AI sinh câu hỏi theo đúng Vai trò + Tập đoàn + CV của bạn.
+          Nạp sẵn <strong>06 vòng thực chiến PM – Novaland</strong> với <strong>06 Giám khảo Nam/Nữ giọng khác nhau</strong> (chạy Offline 100%). Đáp án mẫu tự phát bằng giọng Ứng viên (Nam/Nữ) bạn chọn cho từng chức danh.
         </p>
 
         <div class="round-pills" id="practiceRoundPills"></div>
@@ -961,6 +1057,23 @@
             <span id="prDomainBadge">Vòng 1 • Tình huống dự án thực tế</span>
             <span class="badge" id="prDifficultyBadge">Cấp Giám đốc PM</span>
           </div>
+
+          <!-- Panelist Persona & Voice Selector -->
+          <div class="panelist-bar">
+            <div class="panelist-info" id="prPanelistInfo">
+              <span>👨‍💼 Ông Trần Minh Quân – GĐ Tài chính</span>
+              <span class="badge badge-male" id="prPanelistToneBadge">Nam trầm</span>
+            </div>
+            <select id="selRoundPanelistVoice" style="width:auto;padding:4px 8px;font-size:12px;" title="Đổi giọng Giám khảo cho vòng này">
+              <option value="0">👨 Nam trầm (GĐ Tài chính)</option>
+              <option value="1">👩 Nữ rõ ràng (Trưởng ban Pháp lý)</option>
+              <option value="2">👨 Nam dứt khoát (GĐ Kỹ thuật)</option>
+              <option value="3">👩 Nữ sắc sảo (Trưởng ban QS)</option>
+              <option value="4">👨 Nam nghiêm khắc (GĐ Thi công)</option>
+              <option value="5">👩 Nữ ấm áp (Phó TGĐ Vận hành)</option>
+            </select>
+          </div>
+
           <div id="prQuestionText" style="font-weight:700;font-size:15px;margin-bottom:8px;"></div>
           <div class="btn-row">
             <button type="button" id="btnHearPanelQ" class="btn btn-sm btn-primary">🔊 Nghe Hội đồng hỏi</button>
@@ -973,6 +1086,7 @@
         <div class="btn-row" style="margin-bottom:6px;">
           <button type="button" id="btnPrRecord" class="btn btn-accent btn-sm">🎙️ Trả lời thử bằng Micro</button>
           <button type="button" id="btnPrClear" class="btn btn-sm">🗑️ Xóa</button>
+          <button type="button" id="btnPrSwitchCandVoice" class="btn btn-sm" style="margin-left:auto;">👨 Giọng Ứng viên: Nam</button>
         </div>
         <textarea id="prUserAnswer" rows="4" placeholder="Bấm Micro để tập trả lời như đang ngồi trước Hội đồng, sau đó bấm Chấm điểm..."></textarea>
 
@@ -990,7 +1104,7 @@
           </div>
           <div class="verbatim-box pre-answer" id="prGradeDetail"></div>
           <div class="btn-row" style="margin-top:8px;">
-            <button type="button" id="btnSpeakGrade" class="btn btn-sm btn-primary">🔊 Nghe nhận xét</button>
+            <button type="button" id="btnSpeakGrade" class="btn btn-sm btn-primary">🔊 Nghe Giám khảo nhận xét</button>
             <button type="button" id="btnCopyGrade" class="btn btn-sm">📋 Copy bài sửa</button>
           </div>
         </div>
@@ -1001,7 +1115,7 @@
           <div id="prModelAnswer" class="pre-answer" style="margin-top:6px;"></div>
           <div id="prLegalTags" class="small muted" style="margin-top:8px;font-weight:700;"></div>
           <div class="btn-row" style="margin-top:8px;">
-            <button type="button" id="btnSpeakModelAnswer" class="btn btn-sm btn-primary">🔊 Nghe câu trả lời chuẩn</button>
+            <button type="button" id="btnSpeakModelAnswer" class="btn btn-sm btn-primary">🔊 Nghe câu trả lời chuẩn (Giọng Ứng viên)</button>
             <button type="button" id="btnCopyModelAnswer" class="btn btn-sm">📋 Copy đáp án</button>
           </div>
         </details>
@@ -1009,7 +1123,7 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 4: HỒ SƠ & VAI TRÒ (CHUYỂN NHANH NGÀNH – TẬP ĐOÀN – CHỨC DANH)-->
+    <!-- TAB 4: HỒ SƠ & VAI TRÒ + GIỌNG ỨNG VIÊN RIÊNG TỪNG CHỨC DANH   -->
     <!-- ================================================================ -->
     <section id="tab-role" class="tab-panel">
       <div class="card">
@@ -1020,6 +1134,7 @@
           <button type="button" class="chip" data-preset="qs_cost">💰 QS / Dự toán &amp; VO</button>
           <button type="button" class="chip" data-preset="sourcing_kd">📦 Sourcing – Khang Điền</button>
           <button type="button" class="chip" data-preset="mep_pccc">⚡ Kỹ sư MEP &amp; PCCC</button>
+          <button type="button" class="chip" data-preset="legal_proj">⚖️ Pháp lý Dự án</button>
         </div>
 
         <label class="field-label" for="selAppMode">Chế độ làm việc của Trợ lý:</label>
@@ -1037,6 +1152,22 @@
         <label class="field-label" for="selRole">Chức danh / Vị trí ứng tuyển:</label>
         <select id="selRole"></select>
         <input type="text" id="inpCustomRole" class="hidden" placeholder="Nhập chức danh tùy chỉnh..." style="margin-top:6px;" />
+
+        <!-- Per-Role Candidate Voice Selection -->
+        <div class="voice-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:13px;">🎙️ Giọng đọc của Ứng viên cho vị trí này:</strong>
+            <button type="button" id="btnTestCandidateRoleVoice" class="btn btn-sm btn-accent">🔊 Nghe thử</button>
+          </div>
+          <div class="gender-grid">
+            <button type="button" id="btnCandMale" class="gender-btn active-male">👨 Giọng Nam</button>
+            <button type="button" id="btnCandFemale" class="gender-btn">👩 Giọng Nữ</button>
+          </div>
+          <div class="small muted" id="roleVoiceMappingHint">
+            Mỗi chức danh tự lưu riêng giọng Nam hoặc Nữ. Khi anh chuyển chức danh, giọng ứng viên sẽ tự đổi theo.
+          </div>
+          <div class="chip-wrap" id="roleVoiceSummaryChips" style="margin-top:6px;"></div>
+        </div>
 
         <label class="field-label" for="selCompany">Tập đoàn / Doanh nghiệp mục tiêu:</label>
         <select id="selCompany"></select>
@@ -1076,7 +1207,7 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 6: HỎI ĐÁP AI 24/7, GEMINI API ZERO-404 & XUẤT/NHẬP JSON   -->
+    <!-- TAB 6: HỎI ĐÁP AI 24/7, GEMINI API ZERO-404 & CÀI ĐẶT GIỌNG    -->
     <!-- ================================================================ -->
     <section id="tab-settings" class="tab-panel">
       <!-- Gemini API Configuration -->
@@ -1101,6 +1232,35 @@
         <div id="apiTestStatus" class="small muted" style="margin-top:8px;"></div>
       </div>
 
+      <!-- Multi-Voice System Calibration Card -->
+      <div class="card">
+        <details class="acc-card" style="margin-bottom:0;" open>
+          <summary>🎙️ Bộ điều khiển Đa giọng Tiếng Việt (Nam / Nữ) <span class="badge" id="voiceCountBadge">Đang quét...</span></summary>
+          <p class="small muted" style="margin:6px 0 8px;">
+            Hệ thống tự phân nhóm giọng <strong>Nam</strong> và <strong>Nữ</strong> trên máy kết hợp chỉnh cao độ (<code>pitch</code>) &amp; tốc độ (<code>rate</code>) riêng cho từng Giám khảo. Anh có thể chọn cố định giọng hệ thống nếu muốn:
+          </p>
+
+          <label class="field-label" for="selSystemMaleVoice">Giọng hệ thống ưu tiên cho NAM:</label>
+          <select id="selSystemMaleVoice">
+            <option value="">✨ Tự động chọn giọng Nam thông minh</option>
+          </select>
+
+          <label class="field-label" for="selSystemFemaleVoice">Giọng hệ thống ưu tiên cho NỮ:</label>
+          <select id="selSystemFemaleVoice">
+            <option value="">✨ Tự động chọn giọng Nữ thông minh</option>
+          </select>
+
+          <div class="btn-row" style="margin-top:10px;">
+            <button type="button" id="btnTestPanelMale" class="btn btn-sm btn-primary">🔊 Thử Hội đồng Nam</button>
+            <button type="button" id="btnTestPanelFemale" class="btn btn-sm btn-accent">🔊 Thử Hội đồng Nữ</button>
+            <button type="button" id="btnRefreshVoices" class="btn btn-sm">🔄 Quét lại giọng</button>
+          </div>
+          <p class="small muted" style="margin:8px 0 0;">
+            <strong>Mẹo để giọng Nam/Nữ tự nhiên nhất:</strong> Trên <strong>Android</strong> vào <em>Cài đặt → Quản lý chung → Chuyển văn bản thành giọng nói (Google) → Cài đặt dữ liệu giọng nói → Tiếng Việt</em> để tải đủ gói giọng Nam/Nữ. Trên <strong>iPhone</strong> vào <em>Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt</em>.
+          </p>
+        </details>
+      </div>
+
       <!-- 24/7 Multimodal AI Chat -->
       <div class="card">
         <div class="card-title">
@@ -1119,7 +1279,7 @@
         <div id="chatQuickImgPreview" class="small muted hidden" style="margin-bottom:6px;"></div>
 
         <div class="chat-box" id="chatMessagesBox">
-          <div class="chat-msg chat-ai">Xin chào! Tôi là Trợ Lý Chuyên Gia AI theo cấu hình vai trò hiện tại. Bạn có thể hỏi tình huống công trường, rà soát pháp lý, thương thảo hợp đồng hoặc gửi ảnh chụp hiện trường để tôi phân tích ngay.</div>
+          <div class="chat-msg chat-ai">Xin chào! Tôi là Trợ Lý Chuyên Gia AI v2 (Đa giọng Nam/Nữ). Bạn có thể hỏi tình huống công trường, rà soát pháp lý, thương thảo hợp đồng hoặc gửi ảnh chụp hiện trường để tôi phân tích ngay.</div>
         </div>
 
         <div class="btn-row" style="flex-wrap:nowrap;">
@@ -1133,7 +1293,7 @@
       <div class="card">
         <div class="card-title">🔄 Chia sẻ &amp; Nhân bản Cấu hình (.JSON)</div>
         <p class="small muted" style="margin-top:0;">
-          Xuất cấu hình Vai trò/Ngành nghề/Tập đoàn/Câu hỏi diễn tập ra file <code>.json</code> để lưu nhiều bộ hồ sơ khác nhau hoặc chia sẻ cho đồng nghiệp dùng chung 1 link GitHub Pages (<strong>tự động loại bỏ API Key</strong> để bảo mật tuyệt đối).
+          Xuất cấu hình Vai trò, Giọng ứng viên từng chức danh và Câu hỏi diễn tập ra file <code>.json</code> để lưu nhiều bộ hồ sơ hoặc chia sẻ cho đồng nghiệp (<strong>tự động loại bỏ API Key</strong> để bảo mật tuyệt đối).
         </p>
         <div class="btn-row">
           <button type="button" id="btnExportConfig" class="btn btn-primary btn-sm">📤 Xuất cấu hình (.json)</button>
@@ -1191,6 +1351,80 @@
         'Coteccons / Newtecons',
         'Tùy chỉnh tự nhập'
       ],
+      // Giọng đọc mặc định của Ứng viên riêng cho từng Chức danh (tùy chỉnh thoải mái ở Tab 4)
+      defaultCandidateVoiceByRole: {
+        'PM – Giám đốc Quản lý Dự án': 'male',
+        'Chỉ huy trưởng Công trường': 'male',
+        'Kỹ sư Giám sát Hiện trường & QA/QC': 'male',
+        'Kỹ sư QS / Kiểm soát Chi phí & Dự toán': 'female',
+        'Kỹ sư MEP': 'male',
+        'Chuyên viên Pháp lý Dự án': 'female',
+        'Sourcing & Vendor Management': 'male',
+        'Tùy chỉnh tự nhập': 'male'
+      },
+      // Bộ 06 Giám khảo Hội đồng phỏng vấn xen kẽ Nam / Nữ với chất giọng khác nhau
+      panelistProfiles: [
+        {
+          id: 0,
+          name: 'Ông Trần Minh Quân',
+          roleTitle: 'Giám đốc Tài chính & Dòng tiền',
+          gender: 'male',
+          toneLabel: 'Nam trầm',
+          voiceIndex: 0,
+          pitch: 0.78,
+          rate: 0.94
+        },
+        {
+          id: 1,
+          name: 'Bà Nguyễn Thu Hà',
+          roleTitle: 'Trưởng ban Pháp lý Dự án',
+          gender: 'female',
+          toneLabel: 'Nữ rõ ràng',
+          voiceIndex: 0,
+          pitch: 1.12,
+          rate: 0.98
+        },
+        {
+          id: 2,
+          name: 'Ông Lê Hoàng Dũng',
+          roleTitle: 'Giám đốc Kỹ thuật & BIM',
+          gender: 'male',
+          toneLabel: 'Nam dứt khoát',
+          voiceIndex: 1,
+          pitch: 0.86,
+          rate: 1.02
+        },
+        {
+          id: 3,
+          name: 'Bà Phạm Lan Anh',
+          roleTitle: 'Trưởng ban QS & Hợp đồng FIDIC',
+          gender: 'female',
+          toneLabel: 'Nữ sắc sảo',
+          voiceIndex: 1,
+          pitch: 1.05,
+          rate: 1.00
+        },
+        {
+          id: 4,
+          name: 'Ông Võ Quốc Hùng',
+          roleTitle: 'Giám đốc An toàn & Khối Thi công',
+          gender: 'male',
+          toneLabel: 'Nam nghiêm khắc',
+          voiceIndex: 2,
+          pitch: 0.74,
+          rate: 0.92
+        },
+        {
+          id: 5,
+          name: 'Bà Đặng Thảo Vy',
+          roleTitle: 'Phó TGĐ Vận hành & CSKH',
+          gender: 'female',
+          toneLabel: 'Nữ ấm áp',
+          voiceIndex: 2,
+          pitch: 1.16,
+          rate: 0.95
+        }
+      ],
       legalStandards:
         'Luật Xây dựng 2014 (sửa đổi 2020 - Luật 62/2020/QH14), Nghị định 175/2024/NĐ-CP (quản lý hoạt động đầu tư xây dựng), Nghị định 06/2021/NĐ-CP (quản lý chất lượng, thi công & bảo trì), Luật PCCC & CNCH 55/2024/QH15 (hiệu lực 01/07/2025), QCVN 06 về an toàn cháy, Luật Nhà ở & Luật Kinh doanh BĐS 2023, hệ thống TCVN thi công nghiệm thu và quy trình BIM/FIDIC thực chiến.'
     };
@@ -1212,7 +1446,7 @@
     };
 
     /* ====================================================================
-       DỮ LIỆU LÕI OFFLINE 100%: 06 VÒNG PHỎNG VẤN PM NOVALAND THỰC CHIẾN
+       DỮ LIỆU LÕI OFFLINE 100%: 06 VÒNG PHỎNG VẤN PM NOVALAND (ĐA GIỌNG NAM/NỮ)
        ==================================================================== */
     const DEFAULT_PRACTICE_ROUNDS = [
       {
@@ -1220,6 +1454,7 @@
         title: 'Vòng 1: Tái khởi động & Dòng tiền',
         domain: 'Tình huống dự án thực tế',
         difficulty: 'Cấp Giám đốc PM',
+        panelistIdx: 0,
         question:
           'Dự án đại đô thị / khu căn hộ quy mô lớn của Tập đoàn vừa được tháo gỡ pháp lý và tái khởi động sau thời gian giãn tiến độ. Dòng tiền ngân hàng giải ngân rất chặt theo từng mốc nghiệm thu, trong khi tổng thầu cũ còn công nợ và tâm lý nhân sự rã rời. Với vai trò PM, anh/chị lập kế hoạch 90 ngày đầu tiên như thế nào để đưa công trường về quỹ đạo mà không vỡ ngân sách?',
         trap:
@@ -1233,6 +1468,7 @@
         title: 'Vòng 2: Pháp lý & GPXD (NĐ 175)',
         domain: 'Quy trình pháp lý & Cấp phép thi công',
         difficulty: 'Pháp lý chuyên sâu',
+        panelistIdx: 1,
         question:
           'Dự án đã có quy hoạch 1/500 và chấp thuận chủ trương đầu tư, đang thẩm định Báo cáo nghiên cứu khả thi (BCNCKT) và Thiết kế triển khai sau TKCS. Ban Lãnh đạo muốn khởi công sớm phần cọc/ngầm để kịp chiến dịch truyền thông, trong khi hồ sơ PCCC theo Luật PCCC & CNCH 55/2024 và QCVN 06 mới có điều chỉnh. PM sẽ tham mưu lộ trình pháp lý như thế nào để vừa tối ưu tiến độ vừa tuyệt đối không vi phạm xây dựng không phép?',
         trap:
@@ -1246,6 +1482,7 @@
         title: 'Vòng 3: Xung đột BIM & Lỗi R28',
         domain: 'Quản lý thi công & Chất lượng QA/QC',
         difficulty: 'Xử lý khủng hoảng kỹ thuật',
+        panelistIdx: 2,
         question:
           'Công trường thi công Fast-track gặp sự cố kép: (1) Xung đột dày đặc giữa ống gió PCCC, máng cáp MEP và dầm chuyển tầng kỹ thuật gây đập phá, chậm đường găng 3 tuần; (2) Một lô bê tông cột vách tầng 5 có kết quả nén mẫu R28 không đạt mác thiết kế. Là PM, anh/chị xử lý hai vấn đề này theo NĐ 06/2021/NĐ-CP và quy trình BIM như thế nào?',
         trap:
@@ -1259,6 +1496,7 @@
         title: 'Vòng 4: Phát sinh VO & FIDIC',
         domain: 'Kiểm soát chi phí & Hợp đồng',
         difficulty: 'Thương thảo cấp cao',
+        panelistIdx: 3,
         question:
           'Tổng thầu thi công theo hợp đồng đơn giá cố định (tham chiếu FIDIC) gửi hồ sơ yêu cầu phát sinh (VO) và gia hạn thời gian (EOT) trị giá 12% giá trị hợp đồng, viện dẫn lý do Chủ đầu tư chậm bàn giao bản vẽ TKBVTC và Ban Kinh doanh thay đổi vật liệu hoàn thiện. PM thẩm định và thương thảo ra sao?',
         trap:
@@ -1272,6 +1510,7 @@
         title: 'Vòng 5: ATLĐ & Khủng hoảng nhà thầu',
         domain: 'An toàn lao động & Quản trị nhà thầu',
         difficulty: 'Quản trị rủi ro hiện trường',
+        panelistIdx: 4,
         question:
           'Giai đoạn cao điểm có hơn 1.200 công nhân từ 15 nhà thầu phụ. Một nhà thầu phụ cơ điện bị thiếu nhân lực do tổng thầu chậm thanh toán, công nhân dọa ngừng việc tập thể, đồng thời phát hiện vi phạm nghiêm trọng về an toàn làm việc trên cao và hàn cắt gần vật liệu dễ cháy. PM xử lý tình huống kép này thế nào?',
         trap:
@@ -1285,6 +1524,7 @@
         title: 'Vòng 6: Nghiệm thu & Bàn giao 1000 căn',
         domain: 'Nghiệm thu, Bàn giao & Vận hành',
         difficulty: 'Đích đến thương hiệu',
+        panelistIdx: 5,
         question:
           'Dự án chuẩn bị bàn giao 1.000 căn hộ/nhà phố cho khách hàng đúng cam kết Hợp đồng mua bán. Các mốc bắt buộc gồm nghiệm thu PCCC theo Luật 55/2024, kiểm tra công tác nghiệm thu của Cơ quan chuyên môn (NĐ 06/2021) và kiểm soát lỗi hoàn thiện. PM tổ chức chiến dịch 60 ngày nước rút thế nào để tỷ lệ nhận nhà lần đầu trên 90%?',
         trap:
@@ -1582,13 +1822,27 @@
         company: DEFAULT_APP_CONFIG.defaultCompany,
         customCompany: '',
         legalStandards: DEFAULT_APP_CONFIG.legalStandards,
-        userCV: ''
+        userCV: '',
+        candidateVoiceByRole: Object.assign({}, DEFAULT_APP_CONFIG.defaultCandidateVoiceByRole),
+        roundPanelistOverrides: {},
+        voiceSettings: {
+          maleVoiceURI: '',
+          femaleVoiceURI: ''
+        }
       };
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.CONFIG);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return Object.assign(base, parsed);
+          const merged = Object.assign(base, parsed);
+          merged.candidateVoiceByRole = Object.assign(
+            {},
+            DEFAULT_APP_CONFIG.defaultCandidateVoiceByRole,
+            parsed.candidateVoiceByRole || {}
+          );
+          merged.roundPanelistOverrides = Object.assign({}, parsed.roundPanelistOverrides || {});
+          merged.voiceSettings = Object.assign({ maleVoiceURI: '', femaleVoiceURI: '' }, parsed.voiceSettings || {});
+          return merged;
         }
       } catch (e) {}
       return base;
@@ -1599,6 +1853,7 @@
         localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config));
       } catch (e) {}
       updateHeaderRoleDisplay();
+      syncCandidateVoiceUI();
     }
 
     function getEffectiveIndustry() {
@@ -1617,6 +1872,58 @@
       return state.config.company === 'Tùy chỉnh tự nhập' && state.config.customCompany.trim()
         ? state.config.customCompany.trim()
         : state.config.company;
+    }
+
+    function getCandidateGenderForRole(roleName) {
+      const r = roleName || getEffectiveRole();
+      const map = state.config.candidateVoiceByRole || {};
+      if (map[r] === 'male' || map[r] === 'female') return map[r];
+      if (map[state.config.role] === 'male' || map[state.config.role] === 'female') return map[state.config.role];
+      return DEFAULT_APP_CONFIG.defaultCandidateVoiceByRole[r] || 'male';
+    }
+
+    function setCandidateGenderForRole(gender, roleName) {
+      const r = roleName || getEffectiveRole();
+      if (!state.config.candidateVoiceByRole) state.config.candidateVoiceByRole = {};
+      state.config.candidateVoiceByRole[r] = (gender === 'female') ? 'female' : 'male';
+      saveRoleConfig();
+    }
+
+    function getCandidateVoiceOptions(overrideRate) {
+      const gender = getCandidateGenderForRole();
+      return {
+        gender: gender,
+        voiceIndex: 0,
+        pitch: gender === 'male' ? 0.84 : 1.12,
+        rate: overrideRate || (gender === 'male' ? 0.96 : 0.98)
+      };
+    }
+
+    function getPanelistForRound(roundObj, roundIndex) {
+      const overrides = state.config.roundPanelistOverrides || {};
+      if (roundObj && overrides[roundObj.id] !== undefined) {
+        const idx = parseInt(overrides[roundObj.id], 10);
+        if (!isNaN(idx) && DEFAULT_APP_CONFIG.panelistProfiles[idx]) {
+          return DEFAULT_APP_CONFIG.panelistProfiles[idx];
+        }
+      }
+      if (roundObj && roundObj.interviewer && roundObj.interviewer.gender) {
+        return roundObj.interviewer;
+      }
+      const pIdx = (roundObj && typeof roundObj.panelistIdx === 'number')
+        ? roundObj.panelistIdx
+        : (roundIndex % DEFAULT_APP_CONFIG.panelistProfiles.length);
+      return DEFAULT_APP_CONFIG.panelistProfiles[pIdx] || DEFAULT_APP_CONFIG.panelistProfiles[0];
+    }
+
+    function getPanelistVoiceOptions(panelist) {
+      const p = panelist || DEFAULT_APP_CONFIG.panelistProfiles[0];
+      return {
+        gender: p.gender || 'male',
+        voiceIndex: typeof p.voiceIndex === 'number' ? p.voiceIndex : 0,
+        pitch: p.pitch || (p.gender === 'female' ? 1.12 : 0.80),
+        rate: p.rate || 0.96
+      };
     }
 
     function loadPracticeRounds() {
@@ -1641,8 +1948,51 @@
     }
 
     function updateHeaderRoleDisplay() {
+      const g = getCandidateGenderForRole();
+      const gLabel = g === 'female' ? '👩 Giọng Nữ' : '👨 Giọng Nam';
       $('headerAppTitle').textContent = DEFAULT_APP_CONFIG.appName;
-      $('headerActiveRole').textContent = getEffectiveRole() + ' • ' + getEffectiveCompany();
+      $('headerActiveRole').textContent = getEffectiveRole() + ' • ' + getEffectiveCompany() + ' • ' + gLabel;
+    }
+
+    function syncCandidateVoiceUI() {
+      const g = getCandidateGenderForRole();
+      const isFemale = (g === 'female');
+      const shortTxt = isFemale ? '👩 Ứng viên: Nữ' : '👨 Ứng viên: Nam';
+
+      if ($('btnQuickCandVoice')) $('btnQuickCandVoice').textContent = shortTxt;
+      if ($('btnPrSwitchCandVoice')) $('btnPrSwitchCandVoice').textContent = isFemale ? '👩 Giọng Ứng viên: Nữ' : '👨 Giọng Ứng viên: Nam';
+      if ($('btnSpeakModelAnswer')) {
+        $('btnSpeakModelAnswer').textContent = '🔊 Nghe câu trả lời chuẩn (' + (isFemale ? '👩 Nữ' : '👨 Nam') + ')';
+      }
+
+      if ($('btnCandMale') && $('btnCandFemale')) {
+        $('btnCandMale').classList.toggle('active-male', !isFemale);
+        $('btnCandFemale').classList.toggle('active-female', isFemale);
+      }
+
+      const chipsWrap = $('roleVoiceSummaryChips');
+      if (chipsWrap) {
+        chipsWrap.innerHTML = '';
+        const map = state.config.candidateVoiceByRole || {};
+        const keys = Object.keys(map).filter(function (k) { return k !== 'Tùy chỉnh tự nhập'; });
+        for (let i = 0; i < keys.length; i++) {
+          const roleKey = keys[i];
+          const val = map[roleKey];
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip' + (roleKey === getEffectiveRole() ? ' active-chip' : '');
+          chip.textContent = (val === 'female' ? '👩 ' : '👨 ') + roleKey.split('–')[0].trim().slice(0, 22);
+          chip.title = 'Bấm để đổi nhanh Nam/Nữ cho ' + roleKey;
+          chip.addEventListener('click', (function (rk, curVal) {
+            return function () {
+              const nextG = curVal === 'female' ? 'male' : 'female';
+              setCandidateGenderForRole(nextG, rk);
+              showToast('🎙️ ' + rk + ' → ' + (nextG === 'female' ? '👩 Giọng Nữ' : '👨 Giọng Nam'));
+            };
+          })(roleKey, val));
+          chipsWrap.appendChild(chip);
+        }
+      }
     }
 
     function setGlobalStatus(text, dotMode) {
@@ -1655,7 +2005,7 @@
     }
 
     /* ====================================================================
-       AUDIO CONTROLLER: PHÁT ÂM TỰ NHIÊN + KHÓA CHÉO MICRO (MIC INTERLOCK)
+       AUDIO CONTROLLER v2: ĐA GIỌNG TIẾNG VIỆT NAM/NỮ + KHÓA CHÉO MICRO
        ==================================================================== */
     const AudioController = {
       recognition: null,
@@ -1664,25 +2014,72 @@
       shouldResumeLiveAfterTTS: false,
       speechQueue: [],
       resumeTimer: null,
-      viVoice: null,
+      viVoices: { male: [], female: [], all: [] },
 
       initVoices: function () {
         if (!('speechSynthesis' in window)) return;
-        const pick = () => {
-          const voices = window.speechSynthesis.getVoices() || [];
-          this.viVoice =
-            voices.find(function (v) { return /vi[-_]?VN/i.test(v.lang) && /google|linh|an|hoai/i.test(v.name); }) ||
-            voices.find(function (v) { return /vi/i.test(v.lang); }) ||
-            null;
+        const self = this;
+        const pick = function () {
+          const allVoices = window.speechSynthesis.getVoices() || [];
+          const allVi = allVoices.filter(function (v) {
+            return /vi/i.test(v.lang) || /vietnam/i.test(v.name);
+          });
+
+          const maleRe = /(nam|minh|\ban\b|male|vic|vid|vn-x-vic|vn-x-vid|vn-x-gfb|namminh)/i;
+          const femaleRe = /(nữ|nu\b|linh|mai|my\b|hoai|hoaimy|chi|female|gft|vie|vif|vn-x-gft|vn-x-vie|vn-x-vif|vn-x-gfa)/i;
+
+          self.viVoices.all = allVi;
+          self.viVoices.male = allVi.filter(function (v) {
+            return maleRe.test(v.name) || maleRe.test(v.voiceURI || '');
+          });
+          self.viVoices.female = allVi.filter(function (v) {
+            const m = maleRe.test(v.name) || maleRe.test(v.voiceURI || '');
+            const f = femaleRe.test(v.name) || femaleRe.test(v.voiceURI || '');
+            return f && !m;
+          });
+
+          if (allVi.length >= 2 && self.viVoices.male.length === 0) {
+            self.viVoices.male = [allVi[allVi.length - 1]];
+          }
+          if (allVi.length >= 2 && self.viVoices.female.length === 0) {
+            self.viVoices.female = [allVi[0]];
+          }
+
+          populateVoiceSettingsDropdowns();
         };
+
         pick();
         window.speechSynthesis.onvoiceschanged = pick;
+        setTimeout(pick, 400);
+      },
+
+      selectVoiceProfile: function (gender, variantIndex) {
+        const idx = variantIndex || 0;
+        const vs = (state.config && state.config.voiceSettings) ? state.config.voiceSettings : {};
+        const preferredURI = (gender === 'male') ? vs.maleVoiceURI : vs.femaleVoiceURI;
+
+        if (preferredURI) {
+          const found = this.viVoices.all.find(function (v) { return v.voiceURI === preferredURI; });
+          if (found) return { voice: found, hasNativeGender: true };
+        }
+
+        const list = (gender === 'male') ? this.viVoices.male : this.viVoices.female;
+        if (list.length > 0) {
+          return {
+            voice: list[idx % list.length],
+            hasNativeGender: (this.viVoices.male.length > 0 && this.viVoices.female.length > 0)
+          };
+        }
+
+        const fallback = this.viVoices.all.length > 0
+          ? this.viVoices.all[idx % this.viVoices.all.length]
+          : null;
+        return { voice: fallback, hasNativeGender: false };
       },
 
       phoneticizeForTTS: function (raw) {
         if (!raw) return '';
         let t = String(raw);
-        // Strip markdown formatting symbols
         t = t.replace(/```[\s\S]*?```/g, ' ')
              .replace(/[*_#`~>]/g, ' ')
              .replace(/\[(.*?)\]\(.*?\)/g, '$1');
@@ -1787,7 +2184,7 @@
           setGlobalStatus('Đang lắng nghe liên tục (vi-VN)...', 'listening');
         } else {
           badge.textContent = '🔓 Micro sẵn sàng';
-          setGlobalStatus(navigator.onLine ? 'Sẵn sàng (Offline Core + Gemini)' : 'Chế độ Offline 100% (Dữ liệu lõi sẵn sàng)', navigator.onLine ? '' : 'offline');
+          setGlobalStatus(navigator.onLine ? 'Sẵn sàng (v2 Đa giọng • Offline Core)' : 'Chế độ Offline 100% (Dữ liệu lõi sẵn sàng)', navigator.onLine ? '' : 'offline');
         }
       },
 
@@ -1800,19 +2197,16 @@
         const cleanText = this.phoneticizeForTTS(rawText);
         if (!cleanText) return;
 
-        // Clear any pending unlock timer & cancel previous speech
         clearTimeout(this.resumeTimer);
         window.speechSynthesis.cancel();
         this.speechQueue = [];
 
-        // ENGAGE MIC INTERLOCK
         if (!this.micLockedByTTS) {
           this.shouldResumeLiveAfterTTS = state.liveListening;
         }
         this.micLockedByTTS = true;
         this.isSpeaking = true;
 
-        // Immediately stop SpeechRecognition so it NEVER hears TTS output
         if (this.recognition) {
           try { this.recognition.abort(); } catch (e) {}
         }
@@ -1820,7 +2214,22 @@
 
         const chunks = this.splitIntoChunks(cleanText, 165);
         this.speechQueue = chunks.slice();
+        const gender = options.gender || getCandidateGenderForRole();
+        const profile = this.selectVoiceProfile(gender, options.voiceIndex || 0);
         const rate = options.rate || 0.97;
+
+        let pitch = 1.0;
+        if (typeof options.pitch === 'number') {
+          if (profile.hasNativeGender) {
+            pitch = 1.0 + (options.pitch - 1.0) * 0.45;
+          } else {
+            pitch = options.pitch;
+          }
+        } else {
+          pitch = profile.hasNativeGender ? 1.0 : (gender === 'male' ? 0.80 : 1.13);
+        }
+        pitch = Math.max(0.65, Math.min(1.35, pitch));
+
         const self = this;
 
         const playNext = function () {
@@ -1832,8 +2241,8 @@
           const utter = new SpeechSynthesisUtterance(segment);
           utter.lang = 'vi-VN';
           utter.rate = rate;
-          utter.pitch = 1.0;
-          if (self.viVoice) utter.voice = self.viVoice;
+          utter.pitch = pitch;
+          if (profile.voice) utter.voice = profile.voice;
 
           utter.onend = function () {
             if (self.isSpeaking) playNext();
@@ -1851,7 +2260,6 @@
         this.isSpeaking = false;
         this.speechQueue = [];
         const self = this;
-        // MANDATORY 500ms ANTI-ECHO GUARD before reopening SpeechRecognition
         clearTimeout(this.resumeTimer);
         this.resumeTimer = setTimeout(function () {
           self.micLockedByTTS = false;
@@ -1931,7 +2339,6 @@
 
         rec.onend = function () {
           if (target === 'live' && state.liveListening && !self.micLockedByTTS) {
-            // Auto-restart continuous listening seamlessly
             setTimeout(function () {
               if (state.liveListening && !self.micLockedByTTS) {
                 self.startRecognition('live');
@@ -1964,6 +2371,43 @@
         this.updateInterlockUI();
       }
     };
+
+    function populateVoiceSettingsDropdowns() {
+      const allVi = AudioController.viVoices.all || [];
+      const badge = $('voiceCountBadge');
+      if (badge) {
+        badge.textContent = allVi.length > 0
+          ? (allVi.length + ' giọng VI (' + AudioController.viVoices.male.length + ' Nam, ' + AudioController.viVoices.female.length + ' Nữ)')
+          : 'Chế độ giả lập cao độ';
+      }
+
+      const selM = $('selSystemMaleVoice');
+      const selF = $('selSystemFemaleVoice');
+      if (!selM || !selF) return;
+
+      const curM = (state.config.voiceSettings && state.config.voiceSettings.maleVoiceURI) || '';
+      const curF = (state.config.voiceSettings && state.config.voiceSettings.femaleVoiceURI) || '';
+
+      const fill = function (sel, defaultLabel, selectedURI) {
+        sel.innerHTML = '';
+        const opt0 = document.createElement('option');
+        opt0.value = '';
+        opt0.textContent = defaultLabel;
+        sel.appendChild(opt0);
+
+        for (let i = 0; i < allVi.length; i++) {
+          const v = allVi[i];
+          const opt = document.createElement('option');
+          opt.value = v.voiceURI;
+          opt.textContent = v.name + ' (' + v.lang + ')';
+          if (v.voiceURI === selectedURI) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      };
+
+      fill(selM, '✨ Tự động chọn giọng Nam thông minh', curM);
+      fill(selF, '✨ Tự động chọn giọng Nữ thông minh', curF);
+    }
 
     /* ====================================================================
        INDEXEDDB CHO KHO HỒ SƠ (TAB 2) – BỀN VỮNG KHI TẮT MỞ APP
@@ -2057,12 +2501,14 @@
       const mode = state.config.mode;
       const legal = state.config.legalStandards || DEFAULT_APP_CONFIG.legalStandards;
       const cv = (state.config.userCV || '').trim();
+      const candGender = getCandidateGenderForRole() === 'female' ? 'Nữ (xưng hô tự nhiên phù hợp ứng viên nữ)' : 'Nam (xưng hô tự nhiên phù hợp ứng viên nam)';
 
       let sp =
         'Bạn là Chuyên gia Cố vấn Cấp cao kiêm Trợ lý AI thực chiến tại Việt Nam.\n' +
         '- Chế độ hoạt động: ' + mode + '\n' +
         '- Ngành nghề: ' + industry + '\n' +
         '- Chức danh mục tiêu: ' + role + '\n' +
+        '- Giới tính giọng đọc ứng viên cho vị trí này: ' + candGender + '\n' +
         '- Tập đoàn / Doanh nghiệp mục tiêu: ' + company + '\n' +
         '- Hệ thống Tiêu chuẩn & Pháp lý mặc định bắt buộc bám sát: ' + legal + '\n';
 
@@ -2127,7 +2573,6 @@
         })
         .map(function (m) { return m.name.replace(/^models\//, ''); });
 
-      // Rank newest & fastest Gemini text/multimodal models first
       valid.sort(function (a, b) {
         const score = function (name) {
           let s = 0;
@@ -2198,12 +2643,8 @@
       const systemPrompt = options.systemPrompt || buildBaseSystemPrompt();
       const contents = options.contents || [{ role: 'user', parts: [{ text: options.prompt || '' }] }];
 
-      // Build candidate queue: cached working model + strict priority chain (deduped)
       const candidates = [];
       const cached = localStorage.getItem(STORAGE_KEYS.DISCOVERED_MODEL);
-      if (cached && PRIORITY_GEMINI_MODELS.indexOf(cached) === -1) {
-        // Priority chain always respected first, cached only after or if in list
-      }
       for (let i = 0; i < PRIORITY_GEMINI_MODELS.length; i++) {
         candidates.push(PRIORITY_GEMINI_MODELS[i]);
       }
@@ -2226,11 +2667,9 @@
             return { text: text, model: m };
           } catch (err) {
             lastError = err;
-            // If 401/403 API key invalid, fail immediately
             if (err.status === 401 || err.status === 403) {
               throw new Error('API Key không hợp lệ hoặc bị từ chối quyền (HTTP ' + err.status + ').');
             }
-            // If 400 mentions systemInstruction, retry once with merged prompt
             if (err.status === 400 && /system/i.test(err.message)) {
               try {
                 const merged = JSON.parse(JSON.stringify(contents));
@@ -2245,17 +2684,14 @@
                 lastError = e2;
               }
             }
-            // If 404 or model-not-found or overloaded, continue to next model
           }
         }
         return null;
       };
 
-      // Step 1: Try priority list
       const result1 = await tryCandidateList(candidates);
       if (result1) return result1;
 
-      // Step 2: Auto-Discovery via GET /v1beta/models?key=...
       const discovered = await discoverAvailableGeminiModels(apiKey);
       if (discovered.length > 0) {
         const result2 = await tryCandidateList(discovered);
@@ -2308,7 +2744,6 @@
       state.liveInterim = interimText;
       renderLiveTranscript();
 
-      // Auto-analyze debounce after 3-5 seconds of silence
       clearTimeout(state.silenceTimer);
       if ($('chkAutoAnalyze').checked && (finalText || interimText)) {
         const sec = parseInt($('selSilenceSec').value, 10) || 4;
@@ -2324,7 +2759,6 @@
     function getLatestLiveQuestion() {
       const manual = $('liveManualInput').value.trim();
       if (manual) return manual;
-      // Combine last 3 finalized segments + interim
       const recent = state.liveTranscriptLog.slice(-3).map(function (x) { return x.text; }).join(' ').trim();
       return (recent + ' ' + state.liveInterim).trim();
     }
@@ -2372,7 +2806,6 @@
     }
 
     function parseStructuredLiveResponse(rawText) {
-      // Try extracting JSON block first
       const jsonMatch = rawText.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         try {
@@ -2388,7 +2821,6 @@
           }
         } catch (e) {}
       }
-      // Graceful fallback if plain text returned
       const words = rawText.replace(/\s+/g, ' ').trim().split(' ');
       return {
         whisper: words.slice(0, 32).join(' '),
@@ -2418,13 +2850,11 @@
       $('resFullAnswer').textContent = res.fullAnswer || '—';
       $('resKeywords').textContent = res.keywords || '—';
 
-      // Trigger Audio Output based on active Mode (with Mic Interlock!)
       if (state.audioMode === 'earbud' && res.whisper) {
-        AudioController.speak(res.whisper, { rate: 1.15 });
+        AudioController.speak(res.whisper, getCandidateVoiceOptions(1.15));
       } else if (state.audioMode === 'speaker' && res.fullAnswer) {
-        AudioController.speak(res.fullAnswer, { rate: 0.96 });
+        AudioController.speak(res.fullAnswer, getCandidateVoiceOptions(0.96));
       }
-      // 'glance' mode stays silent intentionally
     }
 
     async function analyzeLiveQuestion(questionText) {
@@ -2439,7 +2869,6 @@
       $('btnAnalyzeNow').textContent = '⏳ Đang phân tích...';
       setGlobalStatus('AI đang phân tích câu hỏi...', 'locked');
 
-      // Offline or No API Key fallback
       if (!getApiKey() || !navigator.onLine) {
         const fallback = offlineFallbackMatch(q);
         renderLiveResult(fallback);
@@ -2733,17 +3162,19 @@
     }
 
     /* ====================================================================
-       TAB 3: PHÒNG DIỄN TẬP PHỎNG VẤN 06 VÒNG
+       TAB 3: PHÒNG DIỄN TẬP PHỎNG VẤN 06 VÒNG – ĐA GIỌNG HỘI ĐỒNG NAM/NỮ
        ==================================================================== */
     function renderPracticeUI() {
       const pills = $('practiceRoundPills');
       pills.innerHTML = '';
       for (let i = 0; i < state.practiceRounds.length; i++) {
         const r = state.practiceRounds[i];
+        const p = getPanelistForRound(r, i);
+        const icon = p.gender === 'female' ? '👩' : '👨';
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'chip' + (i === state.activeRoundIdx ? ' active-chip' : '');
-        b.textContent = r.title;
+        b.textContent = icon + ' ' + r.title;
         b.addEventListener('click', (function (idx) {
           return function () {
             state.activeRoundIdx = idx;
@@ -2757,12 +3188,27 @@
       }
 
       const cur = state.practiceRounds[state.activeRoundIdx] || state.practiceRounds[0];
+      const panelist = getPanelistForRound(cur, state.activeRoundIdx);
+      const isFem = panelist.gender === 'female';
+
       $('prDomainBadge').textContent = cur.title + ' • ' + cur.domain;
       $('prDifficultyBadge').textContent = cur.difficulty || 'Thực chiến';
+
+      const pInfo = $('prPanelistInfo');
+      pInfo.innerHTML =
+        '<span>' + (isFem ? '👩‍💼 ' : '👨‍💼 ') + escapeHtml(panelist.name) + ' – ' + escapeHtml(panelist.roleTitle || 'Hội đồng') + '</span>' +
+        '<span class="badge ' + (isFem ? 'badge-female' : 'badge-male') + '">' + escapeHtml(panelist.toneLabel || (isFem ? 'Giọng Nữ' : 'Giọng Nam')) + '</span>';
+
+      const selPV = $('selRoundPanelistVoice');
+      if (selPV && typeof panelist.id === 'number') {
+        selPV.value = String(panelist.id);
+      }
+
       $('prQuestionText').textContent = cur.question;
       $('prTrapBox').textContent = '🎯 Ý đồ Hội đồng: ' + (cur.trap || '');
       $('prModelAnswer').textContent = cur.modelAnswer || '';
       $('prLegalTags').textContent = '📐 Căn cứ & Từ khóa: ' + (cur.legal || '');
+      syncCandidateVoiceUI();
     }
 
     function offlineGradeAnswer(userAns, round) {
@@ -2791,6 +3237,7 @@
         return;
       }
       const cur = state.practiceRounds[state.activeRoundIdx];
+      const panelist = getPanelistForRound(cur, state.activeRoundIdx);
 
       if (!getApiKey() || !navigator.onLine) {
         const res = offlineGradeAnswer(ans, cur);
@@ -2807,7 +3254,7 @@
       btn.textContent = '⏳ Hội đồng AI đang chấm điểm...';
 
       const prompt =
-        'Bạn là Chủ tịch Hội đồng tuyển dụng của ' + getEffectiveCompany() + ' đang phỏng vấn vị trí ' + getEffectiveRole() + '.\n' +
+        'Bạn là ' + panelist.name + ' (' + panelist.roleTitle + ') thuộc Hội đồng tuyển dụng của ' + getEffectiveCompany() + ' đang phỏng vấn vị trí ' + getEffectiveRole() + '.\n' +
         'Câu hỏi phỏng vấn: "' + cur.question + '"\n' +
         'Câu trả lời của ứng viên: "' + ans + '"\n\n' +
         'Hãy chấm điểm nghiêm khắc, công tâm và thực chiến theo thang điểm 10. Trả về JSON hợp lệ:\n' +
@@ -2829,7 +3276,7 @@
         if (parsed) {
           $('prScoreNum').textContent = (parsed.score || '7.5') + '/10';
           $('prScoreVerdict').textContent = parsed.verdict || 'Đánh giá từ Hội đồng AI';
-          $('prScoreSummary').textContent = 'Chấm bởi ' + resp.model;
+          $('prScoreSummary').textContent = 'Chấm bởi ' + panelist.name + ' (' + resp.model + ')';
           const sList = (parsed.strengths || []).map(function (x) { return '  + ' + x; }).join('\n');
           const wList = (parsed.weaknesses || []).map(function (x) { return '  - ' + x; }).join('\n');
           $('prGradeDetail').textContent =
@@ -2860,14 +3307,18 @@
       btn.disabled = true;
       btn.textContent = '⏳ Đang tạo...';
 
+      const nextIdx = state.practiceRounds.length % DEFAULT_APP_CONFIG.panelistProfiles.length;
+      const presetPanelist = DEFAULT_APP_CONFIG.panelistProfiles[nextIdx];
+
       const parts = buildActiveDocParts(true);
       parts.push({
         text:
-          'Hãy đóng vai Hội đồng tuyển dụng của ' + getEffectiveCompany() + ' phỏng vấn vị trí ' + getEffectiveRole() + ' (Ngành: ' + getEffectiveIndustry() + ').\n' +
+          'Hãy đóng vai giám khảo ' + presetPanelist.name + ' (' + (presetPanelist.gender === 'female' ? 'Nữ' : 'Nam') + ') thuộc Hội đồng tuyển dụng của ' + getEffectiveCompany() + ' phỏng vấn vị trí ' + getEffectiveRole() + ' (Ngành: ' + getEffectiveIndustry() + ').\n' +
           'Tạo 1 câu hỏi tình huống HÓC BÚA, thực tế, khác với các câu phổ thông (nếu có CV/tài liệu đính kèm thì xoáy sâu vào đó). Trả về DUY NHẤT JSON hợp lệ:\n' +
           '{\n' +
           '  "title": "Vòng AI: <tiêu đề ngắn tối đa 5 từ>",\n' +
           '  "domain": "<mảng chuyên môn>",\n' +
+          '  "panelistRole": "<chức danh giám khảo hỏi câu này phù hợp ngành nghề>",\n' +
           '  "question": "<câu hỏi tình huống chi tiết 2-4 câu>",\n' +
           '  "trap": "<ý đồ / bẫy ẩn của Hội đồng>",\n' +
           '  "modelAnswer": "<đáp án chuẩn bậc Chuyên gia/Giám đốc có chia bước rõ ràng>",\n' +
@@ -2885,6 +3336,17 @@
           title: qObj.title || ('Vòng ' + (state.practiceRounds.length + 1) + ': AI Sinh'),
           domain: qObj.domain || getEffectiveIndustry(),
           difficulty: 'AI Hóc búa',
+          panelistIdx: nextIdx,
+          interviewer: {
+            id: nextIdx,
+            name: presetPanelist.name,
+            roleTitle: qObj.panelistRole || presetPanelist.roleTitle,
+            gender: presetPanelist.gender,
+            toneLabel: presetPanelist.toneLabel,
+            voiceIndex: presetPanelist.voiceIndex,
+            pitch: presetPanelist.pitch,
+            rate: presetPanelist.rate
+          },
           question: qObj.question || 'Tình huống quản trị dự án cấp cao.',
           trap: qObj.trap || 'Đánh giá bản lĩnh xử lý khủng hoảng thực chiến.',
           modelAnswer: qObj.modelAnswer || '',
@@ -2895,7 +3357,7 @@
         state.activeRoundIdx = state.practiceRounds.length - 1;
         $('prGradeResult').classList.add('hidden');
         renderPracticeUI();
-        showToast('🎲 Đã tạo câu hỏi hóc búa mới cho ' + getEffectiveRole() + '!');
+        showToast('🎲 Đã tạo câu hỏi mới từ ' + presetPanelist.name + ' (' + presetPanelist.toneLabel + ')!');
       } catch (err) {
         showToast('Lỗi tạo câu hỏi: ' + err.message);
       } finally {
@@ -2905,7 +3367,7 @@
     }
 
     /* ====================================================================
-       TAB 4: HỒ SƠ & VAI TRÒ
+       TAB 4: HỒ SƠ & VAI TRÒ + GIỌNG ỨNG VIÊN RIÊNG TỪNG CHỨC DANH
        ==================================================================== */
     function populateSelect(el, list, selectedVal) {
       el.innerHTML = '';
@@ -2935,6 +3397,7 @@
       $('txtLegalStandards').value = state.config.legalStandards || DEFAULT_APP_CONFIG.legalStandards;
       $('txtUserCV').value = state.config.userCV || '';
       updateHeaderRoleDisplay();
+      syncCandidateVoiceUI();
     }
 
     function applyRolePreset(presetKey) {
@@ -2968,6 +3431,12 @@
           industry: 'Kỹ thuật MEP & Hạ tầng',
           role: 'Kỹ sư MEP',
           company: 'Masterise Homes'
+        },
+        legal_proj: {
+          mode: 'Thẩm định Pháp lý Dự án, Hợp đồng FIDIC & Kiểm soát VO',
+          industry: 'Pháp chế Doanh nghiệp',
+          role: 'Chuyên viên Pháp lý Dự án',
+          company: 'Tập đoàn Novaland'
         }
       };
       const p = presets[presetKey];
@@ -2975,7 +3444,8 @@
       Object.assign(state.config, p);
       saveRoleConfig();
       syncRoleFormFromState();
-      showToast('🎯 Đã chuyển nhanh sang vai trò: ' + getEffectiveRole() + ' – ' + getEffectiveCompany());
+      const gTxt = getCandidateGenderForRole() === 'female' ? '👩 Giọng Nữ' : '👨 Giọng Nam';
+      showToast('🎯 Đã chuyển sang: ' + getEffectiveRole() + ' (' + gTxt + ')');
     }
 
     /* ====================================================================
@@ -2984,7 +3454,6 @@
     function renderHandbook(filterText) {
       const q = (filterText || '').trim().toLowerCase();
 
-      // 1. 09 Quick Reaction Cards
       const cardsPane = $('hbCardsPane');
       cardsPane.innerHTML = '';
       const filteredCards = QUICK_REACTION_CARDS.filter(function (c) {
@@ -3017,7 +3486,7 @@
         btnListen.className = 'btn btn-sm btn-accent';
         btnListen.textContent = '🎧 Nghe nhanh (1.15x)';
         btnListen.addEventListener('click', (function (whisper) {
-          return function () { AudioController.speak(whisper, { rate: 1.15 }); };
+          return function () { AudioController.speak(whisper, getCandidateVoiceOptions(1.15)); };
         })(c.whisper));
 
         const btnListenFull = document.createElement('button');
@@ -3025,7 +3494,7 @@
         btnListenFull.className = 'btn btn-sm btn-primary';
         btnListenFull.textContent = '🔊 Đọc 3 ý STAR';
         btnListenFull.addEventListener('click', (function (card) {
-          return function () { AudioController.speak(card.title + '. ' + card.bullets.join('. '), { rate: 0.97 }); };
+          return function () { AudioController.speak(card.title + '. ' + card.bullets.join('. '), getCandidateVoiceOptions(0.97)); };
         })(c));
 
         btnRow.appendChild(btnListen);
@@ -3035,7 +3504,6 @@
         cardsPane.appendChild(det);
       }
 
-      // 2. Legal Process Library
       const legalPane = $('hbLegalPane');
       legalPane.innerHTML = '';
       const filteredLegal = LEGAL_PROCESS_LIBRARY.filter(function (item) {
@@ -3060,7 +3528,6 @@
         legalPane.appendChild(det);
       }
 
-      // 3. Executive Keywords
       const kwPane = $('hbKeywordsPane');
       kwPane.innerHTML = '';
       const filteredKw = EXECUTIVE_KEYWORDS.filter(function (k) {
@@ -3097,7 +3564,7 @@
         btnSp.className = 'btn btn-sm';
         btnSp.textContent = '🔊 Nghe';
         btnSp.addEventListener('click', function () {
-          AudioController.speak(text, { rate: 0.98 });
+          AudioController.speak(text, getCandidateVoiceOptions(0.98));
         });
         const btnCp = document.createElement('button');
         btnCp.type = 'button';
@@ -3148,7 +3615,6 @@
       userParts.push({ text: text || 'Hãy phân tích hình ảnh đính kèm này.' });
 
       state.chatHistory.push({ role: 'user', parts: userParts });
-      // Keep last 12 turns to keep payload fast
       if (state.chatHistory.length > 12) state.chatHistory = state.chatHistory.slice(-12);
 
       const btn = $('btnSendChat');
@@ -3178,7 +3644,7 @@
       statusEl.textContent = '⏳ Đang kiểm tra chuỗi model ưu tiên & tự động dò /v1beta/models...';
       try {
         const resp = await callGeminiAPI({
-          prompt: 'Trả lời đúng 1 câu ngắn gọn bằng tiếng Việt: Xác nhận kết nối Trợ Lý Chuyên Gia AI thành công.'
+          prompt: 'Trả lời đúng 1 câu ngắn gọn bằng tiếng Việt: Xác nhận kết nối Trợ Lý Chuyên Gia AI phiên bản 2 thành công.'
         });
         statusEl.textContent = '✅ Kết nối thành công! Mô hình đang hoạt động: ' + resp.model + ' — "' + resp.text.slice(0, 90) + '"';
         showToast('✅ Đã kết nối: ' + resp.model);
@@ -3202,9 +3668,9 @@
     function exportCurrentConfig(blankTemplate) {
       const payload = blankTemplate
         ? {
-            schemaVersion: 1,
+            schemaVersion: 2,
             exportedAt: new Date().toISOString(),
-            note: 'Mẫu cấu hình trống dùng chung (không chứa API Key hay dữ liệu cá nhân).',
+            note: 'Mẫu cấu hình trống dùng chung v2 (không chứa API Key hay dữ liệu cá nhân).',
             config: {
               mode: DEFAULT_APP_CONFIG.defaultMode,
               industry: DEFAULT_APP_CONFIG.defaultIndustry,
@@ -3214,21 +3680,24 @@
               company: DEFAULT_APP_CONFIG.defaultCompany,
               customCompany: '',
               legalStandards: DEFAULT_APP_CONFIG.legalStandards,
-              userCV: ''
+              userCV: '',
+              candidateVoiceByRole: Object.assign({}, DEFAULT_APP_CONFIG.defaultCandidateVoiceByRole),
+              roundPanelistOverrides: {},
+              voiceSettings: { maleVoiceURI: '', femaleVoiceURI: '' }
             },
             customRounds: []
           }
         : {
-            schemaVersion: 1,
+            schemaVersion: 2,
             exportedAt: new Date().toISOString(),
-            note: 'Cấu hình Vai trò Trợ Lý AI (đã tự động ẩn API Key để chia sẻ an toàn).',
+            note: 'Cấu hình Vai trò & Đa giọng Trợ Lý AI v2 (đã tự động ẩn API Key để chia sẻ an toàn).',
             config: state.config,
             customRounds: state.practiceRounds.filter(function (r) {
               return r.id && r.id.indexOf('custom-') === 0;
             })
           };
 
-      const slug = blankTemplate ? 'mau-cau-hinh-trong' : getEffectiveRole().toLowerCase().replace(/[^a-z0-9]+/gi, '-').slice(0, 24);
+      const slug = blankTemplate ? 'mau-cau-hinh-trong-v2' : getEffectiveRole().toLowerCase().replace(/[^a-z0-9]+/gi, '-').slice(0, 24);
       downloadJsonFile(payload, 'tro-ly-ai-' + slug + '.json');
       showToast('📤 Đã xuất file cấu hình .json (đã loại bỏ API Key).');
     }
@@ -3239,11 +3708,19 @@
         const parsed = JSON.parse(txt);
         const cfg = parsed.config || parsed;
         if (!cfg || typeof cfg !== 'object') throw new Error('Cấu trúc JSON không hợp lệ.');
-        // Strictly ignore any accidental apiKey property in imported files
         delete cfg.apiKey;
-        state.config = Object.assign(loadRoleConfig(), cfg);
+        const base = loadRoleConfig();
+        state.config = Object.assign(base, cfg);
+        state.config.candidateVoiceByRole = Object.assign(
+          {},
+          DEFAULT_APP_CONFIG.defaultCandidateVoiceByRole,
+          cfg.candidateVoiceByRole || {}
+        );
+        state.config.roundPanelistOverrides = Object.assign({}, cfg.roundPanelistOverrides || {});
+        state.config.voiceSettings = Object.assign({ maleVoiceURI: '', femaleVoiceURI: '' }, cfg.voiceSettings || {});
         saveRoleConfig();
         syncRoleFormFromState();
+        populateVoiceSettingsDropdowns();
         if (Array.isArray(parsed.customRounds)) {
           const validCustom = parsed.customRounds.filter(function (r) { return r && r.question; });
           state.practiceRounds = DEFAULT_PRACTICE_ROUNDS.concat(validCustom);
@@ -3251,7 +3728,7 @@
           state.activeRoundIdx = 0;
           renderPracticeUI();
         }
-        showToast('📥 Đã nhập cấu hình thành công!');
+        showToast('📥 Đã nhập cấu hình & tùy chỉnh giọng nói thành công!');
       }).catch(function (err) {
         showToast('❌ Lỗi nhập JSON: ' + err.message);
       });
@@ -3281,11 +3758,16 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function flipActiveCandidateVoice() {
+      const nextG = getCandidateGenderForRole() === 'female' ? 'male' : 'female';
+      setCandidateGenderForRole(nextG);
+      showToast('🎙️ Giọng Ứng viên cho ' + getEffectiveRole() + ': ' + (nextG === 'female' ? '👩 Giọng Nữ' : '👨 Giọng Nam'));
+    }
+
     /* ====================================================================
        GẮN SỰ KIỆN (EVENT BINDINGS) & KHỞI CHẠY PWA
        ==================================================================== */
     function bindEvents() {
-      // Top Tabs
       const tabBtns = document.querySelectorAll('.tab-btn');
       for (let i = 0; i < tabBtns.length; i++) {
         tabBtns[i].addEventListener('click', function () {
@@ -3293,7 +3775,6 @@
         });
       }
 
-      // Header Controls: Stealth & Emergency Mute
       $('btnStealth').addEventListener('click', function () {
         const next = !document.body.classList.contains('stealth-mode');
         applyStealthMode(next);
@@ -3304,7 +3785,8 @@
         AudioController.emergencyMute();
       });
 
-      // Tab 1: Audio Mode Switcher
+      $('btnQuickCandVoice').addEventListener('click', flipActiveCandidateVoice);
+
       const modeBtns = document.querySelectorAll('#audioModeGroup .mode-btn');
       for (let i = 0; i < modeBtns.length; i++) {
         modeBtns[i].addEventListener('click', function () {
@@ -3322,7 +3804,6 @@
         });
       }
 
-      // Tab 1: Live Mic & Analyze
       $('btnToggleLiveMic').addEventListener('click', function () {
         if (state.liveListening) {
           state.liveListening = false;
@@ -3375,18 +3856,17 @@
       }
 
       $('btnSpeakWhisper').addEventListener('click', function () {
-        AudioController.speak(state.lastLiveResult.whisper || $('resWhisperText').textContent, { rate: 1.15 });
+        AudioController.speak(state.lastLiveResult.whisper || $('resWhisperText').textContent, getCandidateVoiceOptions(1.15));
       });
 
       $('btnSpeakBroadcast').addEventListener('click', function () {
-        AudioController.speak(state.lastLiveResult.fullAnswer || $('resFullAnswer').textContent, { rate: 0.96 });
+        AudioController.speak(state.lastLiveResult.fullAnswer || $('resFullAnswer').textContent, getCandidateVoiceOptions(0.96));
       });
 
       $('btnCopyLiveAnswer').addEventListener('click', function () {
         copyTextToClipboard($('resFullAnswer').textContent, '📋 Đã copy câu trả lời mẫu!');
       });
 
-      // Tab 2: Documents
       $('fileDocInput').addEventListener('change', function () {
         handleDocFileUpload(this.files);
         this.value = '';
@@ -3454,22 +3934,37 @@
       $('btnAskDocs').addEventListener('click', askDocumentsAI);
 
       $('btnSpeakDocAnswer').addEventListener('click', function () {
-        AudioController.speak($('docAnswerText').textContent, { rate: 0.97 });
+        AudioController.speak($('docAnswerText').textContent, getCandidateVoiceOptions(0.97));
       });
 
       $('btnCopyDocAnswer').addEventListener('click', function () {
         copyTextToClipboard($('docAnswerText').textContent, '📋 Đã copy nội dung sẵn sàng gửi Zalo/Email!');
       });
 
-      // Tab 3: Practice
+      $('selRoundPanelistVoice').addEventListener('change', function () {
+        const cur = state.practiceRounds[state.activeRoundIdx];
+        const idx = parseInt(this.value, 10);
+        if (!cur || isNaN(idx)) return;
+        if (!state.config.roundPanelistOverrides) state.config.roundPanelistOverrides = {};
+        state.config.roundPanelistOverrides[cur.id] = idx;
+        saveRoleConfig();
+        renderPracticeUI();
+        const p = DEFAULT_APP_CONFIG.panelistProfiles[idx];
+        showToast('🎙️ Đã đổi Giám khảo vòng này sang: ' + p.name + ' (' + p.toneLabel + ')');
+      });
+
       $('btnHearPanelQ').addEventListener('click', function () {
         const cur = state.practiceRounds[state.activeRoundIdx];
-        AudioController.speak('Câu hỏi từ Hội đồng tuyển dụng: ' + cur.question, { rate: 0.96 });
+        const panelist = getPanelistForRound(cur, state.activeRoundIdx);
+        const intro = 'Tôi là ' + panelist.name + ', ' + (panelist.roleTitle || 'đại diện Hội đồng tuyển dụng') + '. Câu hỏi dành cho bạn như sau: ';
+        AudioController.speak(intro + cur.question, getPanelistVoiceOptions(panelist));
       });
 
       $('btnToggleHint').addEventListener('click', function () {
         $('prTrapBox').classList.toggle('hidden');
       });
+
+      $('btnPrSwitchCandVoice').addEventListener('click', flipActiveCandidateVoice);
 
       $('btnPrRecord').addEventListener('click', function () {
         if (state.activeRecTarget === 'practice') {
@@ -3499,7 +3994,9 @@
       $('btnGenNewQuestion').addEventListener('click', generateNewHardQuestion);
 
       $('btnSpeakGrade').addEventListener('click', function () {
-        AudioController.speak($('prScoreVerdict').textContent + '. ' + $('prGradeDetail').textContent, { rate: 0.98 });
+        const cur = state.practiceRounds[state.activeRoundIdx];
+        const panelist = getPanelistForRound(cur, state.activeRoundIdx);
+        AudioController.speak($('prScoreVerdict').textContent + '. ' + $('prGradeDetail').textContent, getPanelistVoiceOptions(panelist));
       });
 
       $('btnCopyGrade').addEventListener('click', function () {
@@ -3507,14 +4004,13 @@
       });
 
       $('btnSpeakModelAnswer').addEventListener('click', function () {
-        AudioController.speak($('prModelAnswer').textContent, { rate: 0.97 });
+        AudioController.speak($('prModelAnswer').textContent, getCandidateVoiceOptions(0.97));
       });
 
       $('btnCopyModelAnswer').addEventListener('click', function () {
         copyTextToClipboard($('prModelAnswer').textContent, '📋 Đã copy đáp án chuẩn PM!');
       });
 
-      // Tab 4: Role Config
       const presetBtns = document.querySelectorAll('#rolePresetsWrap .chip');
       for (let i = 0; i < presetBtns.length; i++) {
         presetBtns[i].addEventListener('click', function () {
@@ -3526,10 +4022,37 @@
         $('inpCustomIndustry').classList.toggle('hidden', this.value !== 'Tùy chỉnh tự nhập');
       });
       $('selRole').addEventListener('change', function () {
+        state.config.role = this.value;
         $('inpCustomRole').classList.toggle('hidden', this.value !== 'Tùy chỉnh tự nhập');
+        syncCandidateVoiceUI();
+        updateHeaderRoleDisplay();
+      });
+      $('inpCustomRole').addEventListener('input', function () {
+        state.config.customRole = this.value.trim();
+        syncCandidateVoiceUI();
+        updateHeaderRoleDisplay();
       });
       $('selCompany').addEventListener('change', function () {
         $('inpCustomCompany').classList.toggle('hidden', this.value !== 'Tùy chỉnh tự nhập');
+      });
+
+      $('btnCandMale').addEventListener('click', function () {
+        setCandidateGenderForRole('male');
+        showToast('👨 Đã gán Giọng Nam cho vị trí: ' + getEffectiveRole());
+      });
+
+      $('btnCandFemale').addEventListener('click', function () {
+        setCandidateGenderForRole('female');
+        showToast('👩 Đã gán Giọng Nữ cho vị trí: ' + getEffectiveRole());
+      });
+
+      $('btnTestCandidateRoleVoice').addEventListener('click', function () {
+        const g = getCandidateGenderForRole();
+        const sample =
+          'Xin chào Hội đồng tuyển dụng ' + getEffectiveCompany() + '. ' +
+          'Tôi ứng tuyển vị trí ' + getEffectiveRole() + '. ' +
+          'Đây là giọng đọc ' + (g === 'female' ? 'nữ' : 'nam') + ' dành riêng cho vị trí này.';
+        AudioController.speak(sample, getCandidateVoiceOptions(0.97));
       });
 
       $('btnSaveRoleConfig').addEventListener('click', function () {
@@ -3543,7 +4066,7 @@
         state.config.legalStandards = $('txtLegalStandards').value.trim() || DEFAULT_APP_CONFIG.legalStandards;
         state.config.userCV = $('txtUserCV').value.trim();
         saveRoleConfig();
-        showToast('💾 Đã lưu Hồ sơ & Vai trò thành công!');
+        showToast('💾 Đã lưu Hồ sơ, Vai trò & Giọng Ứng viên thành công!');
       });
 
       $('btnResetLegal').addEventListener('click', function () {
@@ -3551,7 +4074,6 @@
         showToast('↺ Đã khôi phục bộ Tiêu chuẩn & Pháp lý mặc định.');
       });
 
-      // Tab 5: Handbook
       const hbBtns = document.querySelectorAll('.hb-subbtn');
       for (let i = 0; i < hbBtns.length; i++) {
         hbBtns[i].addEventListener('click', function () {
@@ -3568,7 +4090,6 @@
         renderHandbook(this.value);
       });
 
-      // Tab 6: Settings & Chat
       $('btnToggleKeyVis').addEventListener('click', function () {
         const inp = $('inpApiKey');
         inp.type = inp.type === 'password' ? 'text' : 'password';
@@ -3590,6 +4111,41 @@
       });
 
       $('btnTestApi').addEventListener('click', testApiConnection);
+
+      $('selSystemMaleVoice').addEventListener('change', function () {
+        if (!state.config.voiceSettings) state.config.voiceSettings = { maleVoiceURI: '', femaleVoiceURI: '' };
+        state.config.voiceSettings.maleVoiceURI = this.value;
+        saveRoleConfig();
+        showToast('👨 Đã cập nhật giọng hệ thống cho Nam.');
+      });
+
+      $('selSystemFemaleVoice').addEventListener('change', function () {
+        if (!state.config.voiceSettings) state.config.voiceSettings = { maleVoiceURI: '', femaleVoiceURI: '' };
+        state.config.voiceSettings.femaleVoiceURI = this.value;
+        saveRoleConfig();
+        showToast('👩 Đã cập nhật giọng hệ thống cho Nữ.');
+      });
+
+      $('btnTestPanelMale').addEventListener('click', function () {
+        const p = DEFAULT_APP_CONFIG.panelistProfiles[0];
+        AudioController.speak(
+          'Xin chào, tôi là ' + p.name + ', ' + p.roleTitle + '. Anh hãy trình bày kế hoạch kiểm soát dòng tiền và tiến độ 90 ngày đầu.',
+          getPanelistVoiceOptions(p)
+        );
+      });
+
+      $('btnTestPanelFemale').addEventListener('click', function () {
+        const p = DEFAULT_APP_CONFIG.panelistProfiles[1];
+        AudioController.speak(
+          'Xin chào, tôi là ' + p.name + ', ' + p.roleTitle + '. Anh hãy nêu rõ lộ trình thẩm định GPXD và PCCC theo NĐ 175 và Luật 55/2024.',
+          getPanelistVoiceOptions(p)
+        );
+      });
+
+      $('btnRefreshVoices').addEventListener('click', function () {
+        AudioController.initVoices();
+        showToast('🔄 Đã quét lại danh sách giọng tiếng Việt trên thiết bị.');
+      });
 
       $('btnSendChat').addEventListener('click', sendChatMessage);
       $('chatInput').addEventListener('keydown', function (e) {
@@ -3636,25 +4192,24 @@
       });
 
       $('btnResetAllConfig').addEventListener('click', function () {
-        if (!confirm('Khôi phục toàn bộ cấu hình Vai trò & Câu hỏi về mặc định? (API Key và Kho Hồ Sơ vẫn giữ nguyên)')) return;
+        if (!confirm('Khôi phục toàn bộ cấu hình Vai trò, Giọng nói & Câu hỏi về mặc định? (API Key và Kho Hồ Sơ vẫn giữ nguyên)')) return;
         localStorage.removeItem(STORAGE_KEYS.CONFIG);
         localStorage.removeItem(STORAGE_KEYS.CUSTOM_ROUNDS);
         state.config = loadRoleConfig();
         state.practiceRounds = loadPracticeRounds();
         state.activeRoundIdx = 0;
         syncRoleFormFromState();
+        populateVoiceSettingsDropdowns();
         renderPracticeUI();
-        showToast('🔄 Đã khôi phục cấu hình mặc định.');
+        showToast('🔄 Đã khôi phục cấu hình mặc định v2.');
       });
 
-      // Online / Offline indicators
       window.addEventListener('online', function () { AudioController.updateInterlockUI(); });
       window.addEventListener('offline', function () {
         AudioController.updateInterlockUI();
         showToast('📡 Mất mạng: Chế độ Offline 100% đã sẵn sàng cho 06 vòng diễn tập & Cẩm nang.');
       });
 
-      // PWA Install Prompt
       window.addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault();
         state.deferredInstallPrompt = e;
@@ -3671,7 +4226,7 @@
     }
 
     /* ====================================================================
-       KHỞI TẠO TOÀN BỘ ỨNG DỤNG
+       KHỞI TẠO TOÀN BỘ ỨNG DỤNG (v2 MULTI-VOICE)
        ==================================================================== */
     function initApp() {
       AudioController.initVoices();
@@ -3685,10 +4240,11 @@
       bindEvents();
       AudioController.updateInterlockUI();
 
-      // Register Service Worker for 100% Offline PWA shell
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js').catch(function () {});
+          navigator.serviceWorker.register('./sw.js').then(function (reg) {
+            if (reg && reg.update) reg.update();
+          }).catch(function () {});
         });
       }
     }
