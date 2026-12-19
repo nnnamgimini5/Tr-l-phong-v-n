@@ -1,0 +1,31 @@
+{
+  "name": "Trợ Lý Chuyên Gia AI – Phỏng Vấn & Hiện Trường",
+  "short_name": "Trợ Lý AI",
+  "description": "Ứng dụng PWA Mobile-First hỗ trợ Phỏng vấn Tuyển dụng Cấp Cao, Tư vấn Hiện trường Xây dựng & Đọc Hồ sơ Đa phương tiện.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1628",
+  "theme_color": "#0f2442",
+  "lang": "vi",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

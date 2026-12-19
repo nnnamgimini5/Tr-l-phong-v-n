@@ -1,0 +1,3700 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f2442" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Trợ Lý AI" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Trợ Lý Chuyên Gia AI – Phỏng Vấn Cấp Cao, Tư Vấn Hiện Trường Xây Dựng & Đọc Hồ Sơ Đa Phương Tiện." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Trợ Lý Chuyên Gia AI – Phỏng Vấn & Hiện Trường</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --header-bg: #0f2442;
+      --header-text: #f8fafc;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --accent: #0f766e;
+      --red-bg: #fef2f2;
+      --red-border: #dc2626;
+      --red-text: #991b1b;
+      --green-bg: #f0fdf4;
+      --green-border: #16a34a;
+      --green-text: #14532d;
+      --yellow-bg: #fffbeb;
+      --yellow-border: #d97706;
+      --yellow-text: #78350f;
+      --danger: #dc2626;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+    }
+
+    body.stealth-mode {
+      --bg: #000000;
+      --surface: #0b0b0b;
+      --surface-alt: #121212;
+      --text: #8c949e;
+      --text-muted: #5d646d;
+      --border: #1e2126;
+      --header-bg: #050505;
+      --header-text: #8c949e;
+      --primary: #2d4a6e;
+      --primary-hover: #365780;
+      --primary-soft: #101924;
+      --accent: #255752;
+      --red-bg: #140909;
+      --red-border: #5c2222;
+      --red-text: #a16666;
+      --green-bg: #08140c;
+      --green-border: #1e4d2b;
+      --green-text: #6a9c77;
+      --yellow-bg: #141108;
+      --yellow-border: #594418;
+      --yellow-text: #9c844f;
+      --danger: #7f1d1d;
+      --shadow: none;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overscroll-behavior-y: none;
+    }
+
+    /* Sticky Top Chrome (Header + 6 Tabs ALWAYS at TOP, NEVER at bottom) */
+    .top-chrome {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: var(--header-bg);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px 6px;
+      color: var(--header-text);
+    }
+
+    .brand-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      opacity: 0.82;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn-header:active { transform: scale(0.96); }
+
+    .btn-mute {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    body.stealth-mode .btn-mute {
+      background: #450a0a;
+      color: #fca5a5;
+      border-color: #7f1d1d;
+    }
+
+    .btn-stealth {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--header-text);
+    }
+
+    body.stealth-mode .btn-stealth {
+      background: #1a1a1a;
+      color: #9ca3af;
+      border-color: #333;
+    }
+
+    /* 6-Tab Top Bar (3x2 compact grid: all 6 tabs 1-tap visible, never covered by gesture bar) */
+    .top-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px 8px 8px;
+      background: var(--header-bg);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(248, 250, 252, 0.85);
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: #f5c451;
+      color: #0b1628;
+      border-color: #f5c451;
+      font-weight: 800;
+    }
+
+    body.stealth-mode .tab-btn {
+      background: #0d0d0d;
+      color: #6b7280;
+      border-color: #1f1f1f;
+    }
+
+    body.stealth-mode .tab-btn.active {
+      background: #1f2937;
+      color: #b0b8c4;
+      border-color: #374151;
+    }
+
+    /* Status & Install Banner */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .status-dot.offline { background: #d97706; }
+    .status-dot.listening { background: #dc2626; animation: pulse 1.1s infinite; }
+    .status-dot.locked { background: #2563eb; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    /* Main Content Container */
+    .app-main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px 36px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .small { font-size: 12px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--surface-alt);
+      color: var(--text);
+      transition: transform 0.08s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    body.stealth-mode .btn-primary { color: #cbd5e1; }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    body.stealth-mode .btn-accent { color: #cbd5e1; }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-block { width: 100%; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Form Inputs */
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 10px 0 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    /* 3 Audio Modes Segment Switcher */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 6px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .mode-btn span.mode-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Transcript Box */
+    .transcript-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 140px;
+      overflow-y: auto;
+      font-size: 13px;
+      margin: 8px 0;
+    }
+
+    .transcript-line {
+      margin-bottom: 4px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 4px;
+    }
+
+    .transcript-line:last-child { border-bottom: none; margin-bottom: 0; }
+    .ts-time { font-weight: 700; font-size: 11px; color: var(--primary); margin-right: 4px; }
+    .interim-text { font-style: italic; color: var(--text-muted); }
+
+    /* 3 High-Contrast Glance Cards (Red / Green / Yellow) */
+    .glance-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-left: 5px solid transparent;
+    }
+
+    .glance-red {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-left-width: 6px;
+      color: var(--red-text);
+    }
+
+    .glance-green {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-left-width: 6px;
+      color: var(--green-text);
+    }
+
+    .glance-yellow {
+      background: var(--yellow-bg);
+      border: 1px solid var(--yellow-border);
+      border-left-width: 6px;
+      color: var(--yellow-text);
+    }
+
+    .glance-head {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .whisper-pill {
+      background: rgba(0, 0, 0, 0.07);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    body.stealth-mode .whisper-pill { background: rgba(255, 255, 255, 0.04); }
+
+    .star-list {
+      margin: 6px 0 10px;
+      padding-left: 18px;
+    }
+
+    .star-list li { margin-bottom: 5px; font-weight: 600; }
+
+    .verbatim-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+
+    /* Pills & Chips */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .chip.active-chip {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    body.stealth-mode .badge { color: #8c949e; }
+
+    /* Document Item (Tab 2) */
+    .doc-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: var(--surface-alt);
+    }
+
+    .doc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .doc-name {
+      font-weight: 700;
+      font-size: 13px;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .doc-thumb {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 8px;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+    }
+
+    /* Practice Rounds (Tab 3) */
+    .round-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .score-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      margin-bottom: 8px;
+    }
+
+    .score-num {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary);
+      min-width: 64px;
+      text-align: center;
+    }
+
+    /* Handbook Accordions (Tab 5) */
+    .subtab-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    details.acc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    details.acc-card summary {
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    details.acc-card summary::-webkit-details-marker { display: none; }
+    details.acc-card[open] summary { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+    /* Chat (Tab 6) */
+    .chat-box {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .chat-msg {
+      padding: 10px 12px;
+      border-radius: 12px;
+      max-width: 92%;
+      white-space: pre-wrap;
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    .chat-user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    body.stealth-mode .chat-user { color: #cbd5e1; }
+
+    .chat-ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .chat-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 999;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { display: block; }
+
+    .hidden { display: none !important; }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 13px;
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    .pre-answer {
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FIXED TOP CHROME: HEADER + 06 TABS AT TOP -->
+  <div class="top-chrome">
+    <header class="app-header">
+      <div class="brand-wrap">
+        <div class="brand-title" id="headerAppTitle">Trợ Lý Chuyên Gia AI – Phỏng Vấn &amp; Hiện Trường</div>
+        <div class="brand-sub" id="headerActiveRole">PM – Giám đốc Quản lý Dự án • Tập đoàn Novaland</div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnEmergencyMute" class="btn-header btn-mute" title="Tắt tiếng khẩn cấp">🔇 Tắt loa</button>
+        <button type="button" id="btnStealth" class="btn-header btn-stealth" title="Bật/Tắt Chế độ Kín">🕶️ Kín</button>
+      </div>
+    </header>
+
+    <nav class="top-tabs" role="tablist" aria-label="Điều hướng chính">
+      <button type="button" class="tab-btn active" data-tab="tab-live" role="tab" aria-selected="true">🎙️ Trực Tiếp</button>
+      <button type="button" class="tab-btn" data-tab="tab-docs" role="tab" aria-selected="false">📂 Kho Hồ Sơ</button>
+      <button type="button" class="tab-btn" data-tab="tab-practice" role="tab" aria-selected="false">🎭 Diễn Tập</button>
+      <button type="button" class="tab-btn" data-tab="tab-role" role="tab" aria-selected="false">🎯 Vai Trò</button>
+      <button type="button" class="tab-btn" data-tab="tab-handbook" role="tab" aria-selected="false">📚 Cẩm Nang</button>
+      <button type="button" class="tab-btn" data-tab="tab-settings" role="tab" aria-selected="false">🤖 AI &amp; Cài Đặt</button>
+    </nav>
+  </div>
+
+  <!-- COMPACT LIVE STATUS BAR -->
+  <div class="status-strip">
+    <div id="globalStatusText"><span class="status-dot" id="globalStatusDot"></span>Sẵn sàng (Offline Core + Gemini)</div>
+    <div class="btn-row" style="gap:4px;">
+      <button type="button" id="btnInstallPWA" class="btn btn-sm btn-primary hidden">📲 Cài App</button>
+      <span class="badge" id="activeModelBadge">Chưa gắn API Key</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="app-main">
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: TRỰC TIẾP (COPILOT NGHE – TƯ VẤN – 03 CHẾ ĐỘ ÂM THANH)   -->
+    <!-- ================================================================ -->
+    <section id="tab-live" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>🎧 Chế độ nhận tư vấn (1 chạm)</span>
+          <span class="badge" id="micInterlockBadge">🔓 Micro sẵn sàng</span>
+        </div>
+        <div class="mode-grid" id="audioModeGroup">
+          <button type="button" class="mode-btn active" data-mode="earbud">
+            🎧 Tai nghe kín
+            <span class="mode-sub">Đọc 3 ý (25-35 từ) • 1.15x</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="glance">
+            👀 Liếc 3 giây
+            <span class="mode-sub">Tắt loa • 3 khung màu</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="speaker">
+            🔊 Loa trực tiếp
+            <span class="mode-sub">Đọc trọn câu • 0.96x</span>
+          </button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btnToggleLiveMic" class="btn btn-primary" style="flex:1;">🎙️ Bắt đầu nghe liên tục</button>
+          <button type="button" id="btnAnalyzeNow" class="btn btn-accent">⚡ Phân tích ngay</button>
+        </div>
+
+        <div class="switch-row" style="margin-top:6px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="chkAutoAnalyze" checked />
+            <span>Tự động phân tích khi dừng nói:</span>
+          </label>
+          <select id="selSilenceSec" style="width:auto;padding:4px 8px;font-size:12px;">
+            <option value="3">3 giây</option>
+            <option value="4" selected>4 giây</option>
+            <option value="5">5 giây</option>
+          </select>
+        </div>
+
+        <div class="switch-row" style="padding-top:0;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="chkLiveAttachDocs" checked />
+            <span>Kèm hồ sơ đang bật ở Tab 2 (<span id="liveActiveDocsCount">0</span> file)</span>
+          </label>
+          <button type="button" id="btnClearTranscript" class="btn btn-sm">🗑️ Xóa lời</button>
+        </div>
+
+        <div class="transcript-box" id="liveTranscriptBox">
+          <div class="muted">Bấm "🎙️ Bắt đầu nghe liên tục" để thu âm câu hỏi Hội đồng/Hiện trường bằng tiếng Việt (tự động khóa micro khi loa đọc, mở lại sau 500ms).</div>
+        </div>
+
+        <label class="field-label" for="liveManualInput">Ô gõ / dán câu hỏi dự phòng (khi không tiện bật micro):</label>
+        <div class="btn-row" style="flex-wrap:nowrap;">
+          <input type="text" id="liveManualInput" placeholder="VD: Làm sao kiểm soát phát sinh VO khi triển khai dự án Fast-track?" />
+          <button type="button" id="btnAnalyzeManual" class="btn btn-primary btn-sm" style="padding:10px 12px;flex-shrink:0;">⚡ Hỏi</button>
+        </div>
+
+        <div class="chip-wrap" style="margin-top:8px;">
+          <span class="small muted" style="align-self:center;">Thử nhanh:</span>
+          <button type="button" class="chip quick-live-q" data-q="Dự án chậm tiến độ đường găng 3 tuần do xung đột bản vẽ MEP và kết cấu, PM xử lý thế nào?">Chậm tiến độ &amp; MEP</button>
+          <button type="button" class="chip quick-live-q" data-q="Quy trình pháp lý xin GPXD và thẩm định PCCC theo Nghị định 175/2024 và Luật PCCC 55/2024?">Pháp lý NĐ 175 &amp; PCCC</button>
+          <button type="button" class="chip quick-live-q" data-q="Tổng thầu đòi phát sinh VO 12% và gia hạn EOT theo FIDIC, PM xử lý sao?">Kiểm soát VO &amp; FIDIC</button>
+        </div>
+      </div>
+
+      <!-- 3 COLOR-CODED RESULT FRAMES -->
+      <div id="liveResultArea">
+        <div class="glance-box glance-red">
+          <div class="glance-head">
+            <span>🎯 Ý ĐỒ / BẪY ẨN CỦA HỘI ĐỒNG</span>
+          </div>
+          <div id="resTrap">Chưa có phân tích. Hãy bật Micro nghe câu hỏi hoặc chọn câu thử nhanh phía trên.</div>
+        </div>
+
+        <div class="glance-box glance-green">
+          <div class="glance-head">
+            <span>💡 3 Ý CHỐT (STAR) &amp; CÂU TRẢ LỜI MẪU</span>
+          </div>
+          <div class="whisper-pill" id="resWhisperBox">
+            <span class="small">🎧 Bản đọc tai nghe nhanh (25–35 từ):</span>
+            <div id="resWhisperText" style="margin-top:3px;">Sẵn sàng tóm tắt siêu ngắn vào tai nghe Bluetooth.</div>
+          </div>
+          <ul class="star-list" id="resStarList">
+            <li>Ý 1 (Tình huống &amp; Tư duy kiểm soát): ...</li>
+            <li>Ý 2 (Giải pháp kỹ thuật – pháp lý – tài chính): ...</li>
+            <li>Ý 3 (Kết quả định lượng KPI &amp; Bài học): ...</li>
+          </ul>
+          <div class="verbatim-box" id="resFullAnswer">Câu trả lời nguyên văn bậc Giám đốc / Chuyên gia sẽ hiển thị tại đây.</div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button type="button" id="btnSpeakWhisper" class="btn btn-sm btn-accent">🎧 Đọc tai nghe (1.15x)</button>
+            <button type="button" id="btnSpeakBroadcast" class="btn btn-sm btn-primary">🔊 Phát loa trả lời hội đồng</button>
+            <button type="button" id="btnCopyLiveAnswer" class="btn btn-sm">📋 Copy</button>
+          </div>
+        </div>
+
+        <div class="glance-box glance-yellow">
+          <div class="glance-head">
+            <span>📐 TỪ KHÓA GHI ĐIỂM / SỐ LIỆU / PHÁP LÝ &amp; TCVN</span>
+          </div>
+          <div id="resKeywords">Luật XD 62/2020 • NĐ 175/2024/NĐ-CP • NĐ 06/2021/NĐ-CP • Luật PCCC 55/2024 • QCVN 06 • BIM/FIDIC</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: KHO HỒ SƠ ĐA PHƯƠNG TIỆN (BẢN VẼ, PHÁP LÝ, DỰ TOÁN)     -->
+    <!-- ================================================================ -->
+    <section id="tab-docs" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>📂 Nạp Hồ Sơ Hiện Trường &amp; Phỏng Vấn</span>
+          <span class="badge" id="docsStatsBadge">0 file • 0 KB bật</span>
+        </div>
+        <p class="muted" style="margin-top:0;">
+          Hỗ trợ <strong>Ảnh bản vẽ/lỗi hiện trường</strong> (.jpg, .png, .webp), <strong>PDF</strong> (TKBVTC, GPXD, Hợp đồng, CV), và <strong>Văn bản/Dự toán</strong> (.csv, .txt, .md, .json). Lưu trực tiếp vào <strong>IndexedDB</strong> trên điện thoại (tắt App không mất).
+        </p>
+
+        <div class="btn-row" style="margin-bottom:8px;">
+          <select id="selUploadCategory" style="flex:1;min-width:140px;">
+            <option value="Bản vẽ">📐 Bản vẽ / Ảnh hiện trường</option>
+            <option value="Pháp lý">🏛️ Hồ sơ Pháp lý / Hợp đồng</option>
+            <option value="Dự toán">💰 Dự toán / BOQ</option>
+            <option value="CV cá nhân">👤 CV cá nhân</option>
+            <option value="Khác">📄 Tài liệu khác</option>
+          </select>
+          <label for="fileDocInput" class="btn btn-primary" style="cursor:pointer;">
+            ➕ Chọn File / Chụp Ảnh
+          </label>
+          <input type="file" id="fileDocInput" class="hidden" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.json,image/*,application/pdf" />
+        </div>
+
+        <details class="acc-card" style="margin-top:8px;">
+          <summary>📝 Ghi chú nhanh / Dán bảng Dự toán BOQ từ Excel <span>▾</span></summary>
+          <p class="small muted" style="margin:4px 0 8px;">
+            <strong>Mẹo Excel:</strong> Xuất file Excel sang <code>.csv (UTF-8)</code> để tải lên, hoặc bôi đen bảng BOQ rồi dán thẳng vào khung dưới đây để AI soi khối lượng &amp; đơn giá.
+          </p>
+          <input type="text" id="quickNoteTitle" placeholder="Tên hồ sơ (VD: Bảng BOQ phần thân tháp A.txt)" style="margin-bottom:6px;" />
+          <textarea id="quickNoteContent" placeholder="Dán nội dung bảng BOQ, điều khoản hợp đồng, hoặc tóm tắt dự án tại đây..."></textarea>
+          <button type="button" id="btnSaveQuickNote" class="btn btn-accent btn-sm" style="margin-top:6px;">💾 Lưu vào Kho Hồ Sơ</button>
+        </details>
+
+        <div class="divider"></div>
+        <div class="card-title" style="font-size:14px;">
+          <span>📋 Danh sách Hồ sơ đã nạp</span>
+          <button type="button" id="btnToggleAllDocs" class="btn btn-sm">☑️ Bật/Tắt tất cả</button>
+        </div>
+        <div id="docsListContainer">
+          <div class="muted">Chưa có hồ sơ nào. Hãy tải bản vẽ, PDF pháp lý, bảng BOQ hoặc CV cá nhân lên.</div>
+        </div>
+      </div>
+
+      <!-- Direct Q&A on Open Documents -->
+      <div class="card">
+        <div class="card-title">🔍 Hỏi đáp trực tiếp trên Hồ sơ đang bật</div>
+        <div class="chip-wrap">
+          <button type="button" class="chip quick-doc-q" data-q="Hãy rà soát toàn bộ các lỗi kỹ thuật, xung đột KT-KC-MEP hoặc rủi ro thi công trong tài liệu đính kèm và đề xuất phương án xử lý.">Rà soát lỗi bản vẽ</button>
+          <button type="button" class="chip quick-doc-q" data-q="Kiểm tra tính pháp lý, các điều khoản rủi ro về tiến độ, thanh toán, phạt hợp đồng và phát sinh VO trong hồ sơ này.">Soi rủi ro pháp lý</button>
+          <button type="button" class="chip quick-doc-q" data-q="Phân tích bảng dự toán/BOQ này: chỉ ra các hạng mục có khối lượng hoặc đơn giá bất thường, thiếu sót hoặc dễ phát sinh.">Kiểm tra BOQ</button>
+          <button type="button" class="chip quick-doc-q" data-q="Dựa trên CV này, hãy tóm tắt 5 điểm mạnh ăn điểm nhất và 3 câu hỏi hóc búa Hội đồng sẽ xoáy sâu cho vị trí mục tiêu.">Phân tích CV</button>
+        </div>
+
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" id="btnDocVoiceAsk" class="btn btn-accent" style="flex:1;">🎙️ Hỏi bằng giọng nói về hồ sơ</button>
+        </div>
+        <textarea id="docQuestionInput" placeholder="Nhập hoặc đọc câu hỏi về các file đang tích chọn..." style="margin-top:8px;"></textarea>
+        <button type="button" id="btnAskDocs" class="btn btn-primary btn-block" style="margin-top:8px;">🤖 AI Đọc Hồ Sơ &amp; Trả Lời (Trích dẫn rõ file)</button>
+
+        <div id="docAnswerWrap" class="hidden" style="margin-top:12px;">
+          <div class="verbatim-box pre-answer" id="docAnswerText"></div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" id="btnSpeakDocAnswer" class="btn btn-sm btn-primary">🔊 Nghe qua tai nghe/loa</button>
+            <button type="button" id="btnCopyDocAnswer" class="btn btn-sm btn-accent">📋 Copy gửi Zalo/Email</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: DIỄN TẬP PHỎNG VẤN THỰC CHIẾN 06 VÒNG (PM NOVALAND)      -->
+    <!-- ================================================================ -->
+    <section id="tab-practice" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>🎭 Phòng Diễn Tập Phỏng Vấn Thực Chiến</span>
+          <button type="button" id="btnGenNewQuestion" class="btn btn-sm btn-accent">🎲 AI tạo câu hóc búa mới</button>
+        </div>
+        <p class="small muted" style="margin:0 0 8px;">
+          Nạp sẵn <strong>06 vòng thực chiến PM – Tập đoàn Novaland</strong> (chạy Offline 100%). Bấm <strong>"🎲 AI tạo câu hóc búa mới"</strong> để AI sinh câu hỏi theo đúng Vai trò + Tập đoàn + CV của bạn.
+        </p>
+
+        <div class="round-pills" id="practiceRoundPills"></div>
+
+        <div class="glance-box glance-yellow" style="margin-bottom:10px;">
+          <div class="glance-head">
+            <span id="prDomainBadge">Vòng 1 • Tình huống dự án thực tế</span>
+            <span class="badge" id="prDifficultyBadge">Cấp Giám đốc PM</span>
+          </div>
+          <div id="prQuestionText" style="font-weight:700;font-size:15px;margin-bottom:8px;"></div>
+          <div class="btn-row">
+            <button type="button" id="btnHearPanelQ" class="btn btn-sm btn-primary">🔊 Nghe Hội đồng hỏi</button>
+            <button type="button" id="btnToggleHint" class="btn btn-sm">🎯 Xem bẫy ẩn</button>
+          </div>
+          <div id="prTrapBox" class="hidden small" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--yellow-border);"></div>
+        </div>
+
+        <label class="field-label" for="prUserAnswer">Phần trả lời của bạn (nói qua Micro hoặc gõ):</label>
+        <div class="btn-row" style="margin-bottom:6px;">
+          <button type="button" id="btnPrRecord" class="btn btn-accent btn-sm">🎙️ Trả lời thử bằng Micro</button>
+          <button type="button" id="btnPrClear" class="btn btn-sm">🗑️ Xóa</button>
+        </div>
+        <textarea id="prUserAnswer" rows="4" placeholder="Bấm Micro để tập trả lời như đang ngồi trước Hội đồng, sau đó bấm Chấm điểm..."></textarea>
+
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" id="btnPrGrade" class="btn btn-primary" style="flex:1;">🤖 AI Chấm điểm (Thang 10) &amp; Sửa bài</button>
+        </div>
+
+        <div id="prGradeResult" class="hidden" style="margin-top:12px;">
+          <div class="score-banner">
+            <div class="score-num" id="prScoreNum">8.5/10</div>
+            <div style="flex:1;">
+              <div style="font-weight:800;font-size:14px;" id="prScoreVerdict">Đánh giá tổng quan</div>
+              <div class="small muted" id="prScoreSummary"></div>
+            </div>
+          </div>
+          <div class="verbatim-box pre-answer" id="prGradeDetail"></div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" id="btnSpeakGrade" class="btn btn-sm btn-primary">🔊 Nghe nhận xét</button>
+            <button type="button" id="btnCopyGrade" class="btn btn-sm">📋 Copy bài sửa</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <details class="acc-card" id="prModelDetails">
+          <summary>👁️ Xem Đáp án chuẩn bậc Giám đốc PM (Offline) <span>▾</span></summary>
+          <div id="prModelAnswer" class="pre-answer" style="margin-top:6px;"></div>
+          <div id="prLegalTags" class="small muted" style="margin-top:8px;font-weight:700;"></div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" id="btnSpeakModelAnswer" class="btn btn-sm btn-primary">🔊 Nghe câu trả lời chuẩn</button>
+            <button type="button" id="btnCopyModelAnswer" class="btn btn-sm">📋 Copy đáp án</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: HỒ SƠ & VAI TRÒ (CHUYỂN NHANH NGÀNH – TẬP ĐOÀN – CHỨC DANH)-->
+    <!-- ================================================================ -->
+    <section id="tab-role" class="tab-panel">
+      <div class="card">
+        <div class="card-title">🎯 Chuyển nhanh Preset Vai Trò (1 chạm)</div>
+        <div class="chip-wrap" id="rolePresetsWrap">
+          <button type="button" class="chip" data-preset="pm_novaland">🏢 PM – Novaland</button>
+          <button type="button" class="chip" data-preset="gs_qaqc">🦺 Giám sát &amp; QA/QC</button>
+          <button type="button" class="chip" data-preset="qs_cost">💰 QS / Dự toán &amp; VO</button>
+          <button type="button" class="chip" data-preset="sourcing_kd">📦 Sourcing – Khang Điền</button>
+          <button type="button" class="chip" data-preset="mep_pccc">⚡ Kỹ sư MEP &amp; PCCC</button>
+        </div>
+
+        <label class="field-label" for="selAppMode">Chế độ làm việc của Trợ lý:</label>
+        <select id="selAppMode">
+          <option value="Hỗ trợ Phỏng vấn Tuyển dụng Cấp Cao (Interview Copilot)">Hỗ trợ Phỏng vấn Tuyển dụng Cấp Cao (Interview Copilot)</option>
+          <option value="Tư vấn Kỹ thuật Hiện trường & Xử lý Sự cố Công trường">Tư vấn Kỹ thuật Hiện trường &amp; Xử lý Sự cố Công trường</option>
+          <option value="Thẩm định Pháp lý Dự án, Hợp đồng FIDIC & Kiểm soát VO">Thẩm định Pháp lý Dự án, Hợp đồng FIDIC &amp; Kiểm soát VO</option>
+          <option value="Đàm phán Sourcing, Đánh giá Nhà thầu & Ngân hàng Giá">Đàm phán Sourcing, Đánh giá Nhà thầu &amp; Ngân hàng Giá</option>
+        </select>
+
+        <label class="field-label" for="selIndustry">Ngành nghề chuyên môn:</label>
+        <select id="selIndustry"></select>
+        <input type="text" id="inpCustomIndustry" class="hidden" placeholder="Nhập ngành nghề tùy chỉnh..." style="margin-top:6px;" />
+
+        <label class="field-label" for="selRole">Chức danh / Vị trí ứng tuyển:</label>
+        <select id="selRole"></select>
+        <input type="text" id="inpCustomRole" class="hidden" placeholder="Nhập chức danh tùy chỉnh..." style="margin-top:6px;" />
+
+        <label class="field-label" for="selCompany">Tập đoàn / Doanh nghiệp mục tiêu:</label>
+        <select id="selCompany"></select>
+        <input type="text" id="inpCustomCompany" class="hidden" placeholder="Nhập tên tập đoàn/công ty mục tiêu..." style="margin-top:6px;" />
+
+        <label class="field-label" for="txtLegalStandards">Tiêu chuẩn, Luật &amp; Quy chuẩn nạp vào System Prompt:</label>
+        <textarea id="txtLegalStandards" rows="4"></textarea>
+
+        <label class="field-label" for="txtUserCV">Tóm tắt CV / Kinh nghiệm dự án cá nhân (lưu cục bộ trên máy bạn):</label>
+        <textarea id="txtUserCV" rows="4" placeholder="VD: 15 năm kinh nghiệm QLDA & Giám sát chung cư cao tầng tại TP.HCM, đã hoàn thành 3 dự án quy mô >1000 căn, thành thạo BIM, nghiệm thu PCCC & bàn giao..."></textarea>
+
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="button" id="btnSaveRoleConfig" class="btn btn-primary" style="flex:1;">💾 Lưu Hồ Sơ &amp; Áp Dụng Ngay</button>
+          <button type="button" id="btnResetLegal" class="btn btn-sm">↺ Luật mặc định</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 5: CẨM NANG OFFLINE (09 THẺ PHẢN ỨNG + PHÁP LÝ + TỪ KHÓA)  -->
+    <!-- ================================================================ -->
+    <section id="tab-handbook" class="tab-panel">
+      <div class="card">
+        <div class="card-title">📚 Cẩm Nang Thực Chiến (100% Offline)</div>
+        <input type="text" id="hbSearchInput" placeholder="🔎 Tìm nhanh tình huống, điều luật, từ khóa (VD: PCCC, VO, 175, R28)..." style="margin-bottom:10px;" />
+
+        <div class="subtab-row">
+          <button type="button" class="btn btn-sm btn-primary hb-subbtn" data-hb="cards">⚡ 09 Thẻ Khó</button>
+          <button type="button" class="btn btn-sm hb-subbtn" data-hb="legal">🏛️ Pháp lý XD</button>
+          <button type="button" class="btn btn-sm hb-subbtn" data-hb="keywords">💎 Từ khóa PM</button>
+        </div>
+
+        <div id="hbCardsPane"></div>
+        <div id="hbLegalPane" class="hidden"></div>
+        <div id="hbKeywordsPane" class="hidden"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 6: HỎI ĐÁP AI 24/7, GEMINI API ZERO-404 & XUẤT/NHẬP JSON   -->
+    <!-- ================================================================ -->
+    <section id="tab-settings" class="tab-panel">
+      <!-- Gemini API Configuration -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔑 Kết nối Gemini API (Tự động dò Model, Zero-404)</span>
+        </div>
+        <p class="small muted" style="margin-top:0;">
+          API Key chỉ lưu cục bộ trong <code>localStorage</code> trên điện thoại của bạn, <strong>tuyệt đối không lưu trong mã nguồn</strong>. Chuỗi ưu tiên: <code>gemini-4-hydrogen</code> → <code>gemini-3.8-flash</code> → <code>gemini-3.5-flash-lite</code> → <code>gemini-3.6-flash</code> → Tự động gọi <code>/v1beta/models</code>.
+        </p>
+
+        <div class="btn-row" style="flex-wrap:nowrap;">
+          <input type="password" id="inpApiKey" placeholder="Dán Gemini API Key của bạn tại đây" autocomplete="off" />
+          <button type="button" id="btnToggleKeyVis" class="btn btn-sm" title="Hiện/Ẩn Key">👁️</button>
+        </div>
+
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" id="btnSaveApiKey" class="btn btn-primary" style="flex:1;">💾 Lưu Key</button>
+          <button type="button" id="btnTestApi" class="btn btn-accent" style="flex:1;">🔍 Kiểm tra &amp; Dò Model</button>
+        </div>
+
+        <div id="apiTestStatus" class="small muted" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- 24/7 Multimodal AI Chat -->
+      <div class="card">
+        <div class="card-title">
+          <span>🤖 Hỏi Đáp Chuyên Gia AI 24/7</span>
+          <button type="button" id="btnClearChat" class="btn btn-sm">🗑️ Xóa chat</button>
+        </div>
+
+        <div class="switch-row" style="padding-top:0;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="chkChatAttachDocs" checked />
+            <span>Kèm hồ sơ đang bật ở Tab 2 (<span id="chatActiveDocsCount">0</span> file)</span>
+          </label>
+          <label for="chatQuickImage" class="btn btn-sm" style="cursor:pointer;">📷 Đính kèm ảnh</label>
+          <input type="file" id="chatQuickImage" class="hidden" accept="image/*" />
+        </div>
+        <div id="chatQuickImgPreview" class="small muted hidden" style="margin-bottom:6px;"></div>
+
+        <div class="chat-box" id="chatMessagesBox">
+          <div class="chat-msg chat-ai">Xin chào! Tôi là Trợ Lý Chuyên Gia AI theo cấu hình vai trò hiện tại. Bạn có thể hỏi tình huống công trường, rà soát pháp lý, thương thảo hợp đồng hoặc gửi ảnh chụp hiện trường để tôi phân tích ngay.</div>
+        </div>
+
+        <div class="btn-row" style="flex-wrap:nowrap;">
+          <button type="button" id="btnChatVoice" class="btn btn-sm btn-accent" title="Nói câu hỏi">🎙️</button>
+          <input type="text" id="chatInput" placeholder="Nhập câu hỏi chuyên sâu..." />
+          <button type="button" id="btnSendChat" class="btn btn-primary btn-sm" style="padding:10px 14px;">Gửi</button>
+        </div>
+      </div>
+
+      <!-- Export / Import JSON Config -->
+      <div class="card">
+        <div class="card-title">🔄 Chia sẻ &amp; Nhân bản Cấu hình (.JSON)</div>
+        <p class="small muted" style="margin-top:0;">
+          Xuất cấu hình Vai trò/Ngành nghề/Tập đoàn/Câu hỏi diễn tập ra file <code>.json</code> để lưu nhiều bộ hồ sơ khác nhau hoặc chia sẻ cho đồng nghiệp dùng chung 1 link GitHub Pages (<strong>tự động loại bỏ API Key</strong> để bảo mật tuyệt đối).
+        </p>
+        <div class="btn-row">
+          <button type="button" id="btnExportConfig" class="btn btn-primary btn-sm">📤 Xuất cấu hình (.json)</button>
+          <button type="button" id="btnExportBlankTemplate" class="btn btn-sm">📋 Xuất mẫu trống</button>
+          <label for="inpImportConfig" class="btn btn-accent btn-sm" style="cursor:pointer;">📥 Nhập cấu hình (.json)</label>
+          <input type="file" id="inpImportConfig" class="hidden" accept=".json,application/json" />
+          <button type="button" id="btnResetAllConfig" class="btn btn-sm btn-danger">🔄 Mặc định</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ====================================================================
+       [KHỐI CẤU HÌNH VAI TRÒ MẶC ĐỊNH – CHỈ CẦN SỬA KHỐI NÀY ĐỂ NHÂN BẢN APP MỚI]
+       ==================================================================== */
+    const DEFAULT_APP_CONFIG = {
+      appName: 'Trợ Lý Chuyên Gia AI – Phỏng Vấn & Hiện Trường',
+      shortName: 'Trợ Lý AI',
+      defaultMode: 'Hỗ trợ Phỏng vấn Tuyển dụng Cấp Cao (Interview Copilot)',
+      defaultIndustry: 'Xây dựng & Bất động sản',
+      defaultRole: 'PM – Giám đốc Quản lý Dự án',
+      defaultCompany: 'Tập đoàn Novaland',
+      industries: [
+        'Xây dựng & Bất động sản',
+        'Kỹ thuật MEP & Hạ tầng',
+        'Tài chính – Kế toán',
+        'Công nghệ thông tin',
+        'Pháp chế Doanh nghiệp',
+        'Nhân sự – Hành chính',
+        'Kinh doanh & Phát triển Dự án',
+        'Tùy chỉnh tự nhập'
+      ],
+      roles: [
+        'PM – Giám đốc Quản lý Dự án',
+        'Chỉ huy trưởng Công trường',
+        'Kỹ sư Giám sát Hiện trường & QA/QC',
+        'Kỹ sư QS / Kiểm soát Chi phí & Dự toán',
+        'Kỹ sư MEP',
+        'Chuyên viên Pháp lý Dự án',
+        'Sourcing & Vendor Management',
+        'Tùy chỉnh tự nhập'
+      ],
+      companies: [
+        'Tập đoàn Novaland',
+        'Vingroup / Vinhomes',
+        'Khang Điền',
+        'Masterise Homes',
+        'Sun Group',
+        'Nam Long',
+        'Coteccons / Newtecons',
+        'Tùy chỉnh tự nhập'
+      ],
+      legalStandards:
+        'Luật Xây dựng 2014 (sửa đổi 2020 - Luật 62/2020/QH14), Nghị định 175/2024/NĐ-CP (quản lý hoạt động đầu tư xây dựng), Nghị định 06/2021/NĐ-CP (quản lý chất lượng, thi công & bảo trì), Luật PCCC & CNCH 55/2024/QH15 (hiệu lực 01/07/2025), QCVN 06 về an toàn cháy, Luật Nhà ở & Luật Kinh doanh BĐS 2023, hệ thống TCVN thi công nghiệm thu và quy trình BIM/FIDIC thực chiến.'
+    };
+    /* ==================================================================== */
+
+    const PRIORITY_GEMINI_MODELS = [
+      'gemini-4-hydrogen',
+      'gemini-3.8-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3.6-flash'
+    ];
+
+    const STORAGE_KEYS = {
+      API_KEY: 'expert_ai_gemini_key',
+      CONFIG: 'expert_ai_role_config_v1',
+      STEALTH: 'expert_ai_stealth_v1',
+      CUSTOM_ROUNDS: 'expert_ai_custom_rounds_v1',
+      DISCOVERED_MODEL: 'expert_ai_working_model_v1'
+    };
+
+    /* ====================================================================
+       DỮ LIỆU LÕI OFFLINE 100%: 06 VÒNG PHỎNG VẤN PM NOVALAND THỰC CHIẾN
+       ==================================================================== */
+    const DEFAULT_PRACTICE_ROUNDS = [
+      {
+        id: 'round-1',
+        title: 'Vòng 1: Tái khởi động & Dòng tiền',
+        domain: 'Tình huống dự án thực tế',
+        difficulty: 'Cấp Giám đốc PM',
+        question:
+          'Dự án đại đô thị / khu căn hộ quy mô lớn của Tập đoàn vừa được tháo gỡ pháp lý và tái khởi động sau thời gian giãn tiến độ. Dòng tiền ngân hàng giải ngân rất chặt theo từng mốc nghiệm thu, trong khi tổng thầu cũ còn công nợ và tâm lý nhân sự rã rời. Với vai trò PM, anh/chị lập kế hoạch 90 ngày đầu tiên như thế nào để đưa công trường về quỹ đạo mà không vỡ ngân sách?',
+        trap:
+          'Hội đồng kiểm tra tư duy "Chủ đầu tư thực chiến": PM không chỉ biết vẽ tiến độ lý thuyết mà phải biết gắn tiến độ thi công với dòng tiền bán hàng/ngân hàng (Cashflow-driven Schedule) và nghệ thuật đàm phán nhà thầu.',
+        modelAnswer:
+          '1. 30 ngày đầu – Kiểm toán hiện trạng & Chốt đường găng dòng tiền (Cashflow-driven Baseline):\n- Thực hiện rà soát toàn diện 3 trục: Pháp lý còn tồn đọng, khối lượng dở dang/chất lượng kết cấu phơi mưa nắng (kiểm định lại thép chờ, chống thấm theo NĐ 06/2021) và đối chiếu công nợ thực tế với từng nhà thầu.\n- Làm việc cùng Ban Tài chính & Kinh doanh chia nhỏ phân khu ưu tiên (Quick-win Zones): tập trung nguồn lực cho các block gần mốc đủ điều kiện bán hàng/thu tiền theo Luật Kinh doanh BĐS 2023 hoặc gần mốc bàn giao để tạo dòng tiền dương nuôi dự án.\n\n2. 30 ngày tiếp theo – Tái cấu trúc nhà thầu & Cơ chế thanh toán minh bạch:\n- Ký phụ lục tái khởi động gắn tiến độ cam kết với cơ chế giải ngân trực tiếp (hoặc bảo lãnh/tài khoản phong tỏa ngân hàng) theo mốc nghiệm thu 14–30 ngày thay vì hứa suông.\n- Với nhà thầu yếu không đủ năng lực, áp dụng cơ chế tách gói (Descoping) đúng điều khoản hợp đồng FIDIC để đưa nhà thầu phụ mới vào kéo đường găng.\n\n3. 30 ngày cuối – Thiết lập kỷ luật vận hành & Dashboard kiểm soát:\n- Áp dụng họp giao ban Look-ahead 3 tuần (3-Week Lookahead), kiểm soát chặt chi phí thực tế so với ngân sách (EAC vs BAC) và khóa rủi ro phát sinh VO ngay từ khâu thiết kế thi công.\n- Mục tiêu sau 90 ngày: ổn định 100% nhân lực mũi nhọn, đạt tối thiểu 90% kế hoạch mốc thanh toán ngân hàng và không phát sinh tranh chấp pháp lý.',
+        legal: 'Luật KDBĐS 2023 • NĐ 06/2021/NĐ-CP • Quản trị dòng tiền EAC/BAC • FIDIC Descoping'
+      },
+      {
+        id: 'round-2',
+        title: 'Vòng 2: Pháp lý & GPXD (NĐ 175)',
+        domain: 'Quy trình pháp lý & Cấp phép thi công',
+        difficulty: 'Pháp lý chuyên sâu',
+        question:
+          'Dự án đã có quy hoạch 1/500 và chấp thuận chủ trương đầu tư, đang thẩm định Báo cáo nghiên cứu khả thi (BCNCKT) và Thiết kế triển khai sau TKCS. Ban Lãnh đạo muốn khởi công sớm phần cọc/ngầm để kịp chiến dịch truyền thông, trong khi hồ sơ PCCC theo Luật PCCC & CNCH 55/2024 và QCVN 06 mới có điều chỉnh. PM sẽ tham mưu lộ trình pháp lý như thế nào để vừa tối ưu tiến độ vừa tuyệt đối không vi phạm xây dựng không phép?',
+        trap:
+          'Bẫy tuân thủ pháp luật: tuyệt đối không hùa theo ý muốn chủ quan "cứ làm chui phần cọc trước rồi hợp thức hóa". PM cấp cao phải vừa bảo vệ Chủ đầu tư khỏi rủi ro đình chỉ/phạt nặng vừa đưa ra giải pháp đẩy nhanh hợp pháp.',
+        modelAnswer:
+          '1. Nguyên tắc bất di bất dịch – Điều kiện khởi công hợp pháp:\n- Căn cứ Điều 107 Luật Xây dựng 2014 (sửa đổi tại Luật 62/2020/QH14) và Nghị định 175/2024/NĐ-CP, công trình chỉ được khởi công khi đủ điều kiện: có mặt bằng, có GPXD (hoặc thuộc diện miễn GPXD sau khi cơ quan chuyên môn thẩm định TKBVTC đạt yêu cầu và đủ điều kiện theo quy định), có TKBVTC được phê duyệt, hợp đồng thi công và thông báo khởi công trước ít nhất 03 ngày làm việc.\n- Tuyệt đối tham mưu Ban Lãnh đạo không thi công cọc đại trà khi chưa có GPXD phần ngầm/công trình vì rủi ro bị đình chỉ, xử phạt vi phạm hành chính và đình trệ mở bán về sau lớn gấp nhiều lần lợi ích truyền thông.\n\n2. Giải pháp tối ưu tiến độ hợp pháp (Fast-track Pháp lý):\n- Tách bước chuẩn bị hợp pháp: triển khai trước các công tác không cần GPXD như rào chắn, khảo sát địa chất bổ sung, thí nghiệm nén tĩnh cọc thử (khi đã được chấp thuận phương án), chuẩn bị mặt bằng, hàng rào dự án và lễ động thổ.\n- Thực hiện cơ chế "thẩm định song song" theo NĐ 175/2024: phân kỳ đề nghị cấp GPXD theo giai đoạn (giai đoạn phần ngầm trước, phần thân sau) nếu đủ điều kiện hồ sơ.\n- Với PCCC theo Luật 55/2024/QH15 (hiệu lực 01/07/2025) & QCVN 06: rà soát ngay từ bước TKCS/BCNCKT về khoảng cách an toàn cháy, lối thoát nạn, bậc chịu lửa và giải pháp ngăn cháy lan; tổ chức thẩm tra độc lập trước khi nộp cơ quan thẩm định để tránh bị trả hồ sơ nhiều vòng.\n\n3. Cam kết điều hành:\n- Lập Legal Critical Path Matrix theo dõi từng ngày hồ sơ tại Sở XD, Cục QLXD và Cảnh sát PCCC, rút ngắn chu kỳ hoàn thiện hồ sơ từ 30–40% mà vẫn an toàn pháp lý 100%.',
+        legal: 'Luật XD 62/2020/QH14 (Điều 89, 107) • NĐ 175/2024/NĐ-CP • Luật PCCC 55/2024/QH15 • QCVN 06'
+      },
+      {
+        id: 'round-3',
+        title: 'Vòng 3: Xung đột BIM & Lỗi R28',
+        domain: 'Quản lý thi công & Chất lượng QA/QC',
+        difficulty: 'Xử lý khủng hoảng kỹ thuật',
+        question:
+          'Công trường thi công Fast-track gặp sự cố kép: (1) Xung đột dày đặc giữa ống gió PCCC, máng cáp MEP và dầm chuyển tầng kỹ thuật gây đập phá, chậm đường găng 3 tuần; (2) Một lô bê tông cột vách tầng 5 có kết quả nén mẫu R28 không đạt mác thiết kế. Là PM, anh/chị xử lý hai vấn đề này theo NĐ 06/2021/NĐ-CP và quy trình BIM như thế nào?',
+        trap:
+          'Kiểm tra năng lực xử lý sự cố chất lượng đúng chuẩn pháp luật (không che giấu, không tự ý đập bỏ hay bỏ qua) và khả năng dùng BIM phối hợp đa bộ môn để triệt tiêu gốc rễ xung đột.',
+        modelAnswer:
+          '1. Xử lý ngay sự cố bê tông cột vách R28 không đạt (theo Nghị định 06/2021/NĐ-CP & TCVN):\n- Bước 1 (Khoanh vùng tức thì): Ban hành lệnh dừng đổ bê tông phần kết cấu chịu lực phía trên khu vực liên quan, lập biên bản sự cố chất lượng (NCR) có đủ CĐT – TVGS – Nhà thầu – Trạm trộn.\n- Bước 2 (Kiểm định khoa học): Tổ chức thí nghiệm không phá hủy (súng bật nẩy, siêu âm) kết hợp khoan rút lõi bê tông trực tiếp tại cấu kiện (theo TCVN 3118 / TCVN 12252) do phòng LAS-XD độc lập thực hiện.\n- Bước 3 (Tính toán & Phê duyệt biện pháp): Chuyển kết quả khoan lõi cho Tư vấn Thiết kế (TVTK) kiểm toán lại khả năng chịu lực. Nếu còn hệ số an toàn đạt chuẩn thì TVTK xác nhận bằng văn bản; nếu không đạt thì lập phương án gia cường (bọc sợi carbon CFRP, mở rộng tiết diện) hoặc đục bỏ đổ lại, toàn bộ chi phí do nhà thầu/trạm trộn chịu.\n\n2. Triệt tiêu xung đột KT – KC – MEP bằng quy trình BIM & Pull Planning:\n- Thiết lập "Phòng chiến tranh phối hợp kỹ thuật" (BIM Coordination Room) trong 72 giờ: gộp mô hình Revit KT-KC-MEP (LOD 350–400), chạy Clash Detection (Navisworks) chốt bản vẽ Combined Services Drawing (CSD) và bản vẽ lỗ mở xuyên dầm/vách trước khi thi công ít nhất 14 ngày.\n- Quy định kỷ luật cứng: chỉ duyệt bản vẽ Shopdrawing có đủ chữ ký phối hợp 3 bộ môn và không cho phép thi công ngoài hiện trường nếu chưa qua bước nghiệm thu kiểm soát xung đột.\n\n3. Kéo lại 3 tuần đường găng:\n- Tái sắp xếp dây chuyền thi công theo từng zone, tăng ca cục bộ ở công tác hoàn thiện và lắp đặt MEP dạng tiền chế (prefab) để lấy lại 3 tuần mà không hy sinh chất lượng.',
+        legal: 'NĐ 06/2021/NĐ-CP (Quản lý chất lượng & Sự cố) • TCVN 3118 / TCVN 4453 • BIM LOD 350-400 • NCR'
+      },
+      {
+        id: 'round-4',
+        title: 'Vòng 4: Phát sinh VO & FIDIC',
+        domain: 'Kiểm soát chi phí & Hợp đồng',
+        difficulty: 'Thương thảo cấp cao',
+        question:
+          'Tổng thầu thi công theo hợp đồng đơn giá cố định (tham chiếu FIDIC) gửi hồ sơ yêu cầu phát sinh (VO) và gia hạn thời gian (EOT) trị giá 12% giá trị hợp đồng, viện dẫn lý do Chủ đầu tư chậm bàn giao bản vẽ TKBVTC và Ban Kinh doanh thay đổi vật liệu hoàn thiện. PM thẩm định và thương thảo ra sao?',
+        trap:
+          'Kiểm tra bản lĩnh bảo vệ ngân sách Chủ đầu tư nhưng vẫn công bằng, dựa trên hồ sơ chứng cứ (Contract Administration) thay vì cảm tính hay nhượng bộ vô điều kiện.',
+        modelAnswer:
+          '1. Kiểm tra tính hợp lệ về thủ tục hợp đồng (Time-bar & Notice of Claim):\n- Đối chiếu điều khoản thông báo khiếu nại (tham chiếu Điều 20.1 / 20.2 FIDIC): Nhà thầu có gửi thông báo sự kiện phát sinh trong thời hạn quy định (thường 14–28 ngày) không? Có đầy đủ nhật ký công trường, biên bản RFI và chứng từ chứng minh tổn thất thực tế không?\n\n2. Tách bạch nguyên nhân & Phân tích Đường găng (Concurrent Delay & Entitlement):\n- Chậm bản vẽ TKBVTC: Kiểm tra xem bản vẽ chậm có nằm trên Đường găng (Critical Path) hay chỉ nằm trên công việc có thời gian dự trữ (Float)? Nếu nhà thầu đồng thời chậm huy động nhân lực (Concurrent Delay), nhà thầu không mặc nhiên được đòi chi phí kéo dài (Prolongation Cost).\n- Thay đổi vật liệu từ Ban Kinh doanh: Yêu cầu QS bóc tách chính xác phần Tăng (Addition) và phần Giảm trừ (Omission) dựa trên đơn giá hợp đồng gốc (BOQ), chỉ áp dụng đơn giá mới cho hạng mục thực sự chưa có trong hợp đồng và đối chiếu ngân hàng giá thị trường.\n\n3. Tối ưu kỹ thuật (Value Engineering) & Đàm phán gói chốt (Global Settlement):\n- Rà soát ngược lại các hạng mục có thể tối ưu hóa giá trị (VE) để bù trừ phần phát sinh, giữ tổng mức đầu tư không vượt ngân sách dự phòng (thường khống chế VO dưới 3–5%).\n- Chốt thương thảo bằng Phụ lục hợp đồng rõ ràng kèm điều khoản miễn trừ khiếu nại phát sinh về sau (Full and Final Settlement), đồng thời siết lại quy trình "Design Freeze" (Đóng băng thiết kế) với Ban Kinh doanh để tránh thay đổi muộn.',
+        legal: 'FIDIC (Điều 13 Variation & Điều 20 Claim) • Concurrent Delay • Value Engineering • BOQ / EAC'
+      },
+      {
+        id: 'round-5',
+        title: 'Vòng 5: ATLĐ & Khủng hoảng nhà thầu',
+        domain: 'An toàn lao động & Quản trị nhà thầu',
+        difficulty: 'Quản trị rủi ro hiện trường',
+        question:
+          'Giai đoạn cao điểm có hơn 1.200 công nhân từ 15 nhà thầu phụ. Một nhà thầu phụ cơ điện bị thiếu nhân lực do tổng thầu chậm thanh toán, công nhân dọa ngừng việc tập thể, đồng thời phát hiện vi phạm nghiêm trọng về an toàn làm việc trên cao và hàn cắt gần vật liệu dễ cháy. PM xử lý tình huống kép này thế nào?',
+        trap:
+          'Bẫy ưu tiên tiến độ bỏ qua tính mạng con người. Với các Tập đoàn lớn, ATLĐ và PCCC thi công là lằn ranh đỏ tuyệt đối (Zero Fatality).',
+        modelAnswer:
+          '1. Ưu tiên số 1 – Chặn đứng ngay nguy cơ tai nạn & cháy nổ (Zero Tolerance):\n- Lập tức ban hành Lệnh dừng thi công khẩn cấp (Stop Work Order) tại khu vực vi phạm làm việc trên cao và hàn cắt không có Giấy phép làm việc sinh nhiệt (Hot Work Permit), che chắn tia lửa và bình chữa cháy tại chỗ.\n- Căn cứ NĐ 06/2021/NĐ-CP và Luật PCCC 55/2024: phạt nguội nghiêm theo hợp đồng, buộc nhà thầu tái huấn luyện ATLĐ, bổ sung dây đai an toàn 2 móc, lưới chống rơi và người giám sát cháy (Fire Watch) trước khi cho phép mở lại khu vực.\n\n2. Giải quyết tận gốc khủng hoảng công nhân ngừng việc & dòng tiền nhà thầu phụ:\n- Triệu tập ngay Lãnh đạo Tổng thầu và Nhà thầu phụ MEP để đối chiếu hồ sơ thanh toán thực tế.\n- Không để công nhân tụ tập kích động gây mất an ninh/hình ảnh Tập đoàn: đề xuất cơ chế thanh toán 3 bên (Direct Payment Agreement) nếu hợp đồng cho phép — Chủ đầu tư chuyển thẳng phần giá trị đã nghiệm thu để trả lương công nhân và khấu trừ trực tiếp vào công nợ Tổng thầu.\n\n3. Dự phòng năng lực thi công & Kiểm soát lâu dài:\n- Nếu nhà thầu phụ mất khả năng duy trì quân số, kích hoạt ngay danh sách nhà thầu dự phòng (Backup Vendor) hỗ trợ cuốn chiếu.\n- Áp dụng điểm danh kiểm soát quân số hằng ngày bằng mã QR/nhận diện, họp Safety Stand-down toàn công trường 15 phút và đánh giá KPI nhà thầu hàng tuần.',
+        legal: 'NĐ 06/2021/NĐ-CP (Quản lý ATLĐ) • QCVN 18:2021/BXD • Luật PCCC 55/2024 • Stop Work Order'
+      },
+      {
+        id: 'round-6',
+        title: 'Vòng 6: Nghiệm thu & Bàn giao 1000 căn',
+        domain: 'Nghiệm thu, Bàn giao & Vận hành',
+        difficulty: 'Đích đến thương hiệu',
+        question:
+          'Dự án chuẩn bị bàn giao 1.000 căn hộ/nhà phố cho khách hàng đúng cam kết Hợp đồng mua bán. Các mốc bắt buộc gồm nghiệm thu PCCC theo Luật 55/2024, kiểm tra công tác nghiệm thu của Cơ quan chuyên môn (NĐ 06/2021) và kiểm soát lỗi hoàn thiện. PM tổ chức chiến dịch 60 ngày nước rút thế nào để tỷ lệ nhận nhà lần đầu trên 90%?',
+        trap:
+          'Kiểm tra tư duy "Customer-centric PM": dự án chỉ thực sự thành công khi đủ điều kiện pháp lý đưa vào sử dụng, khách hàng hài lòng nhận nhà và Ban Quản lý vận hành tiếp nhận trơn tru.',
+        modelAnswer:
+          '1. Khóa chặt 2 "Chìa khóa pháp lý" trước ngày bàn giao (Không có không được bàn giao):\n- Nghiệm thu PCCC theo Luật PCCC & CNCH 55/2024/QH15: chạy thử liên động hệ thống báo cháy, tăng áp cầu thang, hút khói, sprinkler trước tối thiểu 30 ngày (Pre-testing) để ra văn bản chấp thuận nghiệm thu PCCC ngay lần đầu.\n- Kiểm tra công tác nghiệm thu hoàn thành công trình của Cơ quan chuyên môn về xây dựng (Cục Giám định / Sở XD theo Điều 24 NĐ 06/2021/NĐ-CP): hoàn thiện 100% hồ sơ hoàn công, biên bản nghiệm thu thiết bị, đo đạc diện tích thông thủy chuẩn Luật Nhà ở & KDBĐS 2023.\n\n2. Chiến dịch kiểm soát chất lượng 3 lớp (Zero-Defect Handover) trong 60 ngày:\n- Lớp 1 (Ngày D-60 đến D-35): Nhà thầu tự nghiệm thu & test nước chống thấm sàn vệ sinh, lô gia, test áp lực ống cấp nước, đóng điện.\n- Lớp 2 (Ngày D-35 đến D-15): Bộ phận QA/QC CĐT + TVGS + Ban Quản lý Vận hành (Property Management) đi nghiệm thu nội bộ (Soft Handover), đánh dấu toàn bộ lỗi (Snagging/Defect List) trên ứng dụng số hóa kèm ảnh chụp và hạn khắc phục 7 ngày.\n- Lớp 3 (Ngày D-15 đến D-1): Phối hợp CSKH vệ sinh công nghiệp, kiểm tra lại 100% căn đạt chuẩn "Ready-to-Handover" và sắp lịch đón khách theo khung giờ (trung bình 25–35 căn/ngày có đội sửa nhanh Quick-fix túc trực tại tầng).\n\n3. Chuyển giao vận hành & Bảo hành (O&M & DLP):\n- Bàn giao trọn bộ bản vẽ hoàn công As-built/BIM 6D-7D, hướng dẫn vận hành O&M, đào tạo kỹ thuật tòa nhà và khóa bảo lãnh bảo hành của nhà thầu (thường 5% trong 12–24 tháng) để xử lý triệt để mọi phát sinh sau bàn giao.',
+        legal: 'NĐ 06/2021/NĐ-CP (Điều 24) • Luật PCCC 55/2024 • Luật Nhà ở & KDBĐS 2023 • Soft Handover & DLP'
+      }
+    ];
+
+    /* ====================================================================
+       09 THẺ PHẢN ỨNG NHANH TÌNH HUỐNG KHÓ (OFFLINE 100%)
+       ==================================================================== */
+    const QUICK_REACTION_CARDS = [
+      {
+        id: 'qc-1',
+        tag: 'Tiến độ',
+        title: '1. Dự án chậm đường găng (Critical Path Delay)',
+        trap: 'Hội đồng xem bạn đổ lỗi cho ngoại cảnh hay có phương pháp khoa học kéo tiến độ mà không tăng chi phí vô tội vạ.',
+        whisper: 'Chốt đường găng, phân tích nguyên nhân gốc, áp dụng thi công cuốn chiếu song song và tách gói nhà thầu yếu.',
+        bullets: [
+          'Đo lường chính xác số ngày trễ trên đường găng (Critical Path), không đánh đồng mọi hạng mục.',
+          'Áp dụng Fast-tracking (chồng lấn hợp lý) + Crashing có chọn lọc (tăng ca/bổ sung mũi thi công tại điểm nghẽn) và 3-Week Lookahead.',
+          'Chốt cam kết bằng mốc giải ngân hoặc áp dụng quyền tách gói (Descoping) theo hợp đồng nếu nhà thầu không hồi phục.'
+        ],
+        legal: 'Baseline Schedule • Critical Path • Fast-tracking / Crashing • 3-Week Lookahead'
+      },
+      {
+        id: 'qc-2',
+        tag: 'Chi phí / VO',
+        title: '2. Nhà thầu đòi phát sinh VO & EOT bất hợp lý',
+        trap: 'Thử độ cứng rắn về hợp đồng và khả năng phân tích chứng cứ thay vì cãi nhau cảm tính.',
+        whisper: 'Kiểm tra thời hạn thông báo hợp đồng, soi lỗi chậm song song, tách tăng giảm khối lượng và tối ưu thiết kế bù trừ.',
+        bullets: [
+          'Kiểm tra điều kiện cần (Time-bar / Notice of Claim theo FIDIC) và đầy đủ hồ sơ hiện trường (nhật ký, RFI, chỉ thị bằng văn bản).',
+          'Phân tích Concurrent Delay (chậm song song) và bóc tách rõ phần phát sinh tăng – giảm trừ theo đơn giá BOQ gốc.',
+          'Đề xuất Value Engineering (tối ưu kỹ thuật) để bù trừ ngân sách và ký Phụ lục chốt dứt điểm không khiếu nại về sau.'
+        ],
+        legal: 'FIDIC Điều 13 & 20 • Time-bar • Concurrent Delay • Value Engineering (VE)'
+      },
+      {
+        id: 'qc-3',
+        tag: 'Pháp lý',
+        title: '3. Vướng pháp lý GPXD / 1/500 / PCCC Luật 55/2024',
+        trap: 'Bẫy xem bạn có dám "làm chui" hay biết xoay xở hợp pháp theo NĐ 175/2024.',
+        whisper: 'Tuyệt đối không khởi công khi chưa đủ điều kiện, tách việc chuẩn bị hợp pháp và thẩm định song song theo Nghị định 175.',
+        bullets: [
+          'Tuân thủ tuyệt đối Điều 107 Luật Xây dựng & NĐ 175/2024: không thi công phần công trình khi chưa có GPXD/miễn GPXD hợp lệ.',
+          'Triển khai trước các công tác chuẩn bị hợp pháp (khảo sát, rào chắn, cọc thử có chấp thuận) và xin phân kỳ GPXD phần ngầm.',
+          'Thẩm tra độc lập PCCC theo Luật 55/2024 & QCVN 06 ngay từ TKCS để nộp một lần đạt, rút ngắn thời gian chờ.'
+        ],
+        legal: 'Luật XD 62/2020 • NĐ 175/2024/NĐ-CP • Luật PCCC 55/2024/QH15 • QCVN 06'
+      },
+      {
+        id: 'qc-4',
+        tag: 'Chất lượng',
+        title: '4. Lỗi bê tông R28 / Thấm / Sự cố kết cấu nghiêm trọng',
+        trap: 'Kiểm tra tính trung thực nghề nghiệp và hiểu biết trình tự xử lý sự cố theo NĐ 06/2021.',
+        whisper: 'Dừng ngay vùng ảnh hưởng, lập biên bản không phù hợp, khoan lõi kiểm định độc lập và chờ thiết kế tính toán gia cường.',
+        bullets: [
+          'Khoanh vùng dừng thi công phía trên, lập phiếu NCR ghi nhận đủ các bên (CĐT – TVGS – Nhà thầu – Trạm trộn).',
+          'Thuê đơn vị LAS-XD độc lập khoan rút lõi nén mẫu thực tế tại cấu kiện theo TCVN.',
+          'Chuyển TVTK kiểm toán khả năng chịu lực: duyệt phương án gia cường hoặc đập bỏ làm lại bằng chi phí nhà thầu.'
+        ],
+        legal: 'NĐ 06/2021/NĐ-CP • TCVN 3118 • NCR • Thí nghiệm LAS-XD độc lập'
+      },
+      {
+        id: 'qc-5',
+        tag: 'Kỹ thuật BIM',
+        title: '5. Xung đột bản vẽ Kiến trúc – Kết cấu – MEP tại hiện trường',
+        trap: 'Xem bạn xử lý chắp vá ngoài công trường hay thiết lập được hệ thống ngăn lỗi từ gốc.',
+        whisper: 'Chạy rà soát xung đột BIM trước thi công 14 ngày, chốt bản vẽ phối hợp tổng hợp và cấm làm khi chưa duyệt lỗ mở.',
+        bullets: [
+          'Tổ chức họp phối hợp 3 bộ môn trong 48–72h, xuất bản vẽ Combined Services Drawing (CSD) và bản vẽ đặt chờ lỗ mở (Sleeve/Opening).',
+          'Ứng dụng mô hình BIM LOD 350–400 chạy Clash Detection để giải quyết 95% xung đột trên máy thay vì đập phá trên sàn.',
+          'Áp dụng cổng kiểm soát (Hold Point): TVGS chỉ nghiệm thu đổ bê tông/lắp ống khi bản vẽ Shopdrawing đã phối hợp đồng bộ.'
+        ],
+        legal: 'BIM Clash Detection • Bản vẽ CSD • Hold Point / ITP • RFI'
+      },
+      {
+        id: 'qc-6',
+        tag: 'An toàn ATLĐ',
+        title: '6. Bị ép tiến độ gây nguy cơ mất An toàn lao động (ATLĐ)',
+        trap: 'Kiểm tra nguyên tắc đạo đức nghề nghiệp và năng lực bảo vệ lãnh đạo khỏi rủi ro pháp lý hình sự.',
+        whisper: 'An toàn lao động là lằn ranh đỏ tuyệt đối, dừng ngay việc mất an toàn và giải bài toán tiến độ bằng tăng mũi thi công.',
+        bullets: [
+          'Khẳng định rõ: 1 tai nạn lao động nghiêm trọng sẽ khiến công trường bị đình chỉ nhiều tháng, thiệt hại lớn hơn gấp nhiều lần việc chậm vài ngày.',
+          'Phân tích phương án thay thế: giữ nguyên chuẩn QCVN 18:2021/BXD, thay vào đó tăng ca hợp pháp, tăng mũi thi công hoặc áp dụng biện pháp cơ giới hóa/tiền chế.',
+          'Báo cáo thẳng bằng số liệu rủi ro và phương án kéo tiến độ an toàn để Ban Lãnh đạo yên tâm ủng hộ.'
+        ],
+        legal: 'QCVN 18:2021/BXD • NĐ 06/2021 • Zero Fatality • Stop Work Order'
+      },
+      {
+        id: 'qc-7',
+        tag: 'Bàn giao',
+        title: '7. Khách hàng bức xúc khiếu nại lỗi bàn giao (Thấm, nứt, chậm)',
+        trap: 'Đánh giá bản lĩnh giao tiếp khủng hoảng và phối hợp liên phòng ban (PM – CSKH – Pháp chế).',
+        whisper: 'Lắng nghe cầu thị không tranh cãi, kiểm tra kỹ thuật tại chỗ trong 24 giờ, cam kết mốc sửa rõ ràng và khóa bảo hành nhà thầu.',
+        bullets: [
+          'Giữ thái độ bình tĩnh, đồng cảm, không đổ lỗi cho nhà thầu trước mặt khách hàng; ghi nhận biên bản hiện trạng có ảnh chụp.',
+          'Kích hoạt đội Quick-fix kỹ thuật xử lý lỗi nhỏ trong 24–48h, lỗi chống thấm/kỹ thuật sâu trong 7 ngày và báo cáo tiến độ minh bạch cho khách.',
+          'Truy thu chi phí bảo hành từ tiền giữ lại/bảo lãnh bảo hành (DLP) của nhà thầu và cập nhật Checklist chặn lỗi lặp lại ở các căn tiếp theo.'
+        ],
+        legal: 'Luật Nhà ở 2023 • Defect Liability Period (DLP) • Snagging Checklist • SLA 24-48h'
+      },
+      {
+        id: 'qc-8',
+        tag: 'Bẫy Phỏng vấn',
+        title: '8. Câu hỏi bẫy: Điểm yếu lớn nhất / Lý do nghỉ việc / Lương',
+        trap: 'Bẫy cảm xúc: dễ nói xấu công ty cũ, lộ điểm yếu chí mạng hoặc ra giá thiếu cơ sở.',
+        whisper: 'Không nói xấu nơi cũ, nêu điểm yếu đang cải thiện kèm giải pháp thực tế, định giá lương theo giá trị mang lại cho dự án.',
+        bullets: [
+          'Lý do chuyển việc: Tôn trọng công ty cũ, nhấn mạnh mục tiêu tìm môi trường quy mô lớn và thách thức quản trị cao hơn đúng sở trường.',
+          'Điểm yếu: Chọn điểm yếu không ảnh hưởng đạo đức/năng lực lõi (VD: trước đây hay ôm việc kiểm tra sâu hiện trường -> nay đã chuẩn hóa KPI, Checklist & ứng dụng AI/BIM để trao quyền hiệu quả).',
+          'Mức lương: Đưa khoảng kỳ vọng hợp lý theo thị trường, gắn với cam kết KPI (kiểm soát VO < 3%, tiến độ bàn giao, tối ưu chi phí).'
+        ],
+        legal: 'Nguyên tắc STAR • Tư duy Win-Win • Cam kết KPI định lượng'
+      },
+      {
+        id: 'qc-9',
+        tag: 'Nhà thầu',
+        title: '9. Nhà thầu mất năng lực tài chính / Công nhân đình công',
+        trap: 'Đánh giá khả năng giữ nhịp công trường không bị "con tin" bởi nhà thầu yếu.',
+        whisper: 'Đối chiếu công nợ minh bạch, áp dụng thanh toán ba bên trả lương công nhân, kích hoạt nhà thầu dự phòng và tách gói đúng hợp đồng.',
+        bullets: [
+          'Ngăn chặn leo thang tại hiện trường: làm việc ngay với chỉ huy trưởng và đại diện tổ đội, giữ an ninh và hình ảnh dự án.',
+          'Đề xuất cơ chế thanh toán 3 bên (Direct Payment) cho phần khối lượng đã nghiệm thu để trả lương công nhân trực tiếp, trừ công nợ tổng thầu.',
+          'Kích hoạt thông báo vi phạm (Notice to Correct), huy động nhà thầu dự phòng (Backup Contractor) tiếp quản phần việc còn lại đúng trình tự hợp đồng.'
+        ],
+        legal: 'Direct Payment Agreement • Notice to Correct • Descoping • Backup Vendor'
+      }
+    ];
+
+    /* ====================================================================
+       THƯ VIỆN QUY TRÌNH PHÁP LÝ XÂY DỰNG (CẬP NHẬT NĐ 175/2024 & PCCC 55/2024)
+       ==================================================================== */
+    const LEGAL_PROCESS_LIBRARY = [
+      {
+        phase: 'Giai đoạn 1: Chuẩn bị đầu tư & Quy hoạch',
+        law: 'Luật Đầu tư • Luật Đất đai 2024 • Luật Xây dựng 62/2020',
+        steps: [
+          '1. Phê duyệt Quy hoạch chi tiết tỷ lệ 1/500 (hoặc Tổng mặt bằng theo quy định mới).',
+          '2. Chấp thuận chủ trương đầu tư đồng thời chấp thuận nhà đầu tư (hoặc đấu thầu/đấu giá quyền sử dụng đất).',
+          '3. Hoàn tất thủ tục giao đất, chuyển mục đích sử dụng đất, xác định nghĩa vụ tài chính đất đai.',
+          '4. Lập & phê duyệt Báo cáo Đánh giá tác động môi trường (ĐTM) / Giấy phép môi trường và thỏa thuận đấu nối hạ tầng (điện, nước, thoát nước, giao thông, tĩnh không).'
+        ]
+      },
+      {
+        phase: 'Giai đoạn 2: Thiết kế, Thẩm định, PCCC & Cấp GPXD',
+        law: 'Nghị định 175/2024/NĐ-CP • Luật PCCC & CNCH 55/2024/QH15 • QCVN 06',
+        steps: [
+          '1. Lập Báo cáo nghiên cứu khả thi (BCNCKT) gồm Thiết kế cơ sở (TKCS) -> Thẩm tra độc lập -> Trình Cơ quan chuyên môn về xây dựng (Cục QLXD / Sở XD) thẩm định theo phân cấp NĐ 175/2024.',
+          '2. Thẩm định thiết kế về PCCC theo Luật PCCC & CNCH 55/2024/QH15 (hiệu lực 01/07/2025) & QCVN 06 về an toàn cháy cho nhà và công trình.',
+          '3. Chủ đầu tư phê duyệt Dự án đầu tư xây dựng -> Triển khai Thiết kế bản vẽ thi công (TKBVTC), thẩm tra và thẩm định bước thiết kế sau TKCS (nếu thuộc diện yêu cầu).',
+          '4. Xin cấp Giấy phép xây dựng (GPXD) hoặc hoàn tất điều kiện miễn GPXD theo Điều 89 Luật XD 62/2020 & NĐ 175/2024 (có thể phân kỳ GPXD phần ngầm trước).',
+          '5. Đáp ứng đủ Điều kiện khởi công (Điều 107 Luật XD) & gửi Thông báo khởi công trước tối thiểu 03 ngày làm việc kèm hồ sơ theo quy định.'
+        ]
+      },
+      {
+        phase: 'Giai đoạn 3: Thi công, Quản lý Chất lượng & Chi phí',
+        law: 'Nghị định 06/2021/NĐ-CP • QCVN 18:2021/BXD • Hệ thống TCVN & FIDIC',
+        steps: [
+          '1. Kiểm tra năng lực nhà thầu, chứng chỉ hành nghề Chỉ huy trưởng/TVGS, phê duyệt Biện pháp thi công (BPTC), Kế hoạch ATLĐ & PCCC công trường, Kế hoạch kiểm tra thí nghiệm (ITP).',
+          '2. Tổ chức phối hợp thiết kế BIM (Clash Detection), phát hành bản vẽ Shopdrawing & CSD trước thi công tối thiểu 14 ngày.',
+          '3. Quản lý chất lượng vật liệu đầu vào (CO/CQ, thí nghiệm LAS-XD), Nhật ký thi công, Nghiệm thu công việc xây dựng và Nghiệm thu chuyển bước giai đoạn theo NĐ 06/2021.',
+          '4. Kiểm soát chi phí & hợp đồng: Quản lý khối lượng BOQ, kiểm soát phát sinh VO/EOT chặt chẽ theo điều khoản FIDIC, ngăn chặn lỗi chậm song song và phát sinh vượt ngân sách (EAC vs BAC).'
+        ]
+      },
+      {
+        phase: 'Giai đoạn 4: Nghiệm thu Hoàn thành, Bàn giao & Vận hành',
+        law: 'NĐ 06/2021/NĐ-CP (Điều 24) • Luật PCCC 55/2024 • Luật Nhà ở & KDBĐS 2023',
+        steps: [
+          '1. Chạy thử đơn động và liên động toàn bộ hệ thống MEP & PCCC -> Nghiệm thu PCCC và nhận văn bản chấp thuận kết quả nghiệm thu về PCCC theo Luật 55/2024.',
+          '2. Hoàn thiện bản vẽ hoàn công (As-built), Hồ sơ quản lý chất lượng, đo đạc diện tích thực tế -> Trình Cơ quan chuyên môn về xây dựng (Cục Giám định / Sở XD) kiểm tra công tác nghiệm thu và ra Thông báo chấp thuận kết quả nghiệm thu.',
+          '3. Tổ chức Soft Handover (Nghiệm thu nội bộ 3 lớp, xử lý Snagging/Defect List) -> Bàn giao sản phẩm cho khách hàng đủ điều kiện theo Luật Nhà ở & Luật Kinh doanh BĐS 2023.',
+          '4. Bàn giao vận hành (O&M, BIM 6D/7D), quản lý thời gian bảo hành công trình (DLP 12–60 tháng tùy hạng mục) và quyết toán vốn đầu tư / thanh lý hợp đồng nhà thầu.'
+        ]
+      }
+    ];
+
+    /* ====================================================================
+       TỪ KHÓA ĂN ĐIỂM BẬC GIÁM ĐỐC PM
+       ==================================================================== */
+    const EXECUTIVE_KEYWORDS = [
+      { cat: 'Quản trị & Tiến độ', term: 'Cashflow-driven Schedule', desc: 'Lập tiến độ thi công bám sát dòng tiền bán hàng và mốc giải ngân ngân hàng.' },
+      { cat: 'Quản trị & Tiến độ', term: 'Critical Path & 3-Week Lookahead', desc: 'Quản trị đường găng và họp rà soát cản trở trước 3 tuần để không bao giờ bị động.' },
+      { cat: 'Quản trị & Tiến độ', term: 'Fast-tracking vs Crashing', desc: 'Thi công chồng lấn có kiểm soát rủi ro vs tăng nguồn lực cục bộ có tính toán chi phí.' },
+      { cat: 'Chi phí & Hợp đồng', term: 'EAC vs BAC / Value Engineering (VE)', desc: 'Dự báo chi phí hoàn thành so với ngân sách duyệt; tối ưu kỹ thuật giữ công năng giảm chi phí.' },
+      { cat: 'Chi phí & Hợp đồng', term: 'FIDIC Time-bar & Concurrent Delay', desc: 'Thời hiệu thông báo khiếu nại và phân tích lỗi chậm song song khi thẩm định VO/EOT.' },
+      { cat: 'Chi phí & Hợp đồng', term: 'Descoping & Direct Payment', desc: 'Tách gói nhà thầu yếu đúng hợp đồng và cơ chế thanh toán 3 bên xử lý khủng hoảng tổ đội.' },
+      { cat: 'Pháp lý & Kỹ thuật', term: 'NĐ 175/2024 & NĐ 06/2021', desc: 'Hai nghị định xương sống về quản lý dự án đầu tư xây dựng và quản lý chất lượng/thi công.' },
+      { cat: 'Pháp lý & Kỹ thuật', term: 'Luật PCCC & CNCH 55/2024/QH15', desc: 'Luật PCCC mới hiệu lực 01/07/2025, yêu cầu tuân thủ chặt thẩm định & nghiệm thu PCCC.' },
+      { cat: 'Pháp lý & Kỹ thuật', term: 'BIM Clash Detection & CSD', desc: 'Rà soát xung đột đa bộ môn KT-KC-MEP trước thi công, phát hành bản vẽ tổng hợp CSD.' },
+      { cat: 'Bàn giao & Vận hành', term: 'Zero-Defect Soft Handover & DLP', desc: 'Nghiệm thu nội bộ 3 lớp chặn lỗi trước khi mời khách nhận nhà và khóa bảo lãnh bảo hành.' }
+    ];
+
+    /* ====================================================================
+       TRẠNG THÁI ỨNG DỤNG (APP STATE)
+       ==================================================================== */
+    const state = {
+      config: loadRoleConfig(),
+      audioMode: 'earbud', // 'earbud' | 'glance' | 'speaker'
+      liveListening: false,
+      liveTranscriptLog: [],
+      liveInterim: '',
+      silenceTimer: null,
+      lastLiveResult: {
+        whisper: '',
+        trap: '',
+        bullets: [],
+        fullAnswer: '',
+        keywords: ''
+      },
+      docs: [], // loaded from IndexedDB
+      practiceRounds: loadPracticeRounds(),
+      activeRoundIdx: 0,
+      chatHistory: [],
+      chatPendingImage: null,
+      deferredInstallPrompt: null,
+      activeRecTarget: null // 'live' | 'doc' | 'practice' | 'chat' | null
+    };
+
+    /* ====================================================================
+       TIỆN ÍCH AN TOÀN & HELPER
+       ==================================================================== */
+    function $(id) { return document.getElementById(id); }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, durationMs) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(function () {
+        el.classList.remove('show');
+      }, durationMs || 2600);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes < 1024) return (bytes || 0) + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 8);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast(successMsg || '📋 Đã copy vào bộ nhớ tạm!');
+        }).catch(function () {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '📋 Đã copy!');
+      } catch (e) {
+        showToast('Không thể copy tự động trên trình duyệt này.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function loadRoleConfig() {
+      const base = {
+        mode: DEFAULT_APP_CONFIG.defaultMode,
+        industry: DEFAULT_APP_CONFIG.defaultIndustry,
+        customIndustry: '',
+        role: DEFAULT_APP_CONFIG.defaultRole,
+        customRole: '',
+        company: DEFAULT_APP_CONFIG.defaultCompany,
+        customCompany: '',
+        legalStandards: DEFAULT_APP_CONFIG.legalStandards,
+        userCV: ''
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CONFIG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign(base, parsed);
+        }
+      } catch (e) {}
+      return base;
+    }
+
+    function saveRoleConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config));
+      } catch (e) {}
+      updateHeaderRoleDisplay();
+    }
+
+    function getEffectiveIndustry() {
+      return state.config.industry === 'Tùy chỉnh tự nhập' && state.config.customIndustry.trim()
+        ? state.config.customIndustry.trim()
+        : state.config.industry;
+    }
+
+    function getEffectiveRole() {
+      return state.config.role === 'Tùy chỉnh tự nhập' && state.config.customRole.trim()
+        ? state.config.customRole.trim()
+        : state.config.role;
+    }
+
+    function getEffectiveCompany() {
+      return state.config.company === 'Tùy chỉnh tự nhập' && state.config.customCompany.trim()
+        ? state.config.customCompany.trim()
+        : state.config.company;
+    }
+
+    function loadPracticeRounds() {
+      let extra = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_ROUNDS);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) extra = arr;
+        }
+      } catch (e) {}
+      return DEFAULT_PRACTICE_ROUNDS.concat(extra);
+    }
+
+    function saveCustomPracticeRounds() {
+      const customOnly = state.practiceRounds.filter(function (r) {
+        return r.id && r.id.indexOf('custom-') === 0;
+      });
+      try {
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_ROUNDS, JSON.stringify(customOnly));
+      } catch (e) {}
+    }
+
+    function updateHeaderRoleDisplay() {
+      $('headerAppTitle').textContent = DEFAULT_APP_CONFIG.appName;
+      $('headerActiveRole').textContent = getEffectiveRole() + ' • ' + getEffectiveCompany();
+    }
+
+    function setGlobalStatus(text, dotMode) {
+      const dot = $('globalStatusDot');
+      dot.className = 'status-dot' + (dotMode ? ' ' + dotMode : '');
+      const container = $('globalStatusText');
+      container.innerHTML = '';
+      container.appendChild(dot);
+      container.appendChild(document.createTextNode(text));
+    }
+
+    /* ====================================================================
+       AUDIO CONTROLLER: PHÁT ÂM TỰ NHIÊN + KHÓA CHÉO MICRO (MIC INTERLOCK)
+       ==================================================================== */
+    const AudioController = {
+      recognition: null,
+      isSpeaking: false,
+      micLockedByTTS: false,
+      shouldResumeLiveAfterTTS: false,
+      speechQueue: [],
+      resumeTimer: null,
+      viVoice: null,
+
+      initVoices: function () {
+        if (!('speechSynthesis' in window)) return;
+        const pick = () => {
+          const voices = window.speechSynthesis.getVoices() || [];
+          this.viVoice =
+            voices.find(function (v) { return /vi[-_]?VN/i.test(v.lang) && /google|linh|an|hoai/i.test(v.name); }) ||
+            voices.find(function (v) { return /vi/i.test(v.lang); }) ||
+            null;
+        };
+        pick();
+        window.speechSynthesis.onvoiceschanged = pick;
+      },
+
+      phoneticizeForTTS: function (raw) {
+        if (!raw) return '';
+        let t = String(raw);
+        // Strip markdown formatting symbols
+        t = t.replace(/```[\s\S]*?```/g, ' ')
+             .replace(/[*_#`~>]/g, ' ')
+             .replace(/\[(.*?)\]\(.*?\)/g, '$1');
+
+        const map = [
+          [/NĐ\s*175\/2024\/NĐ-CP/gi, 'Nghị định một trăm bảy mươi lăm năm hai nghìn không trăm hai mươi tư'],
+          [/Nghị định\s*175\/2024\/NĐ-CP/gi, 'Nghị định một trăm bảy mươi lăm năm hai nghìn không trăm hai mươi tư'],
+          [/NĐ\s*175/gi, 'Nghị định một trăm bảy mươi lăm'],
+          [/NĐ\s*06\/2021\/NĐ-CP/gi, 'Nghị định số không sáu năm hai nghìn không trăm hai mươi mốt'],
+          [/Nghị định\s*06\/2021\/NĐ-CP/gi, 'Nghị định số không sáu năm hai nghìn không trăm hai mươi mốt'],
+          [/NĐ\s*06/gi, 'Nghị định số không sáu'],
+          [/62\/2020\/QH14/gi, 'sáu mươi hai năm hai nghìn không trăm hai mươi'],
+          [/55\/2024\/QH15/gi, 'năm mươi lăm năm hai nghìn không trăm hai mươi tư'],
+          [/QCVN\s*06/gi, 'Quy chuẩn Việt Nam không sáu'],
+          [/QCVN\s*18/gi, 'Quy chuẩn Việt Nam mười tám'],
+          [/\bQCVN\b/g, 'Quy chuẩn Việt Nam'],
+          [/\bTCVN\b/g, 'Tiêu chuẩn Việt Nam'],
+          [/\bTKBVTC\b/g, 'thiết kế bản vẽ thi công'],
+          [/\bTKCS\b/g, 'thiết kế cơ sở'],
+          [/\bBCNCKT\b/g, 'báo cáo nghiên cứu khả thi'],
+          [/\bGPXD\b/g, 'giấy phép xây dựng'],
+          [/\bPCCC\s*&\s*CNCH\b/gi, 'phòng cháy chữa cháy và cứu nạn cứu hộ'],
+          [/\bPCCC\b/g, 'phòng cháy chữa cháy'],
+          [/\bCNCH\b/g, 'cứu nạn cứu hộ'],
+          [/\bQA\/QC\b/gi, 'quản lý và kiểm soát chất lượng'],
+          [/\bBOQ\b/g, 'bảng khối lượng dự toán'],
+          [/\bVO\/EOT\b/gi, 'phát sinh hợp đồng và gia hạn tiến độ'],
+          [/\bVO\b/g, 'phát sinh hợp đồng'],
+          [/\bEOT\b/g, 'gia hạn tiến độ'],
+          [/\bPM\b/g, 'Giám đốc quản lý dự án'],
+          [/\bQS\b/g, 'kỹ sư khối lượng và chi phí'],
+          [/\bMEP\b/g, 'hệ thống cơ điện'],
+          [/\bBIM\b/g, 'mô hình thông tin công trình BIM'],
+          [/\bFIDIC\b/g, 'hợp đồng quốc tế Phi đích'],
+          [/\bATLĐ\b/g, 'an toàn lao động'],
+          [/\bRFI\b/g, 'yêu cầu làm rõ kỹ thuật'],
+          [/\bNCR\b/g, 'biên bản sự không phù hợp'],
+          [/\bITP\b/g, 'kế hoạch kiểm tra thí nghiệm'],
+          [/\bCSD\b/g, 'bản vẽ phối hợp tổng hợp'],
+          [/\bDLP\b/g, 'thời gian bảo hành công trình'],
+          [/\bO&M\b/gi, 'vận hành và bảo trì'],
+          [/\bBĐS\b/g, 'bất động sản'],
+          [/\bCĐT\b/g, 'chủ đầu tư'],
+          [/\bTVGS\b/g, 'tư vấn giám sát'],
+          [/\bTVTK\b/g, 'tư vấn thiết kế'],
+          [/\bBQLDA\b/g, 'ban quản lý dự án'],
+          [/\b1\/500\b/g, 'một phần năm trăm'],
+          [/\bR28\b/g, 'cường độ tuổi hai mươi tám ngày'],
+          [/\bKPI\b/g, 'chỉ số hiệu suất'],
+          [/\bSTAR\b/g, 'mô hình X-ta'],
+          [/\bEAC\b/g, 'chi phí dự báo hoàn thành'],
+          [/\bBAC\b/g, 'ngân sách được duyệt']
+        ];
+
+        for (let i = 0; i < map.length; i++) {
+          t = t.replace(map[i][0], map[i][1]);
+        }
+        return t.replace(/\s+/g, ' ').trim();
+      },
+
+      splitIntoChunks: function (text, maxLen) {
+        const limit = maxLen || 170;
+        const sentences = text.replace(/([.!?;:\n])\s+/g, '$1|||').split('|||');
+        const chunks = [];
+        let current = '';
+        for (let i = 0; i < sentences.length; i++) {
+          const s = sentences[i].trim();
+          if (!s) continue;
+          if ((current + ' ' + s).trim().length <= limit) {
+            current = (current + ' ' + s).trim();
+          } else {
+            if (current) chunks.push(current);
+            if (s.length > limit) {
+              const words = s.split(' ');
+              let part = '';
+              for (let w = 0; w < words.length; w++) {
+                if ((part + ' ' + words[w]).trim().length <= limit) {
+                  part = (part + ' ' + words[w]).trim();
+                } else {
+                  if (part) chunks.push(part);
+                  part = words[w];
+                }
+              }
+              current = part;
+            } else {
+              current = s;
+            }
+          }
+        }
+        if (current) chunks.push(current);
+        return chunks;
+      },
+
+      updateInterlockUI: function () {
+        const badge = $('micInterlockBadge');
+        if (!badge) return;
+        if (this.micLockedByTTS) {
+          badge.textContent = '🔒 Khóa Micro (Đang phát)';
+          setGlobalStatus('Đang phát âm thanh (Khóa chéo Micro chống dội âm)', 'locked');
+        } else if (state.liveListening) {
+          badge.textContent = '🔴 Đang nghe tiếng Việt';
+          setGlobalStatus('Đang lắng nghe liên tục (vi-VN)...', 'listening');
+        } else {
+          badge.textContent = '🔓 Micro sẵn sàng';
+          setGlobalStatus(navigator.onLine ? 'Sẵn sàng (Offline Core + Gemini)' : 'Chế độ Offline 100% (Dữ liệu lõi sẵn sàng)', navigator.onLine ? '' : 'offline');
+        }
+      },
+
+      speak: function (rawText, opts) {
+        if (!('speechSynthesis' in window)) {
+          showToast('Trình duyệt này không hỗ trợ đọc giọng nói (speechSynthesis).');
+          return;
+        }
+        const options = opts || {};
+        const cleanText = this.phoneticizeForTTS(rawText);
+        if (!cleanText) return;
+
+        // Clear any pending unlock timer & cancel previous speech
+        clearTimeout(this.resumeTimer);
+        window.speechSynthesis.cancel();
+        this.speechQueue = [];
+
+        // ENGAGE MIC INTERLOCK
+        if (!this.micLockedByTTS) {
+          this.shouldResumeLiveAfterTTS = state.liveListening;
+        }
+        this.micLockedByTTS = true;
+        this.isSpeaking = true;
+
+        // Immediately stop SpeechRecognition so it NEVER hears TTS output
+        if (this.recognition) {
+          try { this.recognition.abort(); } catch (e) {}
+        }
+        this.updateInterlockUI();
+
+        const chunks = this.splitIntoChunks(cleanText, 165);
+        this.speechQueue = chunks.slice();
+        const rate = options.rate || 0.97;
+        const self = this;
+
+        const playNext = function () {
+          if (!self.isSpeaking || self.speechQueue.length === 0) {
+            self.finishSpeaking();
+            return;
+          }
+          const segment = self.speechQueue.shift();
+          const utter = new SpeechSynthesisUtterance(segment);
+          utter.lang = 'vi-VN';
+          utter.rate = rate;
+          utter.pitch = 1.0;
+          if (self.viVoice) utter.voice = self.viVoice;
+
+          utter.onend = function () {
+            if (self.isSpeaking) playNext();
+          };
+          utter.onerror = function () {
+            self.finishSpeaking();
+          };
+          window.speechSynthesis.speak(utter);
+        };
+
+        playNext();
+      },
+
+      finishSpeaking: function () {
+        this.isSpeaking = false;
+        this.speechQueue = [];
+        const self = this;
+        // MANDATORY 500ms ANTI-ECHO GUARD before reopening SpeechRecognition
+        clearTimeout(this.resumeTimer);
+        this.resumeTimer = setTimeout(function () {
+          self.micLockedByTTS = false;
+          self.updateInterlockUI();
+          if (self.shouldResumeLiveAfterTTS && state.liveListening) {
+            self.shouldResumeLiveAfterTTS = false;
+            self.startRecognition('live');
+          }
+        }, 500);
+      },
+
+      emergencyMute: function () {
+        clearTimeout(this.resumeTimer);
+        this.isSpeaking = false;
+        this.speechQueue = [];
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        this.micLockedByTTS = false;
+        this.shouldResumeLiveAfterTTS = false;
+        this.updateInterlockUI();
+        showToast('🔇 Đã tắt tiếng khẩn cấp!');
+      },
+
+      isSTTSupported: function () {
+        return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+      },
+
+      startRecognition: function (target, onResultCallback, onEndCallback) {
+        if (!this.isSTTSupported()) {
+          showToast('Trình duyệt không hỗ trợ thu âm trực tiếp. Hãy dùng Chrome/Safari hoặc ô nhập liệu.');
+          return false;
+        }
+        if (this.micLockedByTTS) {
+          showToast('Micro đang tạm khóa trong lúc phát âm thanh.');
+          return false;
+        }
+        this.stopRecognition();
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const rec = new SpeechRec();
+        rec.lang = 'vi-VN';
+        rec.continuous = (target === 'live' || target === 'practice');
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        this.recognition = rec;
+        state.activeRecTarget = target;
+        const self = this;
+
+        rec.onresult = function (event) {
+          if (self.micLockedByTTS) return;
+          let interim = '';
+          let finalText = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            if (res.isFinal) {
+              finalText += res[0].transcript + ' ';
+            } else {
+              interim += res[0].transcript;
+            }
+          }
+          if (target === 'live') {
+            handleLiveSpeechResult(finalText.trim(), interim.trim());
+          } else if (typeof onResultCallback === 'function') {
+            onResultCallback(finalText.trim(), interim.trim());
+          }
+        };
+
+        rec.onerror = function (ev) {
+          if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+            showToast('⚠️ Chưa cấp quyền Micro. Vui lòng bật quyền Micro trong cài đặt trình duyệt.');
+            state.liveListening = false;
+            updateLiveMicButton();
+          }
+        };
+
+        rec.onend = function () {
+          if (target === 'live' && state.liveListening && !self.micLockedByTTS) {
+            // Auto-restart continuous listening seamlessly
+            setTimeout(function () {
+              if (state.liveListening && !self.micLockedByTTS) {
+                self.startRecognition('live');
+              }
+            }, 250);
+          } else {
+            if (state.activeRecTarget === target) state.activeRecTarget = null;
+            if (typeof onEndCallback === 'function') onEndCallback();
+            self.updateInterlockUI();
+          }
+        };
+
+        try {
+          rec.start();
+          this.updateInterlockUI();
+          return true;
+        } catch (e) {
+          showToast('Không thể khởi động Micro: ' + e.message);
+          return false;
+        }
+      },
+
+      stopRecognition: function () {
+        if (this.recognition) {
+          const old = this.recognition;
+          this.recognition = null;
+          try { old.onend = null; old.abort(); } catch (e) {}
+        }
+        state.activeRecTarget = null;
+        this.updateInterlockUI();
+      }
+    };
+
+    /* ====================================================================
+       INDEXEDDB CHO KHO HỒ SƠ (TAB 2) – BỀN VỮNG KHI TẮT MỞ APP
+       ==================================================================== */
+    const DocsDB = {
+      dbName: 'ExpertCopilotDocsDB',
+      storeName: 'documents',
+      db: null,
+
+      open: function () {
+        const self = this;
+        return new Promise(function (resolve, reject) {
+          if (self.db) return resolve(self.db);
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB không được hỗ trợ'));
+          const req = indexedDB.open(self.dbName, 1);
+          req.onupgradeneeded = function (e) {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(self.storeName)) {
+              db.createObjectStore(self.storeName, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = function (e) {
+            self.db = e.target.result;
+            resolve(self.db);
+          };
+          req.onerror = function (e) { reject(e.target.error); };
+        });
+      },
+
+      getAll: function () {
+        const self = this;
+        return this.open().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction(self.storeName, 'readonly');
+            const req = tx.objectStore(self.storeName).getAll();
+            req.onsuccess = function () { resolve(req.result || []); };
+            req.onerror = function () { reject(req.error); };
+          });
+        });
+      },
+
+      put: function (doc) {
+        const self = this;
+        return this.open().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction(self.storeName, 'readwrite');
+            const req = tx.objectStore(self.storeName).put(doc);
+            req.onsuccess = function () { resolve(true); };
+            req.onerror = function () { reject(req.error); };
+          });
+        });
+      },
+
+      remove: function (id) {
+        const self = this;
+        return this.open().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction(self.storeName, 'readwrite');
+            const req = tx.objectStore(self.storeName).delete(id);
+            req.onsuccess = function () { resolve(true); };
+            req.onerror = function () { reject(req.error); };
+          });
+        });
+      }
+    };
+
+    /* ====================================================================
+       ĐỘNG CƠ GEMINI API ZERO-404 (AUTO MODEL DISCOVERY + MULTIMODAL)
+       ==================================================================== */
+    function getApiKey() {
+      return (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+    }
+
+    function updateModelBadge(modelName) {
+      const badge = $('activeModelBadge');
+      const key = getApiKey();
+      if (!key) {
+        badge.textContent = 'Chưa gắn API Key';
+      } else if (modelName) {
+        badge.textContent = '⚡ ' + modelName;
+      } else {
+        const saved = localStorage.getItem(STORAGE_KEYS.DISCOVERED_MODEL);
+        badge.textContent = saved ? '⚡ ' + saved : '🔑 Đã có Key';
+      }
+    }
+
+    function buildBaseSystemPrompt() {
+      const industry = getEffectiveIndustry();
+      const role = getEffectiveRole();
+      const company = getEffectiveCompany();
+      const mode = state.config.mode;
+      const legal = state.config.legalStandards || DEFAULT_APP_CONFIG.legalStandards;
+      const cv = (state.config.userCV || '').trim();
+
+      let sp =
+        'Bạn là Chuyên gia Cố vấn Cấp cao kiêm Trợ lý AI thực chiến tại Việt Nam.\n' +
+        '- Chế độ hoạt động: ' + mode + '\n' +
+        '- Ngành nghề: ' + industry + '\n' +
+        '- Chức danh mục tiêu: ' + role + '\n' +
+        '- Tập đoàn / Doanh nghiệp mục tiêu: ' + company + '\n' +
+        '- Hệ thống Tiêu chuẩn & Pháp lý mặc định bắt buộc bám sát: ' + legal + '\n';
+
+      if (cv) {
+        sp += '- Hồ sơ / Kinh nghiệm thực tế của người dùng (hãy khéo léo lồng ghép để câu trả lời sát thực tế nhất): ' + cv + '\n';
+      }
+
+      sp +=
+        'Nguyên tắc trả lời: Thực chiến, sắc sảo bậc Giám đốc/Chuyên gia đầu ngành, có cấu trúc rõ ràng, trích dẫn chính xác quy chuẩn/điều luật hiện hành, không nói sáo rỗng, tiếng Việt tự nhiên và chuyên nghiệp.';
+      return sp;
+    }
+
+    function buildActiveDocParts(includeDocs) {
+      const parts = [];
+      if (!includeDocs) return parts;
+      const activeDocs = state.docs.filter(function (d) { return d.active; });
+      if (!activeDocs.length) return parts;
+
+      const names = activeDocs.map(function (d) { return d.name + ' (' + d.category + ')'; }).join(', ');
+      parts.push({
+        text: '[NGỮ CẢNH HỒ SƠ ĐÍNH KÈM TỪ KHO HỒ SƠ: ' + names + '. Khi trả lời dựa trên tài liệu, hãy trích dẫn rõ "Theo tài liệu [Tên file]..."]\n'
+      });
+
+      for (let i = 0; i < activeDocs.length; i++) {
+        const d = activeDocs[i];
+        if (d.kind === 'text') {
+          const snippet = (d.textContent || '').slice(0, 45000);
+          parts.push({
+            text: '--- BẮT ĐẦU TÀI LIỆU: ' + d.name + ' [' + d.category + '] ---\n' + snippet + '\n--- KẾT THÚC TÀI LIỆU: ' + d.name + ' ---\n'
+          });
+        } else if (d.base64Data && d.mimeType) {
+          parts.push({
+            text: '[Tệp đa phương tiện đính kèm: ' + d.name + ' (' + d.category + ')]'
+          });
+          parts.push({
+            inlineData: {
+              mimeType: d.mimeType,
+              data: d.base64Data
+            }
+          });
+        }
+      }
+      return parts;
+    }
+
+    async function discoverAvailableGeminiModels(apiKey) {
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey);
+      const res = await fetch(url, { method: 'GET' });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error('Không thể liệt kê model (HTTP ' + res.status + '): ' + errText.slice(0, 140));
+      }
+      const data = await res.json();
+      const models = Array.isArray(data.models) ? data.models : [];
+      const blockedRe = /(embedding|tts|imagen|image|live|aqa|bison|gecko|veo|lyria|robotics|computer-use|vision-only|audio)/i;
+
+      const valid = models
+        .filter(function (m) {
+          const methods = m.supportedGenerationMethods || [];
+          const name = (m.name || '').replace(/^models\//, '');
+          return methods.indexOf('generateContent') !== -1 && /^gemini/i.test(name) && !blockedRe.test(name);
+        })
+        .map(function (m) { return m.name.replace(/^models\//, ''); });
+
+      // Rank newest & fastest Gemini text/multimodal models first
+      valid.sort(function (a, b) {
+        const score = function (name) {
+          let s = 0;
+          const ver = name.match(/gemini-(\d+(?:\.\d+)?)/i);
+          if (ver) s += parseFloat(ver[1]) * 100;
+          if (/hydrogen|flash/i.test(name)) s += 20;
+          if (/lite/i.test(name)) s += 10;
+          if (/pro/i.test(name)) s += 5;
+          if (/exp|preview/i.test(name)) s -= 3;
+          return s;
+        };
+        return score(b) - score(a);
+      });
+
+      return valid;
+    }
+
+    async function invokeSingleModel(apiKey, modelName, contents, systemPrompt, useSystemInstruction) {
+      const endpoint =
+        'https://generativelanguage.googleapis.com/v1beta/models/' +
+        encodeURIComponent(modelName) +
+        ':generateContent?key=' +
+        encodeURIComponent(apiKey);
+
+      const body = {
+        contents: contents,
+        generationConfig: {
+          temperature: 0.45,
+          maxOutputTokens: 2400
+        }
+      };
+
+      if (systemPrompt && useSystemInstruction) {
+        body.systemInstruction = { parts: [{ text: systemPrompt }] };
+      }
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      let json = null;
+      try { json = await res.json(); } catch (e) {}
+
+      if (!res.ok) {
+        const msg = (json && json.error && json.error.message) ? json.error.message : ('HTTP ' + res.status);
+        const err = new Error(msg);
+        err.status = res.status;
+        throw err;
+      }
+
+      const cand = json && json.candidates && json.candidates[0];
+      const parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
+      const text = parts.map(function (p) { return p.text || ''; }).join('').trim();
+      if (!text) {
+        throw new Error('Mô hình không trả về nội dung văn bản.');
+      }
+      return text;
+    }
+
+    async function callGeminiAPI(options) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        throw new Error('NO_API_KEY');
+      }
+
+      const systemPrompt = options.systemPrompt || buildBaseSystemPrompt();
+      const contents = options.contents || [{ role: 'user', parts: [{ text: options.prompt || '' }] }];
+
+      // Build candidate queue: cached working model + strict priority chain (deduped)
+      const candidates = [];
+      const cached = localStorage.getItem(STORAGE_KEYS.DISCOVERED_MODEL);
+      if (cached && PRIORITY_GEMINI_MODELS.indexOf(cached) === -1) {
+        // Priority chain always respected first, cached only after or if in list
+      }
+      for (let i = 0; i < PRIORITY_GEMINI_MODELS.length; i++) {
+        candidates.push(PRIORITY_GEMINI_MODELS[i]);
+      }
+      if (cached && candidates.indexOf(cached) === -1) {
+        candidates.unshift(cached);
+      }
+
+      const tried = {};
+      let lastError = null;
+
+      const tryCandidateList = async function (list) {
+        for (let i = 0; i < list.length; i++) {
+          const m = list[i];
+          if (tried[m]) continue;
+          tried[m] = true;
+          try {
+            const text = await invokeSingleModel(apiKey, m, contents, systemPrompt, true);
+            localStorage.setItem(STORAGE_KEYS.DISCOVERED_MODEL, m);
+            updateModelBadge(m);
+            return { text: text, model: m };
+          } catch (err) {
+            lastError = err;
+            // If 401/403 API key invalid, fail immediately
+            if (err.status === 401 || err.status === 403) {
+              throw new Error('API Key không hợp lệ hoặc bị từ chối quyền (HTTP ' + err.status + ').');
+            }
+            // If 400 mentions systemInstruction, retry once with merged prompt
+            if (err.status === 400 && /system/i.test(err.message)) {
+              try {
+                const merged = JSON.parse(JSON.stringify(contents));
+                if (merged[0] && merged[0].parts) {
+                  merged[0].parts.unshift({ text: '[HƯỚNG DẪN VAI TRÒ]\n' + systemPrompt + '\n\n' });
+                }
+                const text2 = await invokeSingleModel(apiKey, m, merged, '', false);
+                localStorage.setItem(STORAGE_KEYS.DISCOVERED_MODEL, m);
+                updateModelBadge(m);
+                return { text: text2, model: m };
+              } catch (e2) {
+                lastError = e2;
+              }
+            }
+            // If 404 or model-not-found or overloaded, continue to next model
+          }
+        }
+        return null;
+      };
+
+      // Step 1: Try priority list
+      const result1 = await tryCandidateList(candidates);
+      if (result1) return result1;
+
+      // Step 2: Auto-Discovery via GET /v1beta/models?key=...
+      const discovered = await discoverAvailableGeminiModels(apiKey);
+      if (discovered.length > 0) {
+        const result2 = await tryCandidateList(discovered);
+        if (result2) return result2;
+      }
+
+      throw lastError || new Error('Không kết nối được mô hình Gemini nào khả dụng.');
+    }
+
+    /* ====================================================================
+       TAB 1: TRỰC TIẾP – NGHE, PHÂN TÍCH & 3 CHẾ ĐỘ ÂM THANH
+       ==================================================================== */
+    function updateLiveMicButton() {
+      const btn = $('btnToggleLiveMic');
+      if (state.liveListening) {
+        btn.textContent = '⏹️ Dừng nghe';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-danger');
+      } else {
+        btn.textContent = '🎙️ Bắt đầu nghe liên tục';
+        btn.classList.remove('btn-danger');
+        btn.classList.add('btn-primary');
+      }
+      AudioController.updateInterlockUI();
+    }
+
+    function renderLiveTranscript() {
+      const box = $('liveTranscriptBox');
+      if (state.liveTranscriptLog.length === 0 && !state.liveInterim) {
+        box.innerHTML = '<div class="muted">Bấm "🎙️ Bắt đầu nghe liên tục" để thu âm câu hỏi Hội đồng/Hiện trường bằng tiếng Việt (tự động khóa micro khi loa đọc, mở lại sau 500ms).</div>';
+        return;
+      }
+      let html = '';
+      for (let i = 0; i < state.liveTranscriptLog.length; i++) {
+        const item = state.liveTranscriptLog[i];
+        html += '<div class="transcript-line"><span class="ts-time">[' + escapeHtml(item.time) + ']</span>' + escapeHtml(item.text) + '</div>';
+      }
+      if (state.liveInterim) {
+        html += '<div class="interim-text">... ' + escapeHtml(state.liveInterim) + '</div>';
+      }
+      box.innerHTML = html;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleLiveSpeechResult(finalText, interimText) {
+      if (finalText) {
+        state.liveTranscriptLog.push({ time: nowTimeStr(), text: finalText });
+        if (state.liveTranscriptLog.length > 25) state.liveTranscriptLog.shift();
+      }
+      state.liveInterim = interimText;
+      renderLiveTranscript();
+
+      // Auto-analyze debounce after 3-5 seconds of silence
+      clearTimeout(state.silenceTimer);
+      if ($('chkAutoAnalyze').checked && (finalText || interimText)) {
+        const sec = parseInt($('selSilenceSec').value, 10) || 4;
+        state.silenceTimer = setTimeout(function () {
+          const latest = getLatestLiveQuestion();
+          if (latest && latest.length >= 8) {
+            analyzeLiveQuestion(latest);
+          }
+        }, sec * 1000);
+      }
+    }
+
+    function getLatestLiveQuestion() {
+      const manual = $('liveManualInput').value.trim();
+      if (manual) return manual;
+      // Combine last 3 finalized segments + interim
+      const recent = state.liveTranscriptLog.slice(-3).map(function (x) { return x.text; }).join(' ').trim();
+      return (recent + ' ' + state.liveInterim).trim();
+    }
+
+    function offlineFallbackMatch(question) {
+      const q = question.toLowerCase();
+      let bestCard = QUICK_REACTION_CARDS[0];
+      let bestScore = -1;
+      const keywordsMap = [
+        ['tiến độ', 'chậm', 'đường găng', 'trễ', 'fast-track'],
+        ['vo', 'phát sinh', 'fidic', 'eot', 'chi phí', 'giá', 'hợp đồng'],
+        ['pháp lý', 'gpxd', 'giấy phép', '175', 'pccc', '55/2024', '1/500', 'khởi công'],
+        ['bê tông', 'r28', 'thấm', 'nứt', 'kết cấu', 'chất lượng', '06/2021', 'mẫu'],
+        ['xung đột', 'mep', 'bim', 'bản vẽ', 'dầm', 'ống gió', 'shopdrawing'],
+        ['an toàn', 'atlđ', 'tai nạn', 'cháy', 'hàn cắt', 'ép tiến độ'],
+        ['bàn giao', 'khách hàng', 'khiếu nại', 'căn hộ', 'snagging', 'bảo hành'],
+        ['điểm yếu', 'lương', 'nghỉ việc', 'bản thân', 'tại sao'],
+        ['nhà thầu', 'đình công', 'công nợ', 'tài chính', 'nhân lực']
+      ];
+
+      for (let i = 0; i < QUICK_REACTION_CARDS.length; i++) {
+        let sc = 0;
+        const kws = keywordsMap[i] || [];
+        for (let k = 0; k < kws.length; k++) {
+          if (q.indexOf(kws[k]) !== -1) sc += 2;
+        }
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestCard = QUICK_REACTION_CARDS[i];
+        }
+      }
+
+      return {
+        whisper: bestCard.whisper,
+        trap: bestCard.trap + ' (Chế độ Offline / Chưa gắn Gemini API Key)',
+        bullets: bestCard.bullets,
+        fullAnswer:
+          'Dựa trên kho tri thức Offline cho tình huống "' + bestCard.title + '":\n\n' +
+          '• ' + bestCard.bullets[0] + '\n' +
+          '• ' + bestCard.bullets[1] + '\n' +
+          '• ' + bestCard.bullets[2] + '\n\n' +
+          'Gợi ý: Nhập Gemini API Key ở Tab 6 để AI phân tích sâu riêng theo câu hỏi này và hồ sơ đính kèm.',
+        keywords: bestCard.legal
+      };
+    }
+
+    function parseStructuredLiveResponse(rawText) {
+      // Try extracting JSON block first
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        try {
+          const obj = JSON.parse(jsonMatch[0]);
+          if (obj.trap || obj.full_answer || obj.whisper_30w) {
+            return {
+              whisper: String(obj.whisper_30w || '').trim(),
+              trap: String(obj.trap || '').trim(),
+              bullets: Array.isArray(obj.star_bullets) ? obj.star_bullets.slice(0, 3) : [],
+              fullAnswer: String(obj.full_answer || rawText).trim(),
+              keywords: Array.isArray(obj.keywords_legal) ? obj.keywords_legal.join(' • ') : String(obj.keywords_legal || '')
+            };
+          }
+        } catch (e) {}
+      }
+      // Graceful fallback if plain text returned
+      const words = rawText.replace(/\s+/g, ' ').trim().split(' ');
+      return {
+        whisper: words.slice(0, 32).join(' '),
+        trap: 'Hội đồng đang đánh giá tư duy xử lý thực chiến, tuân thủ pháp lý và khả năng kiểm soát rủi ro của bạn.',
+        bullets: [
+          'Đánh giá trực diện hiện trạng & chốt tiêu chuẩn pháp lý liên quan.',
+          'Triển khai giải pháp kỹ thuật – hợp đồng – phối hợp đa bên có kiểm soát.',
+          'Cam kết kết quả đo lường bằng KPI cụ thể (tiến độ, chi phí, an toàn).'
+        ],
+        fullAnswer: rawText.trim(),
+        keywords: state.config.legalStandards.slice(0, 140)
+      };
+    }
+
+    function renderLiveResult(res) {
+      state.lastLiveResult = res;
+      $('resTrap').textContent = res.trap || '—';
+      $('resWhisperText').textContent = res.whisper || '—';
+      const ul = $('resStarList');
+      ul.innerHTML = '';
+      const bullets = (res.bullets && res.bullets.length) ? res.bullets : ['Không có tóm tắt gạch đầu dòng.'];
+      for (let i = 0; i < bullets.length; i++) {
+        const li = document.createElement('li');
+        li.textContent = bullets[i];
+        ul.appendChild(li);
+      }
+      $('resFullAnswer').textContent = res.fullAnswer || '—';
+      $('resKeywords').textContent = res.keywords || '—';
+
+      // Trigger Audio Output based on active Mode (with Mic Interlock!)
+      if (state.audioMode === 'earbud' && res.whisper) {
+        AudioController.speak(res.whisper, { rate: 1.15 });
+      } else if (state.audioMode === 'speaker' && res.fullAnswer) {
+        AudioController.speak(res.fullAnswer, { rate: 0.96 });
+      }
+      // 'glance' mode stays silent intentionally
+    }
+
+    async function analyzeLiveQuestion(questionText) {
+      const q = (questionText || getLatestLiveQuestion()).trim();
+      if (!q) {
+        showToast('Chưa có câu hỏi để phân tích. Hãy bật Micro hoặc nhập câu hỏi.');
+        return;
+      }
+
+      clearTimeout(state.silenceTimer);
+      $('btnAnalyzeNow').disabled = true;
+      $('btnAnalyzeNow').textContent = '⏳ Đang phân tích...';
+      setGlobalStatus('AI đang phân tích câu hỏi...', 'locked');
+
+      // Offline or No API Key fallback
+      if (!getApiKey() || !navigator.onLine) {
+        const fallback = offlineFallbackMatch(q);
+        renderLiveResult(fallback);
+        $('btnAnalyzeNow').disabled = false;
+        $('btnAnalyzeNow').textContent = '⚡ Phân tích ngay';
+        AudioController.updateInterlockUI();
+        return;
+      }
+
+      const attachDocs = $('chkLiveAttachDocs').checked;
+      const parts = buildActiveDocParts(attachDocs);
+      const promptText =
+        'Câu hỏi vừa nghe được trong buổi phỏng vấn / hiện trường:\n"' + q + '"\n\n' +
+        'Hãy trả về DUY NHẤT một đối tượng JSON hợp lệ (không thêm markdown thừa) theo đúng cấu trúc sau:\n' +
+        '{\n' +
+        '  "whisper_30w": "Đúng 3 ý cốt lõi siêu ngắn, TỐI ĐA 25 đến 35 từ tiếng Việt, đọc nhanh vào tai nghe là hiểu ngay để nói lại tự nhiên",\n' +
+        '  "trap": "Đúng 1 câu vạch trần ý đồ hoặc bẫy ẩn của nhà tuyển dụng / người hỏi",\n' +
+        '  "star_bullets": ["Ý chốt 1 theo khung STAR", "Ý chốt 2 theo khung STAR", "Ý chốt 3 theo khung STAR"],\n' +
+        '  "full_answer": "Câu trả lời mẫu nguyên văn bậc Giám đốc/Chuyên gia (120-200 từ), tự tin, sắc bén, thực chiến, nếu có tài liệu đính kèm hãy trích dẫn rõ Theo tài liệu [Tên file]...",\n' +
+        '  "keywords_legal": ["Từ khóa ăn điểm 1", "Số liệu KPI", "Điều luật / Nghị định / TCVN viện dẫn"]\n' +
+        '}';
+      parts.push({ text: promptText });
+
+      try {
+        const resp = await callGeminiAPI({
+          contents: [{ role: 'user', parts: parts }]
+        });
+        const parsed = parseStructuredLiveResponse(resp.text);
+        renderLiveResult(parsed);
+        showToast('⚡ Đã phân tích xong (' + resp.model + ')');
+      } catch (err) {
+        showToast('Lỗi API: ' + err.message + ' — Đã chuyển gợi ý Offline.');
+        renderLiveResult(offlineFallbackMatch(q));
+      } finally {
+        $('btnAnalyzeNow').disabled = false;
+        $('btnAnalyzeNow').textContent = '⚡ Phân tích ngay';
+        AudioController.updateInterlockUI();
+      }
+    }
+
+    /* ====================================================================
+       TAB 2: KHO HỒ SƠ ĐA PHƯƠNG TIỆN
+       ==================================================================== */
+    async function refreshDocsFromDB() {
+      try {
+        state.docs = await DocsDB.getAll();
+        state.docs.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      } catch (e) {
+        state.docs = [];
+      }
+      renderDocsList();
+    }
+
+    function updateActiveDocsCounters() {
+      const active = state.docs.filter(function (d) { return d.active; });
+      let totalBytes = 0;
+      for (let i = 0; i < active.length; i++) totalBytes += (active[i].size || 0);
+      $('docsStatsBadge').textContent = active.length + '/' + state.docs.length + ' file bật • ' + formatBytes(totalBytes);
+      $('liveActiveDocsCount').textContent = String(active.length);
+      $('chatActiveDocsCount').textContent = String(active.length);
+    }
+
+    function renderDocsList() {
+      updateActiveDocsCounters();
+      const wrap = $('docsListContainer');
+      if (!state.docs.length) {
+        wrap.innerHTML = '<div class="muted">Chưa có hồ sơ nào. Hãy tải bản vẽ, PDF pháp lý, bảng BOQ hoặc CV cá nhân lên.</div>';
+        return;
+      }
+
+      wrap.innerHTML = '';
+      for (let i = 0; i < state.docs.length; i++) {
+        const doc = state.docs[i];
+        const card = document.createElement('div');
+        card.className = 'doc-item';
+
+        const icon = doc.kind === 'image' ? '🖼️' : (doc.kind === 'pdf' ? '📕' : '📄');
+
+        const top = document.createElement('div');
+        top.className = 'doc-top';
+
+        const chkWrap = document.createElement('label');
+        chkWrap.style.display = 'flex';
+        chkWrap.style.alignItems = 'center';
+        chkWrap.style.gap = '8px';
+        chkWrap.style.flex = '1';
+        chkWrap.style.cursor = 'pointer';
+
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = !!doc.active;
+        chk.style.width = '18px';
+        chk.style.height = '18px';
+        chk.addEventListener('change', (function (d) {
+          return async function () {
+            d.active = this.checked;
+            await DocsDB.put(d);
+            updateActiveDocsCounters();
+          };
+        })(doc));
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'doc-name';
+        nameSpan.textContent = icon + ' ' + doc.name;
+
+        chkWrap.appendChild(chk);
+        chkWrap.appendChild(nameSpan);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-sm btn-danger';
+        delBtn.textContent = '🗑️';
+        delBtn.title = 'Xóa file';
+        delBtn.addEventListener('click', (function (id) {
+          return async function () {
+            await DocsDB.remove(id);
+            await refreshDocsFromDB();
+            showToast('Đã xóa tài liệu khỏi Kho Hồ Sơ.');
+          };
+        })(doc.id));
+
+        top.appendChild(chkWrap);
+        top.appendChild(delBtn);
+        card.appendChild(top);
+
+        const meta = document.createElement('div');
+        meta.className = 'btn-row small muted';
+        meta.style.justifyContent = 'space-between';
+        meta.innerHTML =
+          '<span><span class="badge">' + escapeHtml(doc.category) + '</span> • ' + formatBytes(doc.size) + ' • ' + (doc.active ? '✅ Đang bật ngữ cảnh AI' : '⏸️ Tạm tắt') + '</span>';
+
+        const previewBtn = document.createElement('button');
+        previewBtn.type = 'button';
+        previewBtn.className = 'btn btn-sm';
+        previewBtn.textContent = '👁️ Xem';
+        previewBtn.addEventListener('click', (function (d, container) {
+          return function () {
+            const existing = container.querySelector('.doc-preview-box');
+            if (existing) {
+              existing.remove();
+              return;
+            }
+            const pv = document.createElement('div');
+            pv.className = 'doc-preview-box';
+            if (d.kind === 'image' && d.base64Data) {
+              const img = document.createElement('img');
+              img.className = 'doc-thumb';
+              img.src = 'data:' + d.mimeType + ';base64,' + d.base64Data;
+              img.alt = d.name;
+              pv.appendChild(img);
+            } else if (d.kind === 'text') {
+              const pre = document.createElement('div');
+              pre.className = 'verbatim-box small';
+              pre.style.maxHeight = '140px';
+              pre.style.overflowY = 'auto';
+              pre.textContent = (d.textContent || '').slice(0, 1500) + ((d.textContent || '').length > 1500 ? '\n...(đã rút gọn xem trước)' : '');
+              pv.appendChild(pre);
+            } else {
+              const info = document.createElement('div');
+              info.className = 'small muted';
+              info.style.marginTop = '6px';
+              info.textContent = 'Tệp PDF (' + formatBytes(d.size) + ') đã sẵn sàng gửi trực tiếp dạng inlineData (application/pdf) cho Gemini đọc cả chữ và bản vẽ.';
+              pv.appendChild(info);
+            }
+            container.appendChild(pv);
+          };
+        })(doc, card));
+
+        meta.appendChild(previewBtn);
+        card.appendChild(meta);
+        wrap.appendChild(card);
+      }
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () {
+          const dataUrl = String(reader.result || '');
+          const idx = dataUrl.indexOf(',');
+          resolve(idx !== -1 ? dataUrl.slice(idx + 1) : dataUrl);
+        };
+        reader.onerror = function () { reject(reader.error); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsText(file) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () { resolve(String(reader.result || '')); };
+        reader.onerror = function () { reject(reader.error); };
+        reader.readAsText(file, 'utf-8');
+      });
+    }
+
+    async function handleDocFileUpload(files) {
+      if (!files || !files.length) return;
+      const category = $('selUploadCategory').value || 'Khác';
+      let added = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const lower = file.name.toLowerCase();
+        if (file.size > 14 * 1024 * 1024) {
+          showToast('⚠️ File "' + file.name + '" lớn hơn 14MB, hãy nén nhẹ hơn để gửi API nhanh.');
+          continue;
+        }
+
+        const docObj = {
+          id: 'doc-' + Date.now() + '-' + i,
+          name: file.name,
+          category: category,
+          size: file.size,
+          mimeType: file.type || 'application/octet-stream',
+          active: true,
+          createdAt: Date.now()
+        };
+
+        try {
+          if (/\.(jpg|jpeg|png|webp)$/i.test(lower) || /^image\//i.test(file.type)) {
+            docObj.kind = 'image';
+            docObj.mimeType = file.type || 'image/jpeg';
+            docObj.base64Data = await readFileAsBase64(file);
+          } else if (/\.pdf$/i.test(lower) || file.type === 'application/pdf') {
+            docObj.kind = 'pdf';
+            docObj.mimeType = 'application/pdf';
+            docObj.base64Data = await readFileAsBase64(file);
+          } else {
+            docObj.kind = 'text';
+            docObj.mimeType = 'text/plain';
+            docObj.textContent = await readFileAsText(file);
+          }
+          await DocsDB.put(docObj);
+          added++;
+        } catch (err) {
+          showToast('Lỗi đọc file ' + file.name + ': ' + err.message);
+        }
+      }
+
+      if (added > 0) {
+        await refreshDocsFromDB();
+        showToast('✅ Đã nạp ' + added + ' tài liệu vào Kho Hồ Sơ (IndexedDB).');
+      }
+    }
+
+    async function askDocumentsAI() {
+      const q = $('docQuestionInput').value.trim();
+      if (!q) {
+        showToast('Vui lòng nhập hoặc đọc câu hỏi về hồ sơ.');
+        return;
+      }
+      const activeDocs = state.docs.filter(function (d) { return d.active; });
+      if (!activeDocs.length) {
+        showToast('⚠️ Bạn chưa tích bật tài liệu nào ở danh sách phía trên.');
+        return;
+      }
+      if (!getApiKey()) {
+        showToast('⚠️ Vui lòng nhập Gemini API Key ở Tab 6 để AI đọc bản vẽ/PDF/BOQ.');
+        return;
+      }
+
+      const btn = $('btnAskDocs');
+      btn.disabled = true;
+      btn.textContent = '⏳ AI đang đọc ' + activeDocs.length + ' tài liệu...';
+
+      const parts = buildActiveDocParts(true);
+      parts.push({
+        text:
+          'Câu hỏi của người dùng về các hồ sơ đang mở:\n' + q + '\n\n' +
+          'YÊU CẦU BẮT BUỘC:\n' +
+          '1. Trích dẫn rõ ràng tên tài liệu theo mẫu "Theo tài liệu [Tên file]..." ở các luận điểm chính.\n' +
+          '2. Nếu là bản vẽ/ảnh lỗi hiện trường: chỉ rõ vị trí, lỗi kỹ thuật/xung đột, dẫn chiếu TCVN/QCVN và biện pháp khắc phục ngay.\n' +
+          '3. Nếu là pháp lý/BOQ: chỉ rõ điều khoản/hạng mục rủi ro và đề xuất chỉnh sửa thực chiến.\n' +
+          '4. Trình bày gọn gàng, dễ copy gửi Zalo/Email cho ban chỉ huy công trường.'
+      });
+
+      try {
+        const resp = await callGeminiAPI({
+          contents: [{ role: 'user', parts: parts }]
+        });
+        $('docAnswerText').textContent = resp.text;
+        $('docAnswerWrap').classList.remove('hidden');
+        showToast('✅ Đã phân tích hồ sơ xong (' + resp.model + ')');
+      } catch (err) {
+        showToast('Lỗi phân tích hồ sơ: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🤖 AI Đọc Hồ Sơ & Trả Lời (Trích dẫn rõ file)';
+      }
+    }
+
+    /* ====================================================================
+       TAB 3: PHÒNG DIỄN TẬP PHỎNG VẤN 06 VÒNG
+       ==================================================================== */
+    function renderPracticeUI() {
+      const pills = $('practiceRoundPills');
+      pills.innerHTML = '';
+      for (let i = 0; i < state.practiceRounds.length; i++) {
+        const r = state.practiceRounds[i];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (i === state.activeRoundIdx ? ' active-chip' : '');
+        b.textContent = r.title;
+        b.addEventListener('click', (function (idx) {
+          return function () {
+            state.activeRoundIdx = idx;
+            $('prGradeResult').classList.add('hidden');
+            $('prTrapBox').classList.add('hidden');
+            $('prModelDetails').open = false;
+            renderPracticeUI();
+          };
+        })(i));
+        pills.appendChild(b);
+      }
+
+      const cur = state.practiceRounds[state.activeRoundIdx] || state.practiceRounds[0];
+      $('prDomainBadge').textContent = cur.title + ' • ' + cur.domain;
+      $('prDifficultyBadge').textContent = cur.difficulty || 'Thực chiến';
+      $('prQuestionText').textContent = cur.question;
+      $('prTrapBox').textContent = '🎯 Ý đồ Hội đồng: ' + (cur.trap || '');
+      $('prModelAnswer').textContent = cur.modelAnswer || '';
+      $('prLegalTags').textContent = '📐 Căn cứ & Từ khóa: ' + (cur.legal || '');
+    }
+
+    function offlineGradeAnswer(userAns, round) {
+      const text = userAns.toLowerCase();
+      const tokens = (round.legal || '').toLowerCase().split(/[•,/()]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 3; });
+      let hits = 0;
+      for (let i = 0; i < tokens.length; i++) {
+        if (text.indexOf(tokens[i]) !== -1) hits++;
+      }
+      const lenBonus = userAns.length > 260 ? 2 : (userAns.length > 120 ? 1 : 0);
+      const score = Math.min(9.0, Math.max(4.5, 5.0 + hits * 0.8 + lenBonus)).toFixed(1);
+      return {
+        score: score,
+        verdict: 'Chấm điểm nhanh Offline (Hãy gắn Gemini API Key ở Tab 6 để chấm sâu từng ý)',
+        summary: 'Độ dài câu trả lời: ' + userAns.split(/\s+/).length + ' từ • Khớp ' + hits + '/' + tokens.length + ' cụm từ khóa pháp lý/kỹ thuật.',
+        detail:
+          '• Điểm mạnh: Bạn đã chủ động luyện diễn đạt trực tiếp tình huống "' + round.title + '".\n' +
+          '• Cần bổ sung: Hãy đối chiếu ngay với "Đáp án chuẩn bậc Giám đốc PM" bên dưới để bổ sung đủ các mốc pháp lý (' + round.legal + '), con số KPI định lượng và cấu trúc 3 bước mạch lạc.'
+      };
+    }
+
+    async function gradePracticeAnswer() {
+      const ans = $('prUserAnswer').value.trim();
+      if (!ans) {
+        showToast('Hãy bấm Micro trả lời thử hoặc gõ câu trả lời trước khi chấm điểm.');
+        return;
+      }
+      const cur = state.practiceRounds[state.activeRoundIdx];
+
+      if (!getApiKey() || !navigator.onLine) {
+        const res = offlineGradeAnswer(ans, cur);
+        $('prScoreNum').textContent = res.score + '/10';
+        $('prScoreVerdict').textContent = res.verdict;
+        $('prScoreSummary').textContent = res.summary;
+        $('prGradeDetail').textContent = res.detail;
+        $('prGradeResult').classList.remove('hidden');
+        return;
+      }
+
+      const btn = $('btnPrGrade');
+      btn.disabled = true;
+      btn.textContent = '⏳ Hội đồng AI đang chấm điểm...';
+
+      const prompt =
+        'Bạn là Chủ tịch Hội đồng tuyển dụng của ' + getEffectiveCompany() + ' đang phỏng vấn vị trí ' + getEffectiveRole() + '.\n' +
+        'Câu hỏi phỏng vấn: "' + cur.question + '"\n' +
+        'Câu trả lời của ứng viên: "' + ans + '"\n\n' +
+        'Hãy chấm điểm nghiêm khắc, công tâm và thực chiến theo thang điểm 10. Trả về JSON hợp lệ:\n' +
+        '{\n' +
+        '  "score": "8.0",\n' +
+        '  "verdict": "Nhận xét chốt 1 dòng (VD: Khá vững hiện trường, cần sắc hơn về pháp lý NĐ 175)",\n' +
+        '  "strengths": ["Điểm mạnh 1", "Điểm mạnh 2"],\n' +
+        '  "weaknesses": ["Lỗ hổng / điểm yếu 1", "Điểm yếu 2"],\n' +
+        '  "upgraded_answer": "Viết lại câu trả lời nâng cấp bậc Giám đốc (150-200 từ) dựa trên ý của ứng viên nhưng sắc bén và chuẩn luật hơn."\n' +
+        '}';
+
+      try {
+        const resp = await callGeminiAPI({ prompt: prompt });
+        let parsed = null;
+        const m = resp.text.match(/\{[\s\S]*\}/);
+        if (m) {
+          try { parsed = JSON.parse(m[0]); } catch (e) {}
+        }
+        if (parsed) {
+          $('prScoreNum').textContent = (parsed.score || '7.5') + '/10';
+          $('prScoreVerdict').textContent = parsed.verdict || 'Đánh giá từ Hội đồng AI';
+          $('prScoreSummary').textContent = 'Chấm bởi ' + resp.model;
+          const sList = (parsed.strengths || []).map(function (x) { return '  + ' + x; }).join('\n');
+          const wList = (parsed.weaknesses || []).map(function (x) { return '  - ' + x; }).join('\n');
+          $('prGradeDetail').textContent =
+            '✅ ĐIỂM MẠNH:\n' + sList + '\n\n' +
+            '⚠️ ĐIỂM YẾU / CẦN VÁ NGAY:\n' + wList + '\n\n' +
+            '🏆 BẢN NÂNG CẤP BẬC GIÁM ĐỐC:\n' + (parsed.upgraded_answer || '');
+        } else {
+          $('prScoreNum').textContent = 'AI';
+          $('prScoreVerdict').textContent = 'Nhận xét chi tiết từ Hội đồng';
+          $('prScoreSummary').textContent = 'Chấm bởi ' + resp.model;
+          $('prGradeDetail').textContent = resp.text;
+        }
+        $('prGradeResult').classList.remove('hidden');
+      } catch (err) {
+        showToast('Lỗi chấm điểm AI: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🤖 AI Chấm điểm (Thang 10) & Sửa bài';
+      }
+    }
+
+    async function generateNewHardQuestion() {
+      if (!getApiKey()) {
+        showToast('⚠️ Vui lòng nhập Gemini API Key ở Tab 6 để AI tạo câu hỏi hóc búa mới.');
+        return;
+      }
+      const btn = $('btnGenNewQuestion');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang tạo...';
+
+      const parts = buildActiveDocParts(true);
+      parts.push({
+        text:
+          'Hãy đóng vai Hội đồng tuyển dụng của ' + getEffectiveCompany() + ' phỏng vấn vị trí ' + getEffectiveRole() + ' (Ngành: ' + getEffectiveIndustry() + ').\n' +
+          'Tạo 1 câu hỏi tình huống HÓC BÚA, thực tế, khác với các câu phổ thông (nếu có CV/tài liệu đính kèm thì xoáy sâu vào đó). Trả về DUY NHẤT JSON hợp lệ:\n' +
+          '{\n' +
+          '  "title": "Vòng AI: <tiêu đề ngắn tối đa 5 từ>",\n' +
+          '  "domain": "<mảng chuyên môn>",\n' +
+          '  "question": "<câu hỏi tình huống chi tiết 2-4 câu>",\n' +
+          '  "trap": "<ý đồ / bẫy ẩn của Hội đồng>",\n' +
+          '  "modelAnswer": "<đáp án chuẩn bậc Chuyên gia/Giám đốc có chia bước rõ ràng>",\n' +
+          '  "legal": "<từ khóa / điều luật / tiêu chuẩn viện dẫn>"\n' +
+          '}'
+      });
+
+      try {
+        const resp = await callGeminiAPI({ contents: [{ role: 'user', parts: parts }] });
+        const m = resp.text.match(/\{[\s\S]*\}/);
+        if (!m) throw new Error('Không phân tích được định dạng JSON câu hỏi.');
+        const qObj = JSON.parse(m[0]);
+        const newRound = {
+          id: 'custom-' + Date.now(),
+          title: qObj.title || ('Vòng ' + (state.practiceRounds.length + 1) + ': AI Sinh'),
+          domain: qObj.domain || getEffectiveIndustry(),
+          difficulty: 'AI Hóc búa',
+          question: qObj.question || 'Tình huống quản trị dự án cấp cao.',
+          trap: qObj.trap || 'Đánh giá bản lĩnh xử lý khủng hoảng thực chiến.',
+          modelAnswer: qObj.modelAnswer || '',
+          legal: qObj.legal || getEffectiveRole()
+        };
+        state.practiceRounds.push(newRound);
+        saveCustomPracticeRounds();
+        state.activeRoundIdx = state.practiceRounds.length - 1;
+        $('prGradeResult').classList.add('hidden');
+        renderPracticeUI();
+        showToast('🎲 Đã tạo câu hỏi hóc búa mới cho ' + getEffectiveRole() + '!');
+      } catch (err) {
+        showToast('Lỗi tạo câu hỏi: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🎲 AI tạo câu hóc búa mới';
+      }
+    }
+
+    /* ====================================================================
+       TAB 4: HỒ SƠ & VAI TRÒ
+       ==================================================================== */
+    function populateSelect(el, list, selectedVal) {
+      el.innerHTML = '';
+      for (let i = 0; i < list.length; i++) {
+        const opt = document.createElement('option');
+        opt.value = list[i];
+        opt.textContent = list[i];
+        if (list[i] === selectedVal) opt.selected = true;
+        el.appendChild(opt);
+      }
+    }
+
+    function syncRoleFormFromState() {
+      $('selAppMode').value = state.config.mode || DEFAULT_APP_CONFIG.defaultMode;
+      populateSelect($('selIndustry'), DEFAULT_APP_CONFIG.industries, state.config.industry);
+      populateSelect($('selRole'), DEFAULT_APP_CONFIG.roles, state.config.role);
+      populateSelect($('selCompany'), DEFAULT_APP_CONFIG.companies, state.config.company);
+
+      $('inpCustomIndustry').value = state.config.customIndustry || '';
+      $('inpCustomRole').value = state.config.customRole || '';
+      $('inpCustomCompany').value = state.config.customCompany || '';
+
+      $('inpCustomIndustry').classList.toggle('hidden', state.config.industry !== 'Tùy chỉnh tự nhập');
+      $('inpCustomRole').classList.toggle('hidden', state.config.role !== 'Tùy chỉnh tự nhập');
+      $('inpCustomCompany').classList.toggle('hidden', state.config.company !== 'Tùy chỉnh tự nhập');
+
+      $('txtLegalStandards').value = state.config.legalStandards || DEFAULT_APP_CONFIG.legalStandards;
+      $('txtUserCV').value = state.config.userCV || '';
+      updateHeaderRoleDisplay();
+    }
+
+    function applyRolePreset(presetKey) {
+      const presets = {
+        pm_novaland: {
+          mode: 'Hỗ trợ Phỏng vấn Tuyển dụng Cấp Cao (Interview Copilot)',
+          industry: 'Xây dựng & Bất động sản',
+          role: 'PM – Giám đốc Quản lý Dự án',
+          company: 'Tập đoàn Novaland'
+        },
+        gs_qaqc: {
+          mode: 'Tư vấn Kỹ thuật Hiện trường & Xử lý Sự cố Công trường',
+          industry: 'Xây dựng & Bất động sản',
+          role: 'Kỹ sư Giám sát Hiện trường & QA/QC',
+          company: 'Coteccons / Newtecons'
+        },
+        qs_cost: {
+          mode: 'Thẩm định Pháp lý Dự án, Hợp đồng FIDIC & Kiểm soát VO',
+          industry: 'Xây dựng & Bất động sản',
+          role: 'Kỹ sư QS / Kiểm soát Chi phí & Dự toán',
+          company: 'Vingroup / Vinhomes'
+        },
+        sourcing_kd: {
+          mode: 'Đàm phán Sourcing, Đánh giá Nhà thầu & Ngân hàng Giá',
+          industry: 'Xây dựng & Bất động sản',
+          role: 'Sourcing & Vendor Management',
+          company: 'Khang Điền'
+        },
+        mep_pccc: {
+          mode: 'Tư vấn Kỹ thuật Hiện trường & Xử lý Sự cố Công trường',
+          industry: 'Kỹ thuật MEP & Hạ tầng',
+          role: 'Kỹ sư MEP',
+          company: 'Masterise Homes'
+        }
+      };
+      const p = presets[presetKey];
+      if (!p) return;
+      Object.assign(state.config, p);
+      saveRoleConfig();
+      syncRoleFormFromState();
+      showToast('🎯 Đã chuyển nhanh sang vai trò: ' + getEffectiveRole() + ' – ' + getEffectiveCompany());
+    }
+
+    /* ====================================================================
+       TAB 5: CẨM NANG OFFLINE (09 THẺ PHẢN ỨNG + PHÁP LÝ + TỪ KHÓA)
+       ==================================================================== */
+    function renderHandbook(filterText) {
+      const q = (filterText || '').trim().toLowerCase();
+
+      // 1. 09 Quick Reaction Cards
+      const cardsPane = $('hbCardsPane');
+      cardsPane.innerHTML = '';
+      const filteredCards = QUICK_REACTION_CARDS.filter(function (c) {
+        if (!q) return true;
+        return (c.title + ' ' + c.tag + ' ' + c.trap + ' ' + c.bullets.join(' ') + ' ' + c.legal).toLowerCase().indexOf(q) !== -1;
+      });
+      if (!filteredCards.length) {
+        cardsPane.innerHTML = '<div class="muted">Không tìm thấy thẻ tình huống phù hợp.</div>';
+      }
+      for (let i = 0; i < filteredCards.length; i++) {
+        const c = filteredCards[i];
+        const det = document.createElement('details');
+        det.className = 'acc-card';
+        const sum = document.createElement('summary');
+        sum.innerHTML = '<span>' + escapeHtml(c.title) + '</span><span class="badge">' + escapeHtml(c.tag) + '</span>';
+        det.appendChild(sum);
+
+        const body = document.createElement('div');
+        body.innerHTML =
+          '<div class="small" style="color:var(--red-text);font-weight:700;margin-bottom:6px;">🎯 Bẫy ẩn: ' + escapeHtml(c.trap) + '</div>' +
+          '<ul class="star-list" style="font-size:13px;">' +
+          c.bullets.map(function (b) { return '<li>' + escapeHtml(b) + '</li>'; }).join('') +
+          '</ul>' +
+          '<div class="small muted" style="margin-bottom:8px;">📐 ' + escapeHtml(c.legal) + '</div>';
+
+        const btnRow = document.createElement('div');
+        btnRow.className = 'btn-row';
+        const btnListen = document.createElement('button');
+        btnListen.type = 'button';
+        btnListen.className = 'btn btn-sm btn-accent';
+        btnListen.textContent = '🎧 Nghe nhanh (1.15x)';
+        btnListen.addEventListener('click', (function (whisper) {
+          return function () { AudioController.speak(whisper, { rate: 1.15 }); };
+        })(c.whisper));
+
+        const btnListenFull = document.createElement('button');
+        btnListenFull.type = 'button';
+        btnListenFull.className = 'btn btn-sm btn-primary';
+        btnListenFull.textContent = '🔊 Đọc 3 ý STAR';
+        btnListenFull.addEventListener('click', (function (card) {
+          return function () { AudioController.speak(card.title + '. ' + card.bullets.join('. '), { rate: 0.97 }); };
+        })(c));
+
+        btnRow.appendChild(btnListen);
+        btnRow.appendChild(btnListenFull);
+        body.appendChild(btnRow);
+        det.appendChild(body);
+        cardsPane.appendChild(det);
+      }
+
+      // 2. Legal Process Library
+      const legalPane = $('hbLegalPane');
+      legalPane.innerHTML = '';
+      const filteredLegal = LEGAL_PROCESS_LIBRARY.filter(function (item) {
+        if (!q) return true;
+        return (item.phase + ' ' + item.law + ' ' + item.steps.join(' ')).toLowerCase().indexOf(q) !== -1;
+      });
+      for (let i = 0; i < filteredLegal.length; i++) {
+        const p = filteredLegal[i];
+        const det = document.createElement('details');
+        det.className = 'acc-card';
+        det.open = (i === 0 || !!q);
+        const sum = document.createElement('summary');
+        sum.innerHTML = '<span>' + escapeHtml(p.phase) + '</span><span>▾</span>';
+        det.appendChild(sum);
+        const content = document.createElement('div');
+        content.innerHTML =
+          '<div class="badge" style="margin-bottom:8px;">' + escapeHtml(p.law) + '</div>' +
+          '<div class="small" style="line-height:1.6;">' +
+          p.steps.map(function (s) { return '<div style="margin-bottom:6px;">' + escapeHtml(s) + '</div>'; }).join('') +
+          '</div>';
+        det.appendChild(content);
+        legalPane.appendChild(det);
+      }
+
+      // 3. Executive Keywords
+      const kwPane = $('hbKeywordsPane');
+      kwPane.innerHTML = '';
+      const filteredKw = EXECUTIVE_KEYWORDS.filter(function (k) {
+        if (!q) return true;
+        return (k.cat + ' ' + k.term + ' ' + k.desc).toLowerCase().indexOf(q) !== -1;
+      });
+      for (let i = 0; i < filteredKw.length; i++) {
+        const k = filteredKw[i];
+        const div = document.createElement('div');
+        div.className = 'doc-item';
+        div.innerHTML =
+          '<div class="doc-top"><strong style="font-size:14px;">' + escapeHtml(k.term) + '</strong><span class="badge">' + escapeHtml(k.cat) + '</span></div>' +
+          '<div class="small muted">' + escapeHtml(k.desc) + '</div>';
+        kwPane.appendChild(div);
+      }
+    }
+
+    /* ====================================================================
+       TAB 6: CHAT 24/7, KIỂM TRA API & XUẤT/NHẬP JSON
+       ==================================================================== */
+    function appendChatBubble(role, text) {
+      const box = $('chatMessagesBox');
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + (role === 'user' ? 'chat-user' : 'chat-ai');
+      const body = document.createElement('div');
+      body.textContent = text;
+      div.appendChild(body);
+
+      if (role === 'model') {
+        const actions = document.createElement('div');
+        actions.className = 'chat-actions';
+        const btnSp = document.createElement('button');
+        btnSp.type = 'button';
+        btnSp.className = 'btn btn-sm';
+        btnSp.textContent = '🔊 Nghe';
+        btnSp.addEventListener('click', function () {
+          AudioController.speak(text, { rate: 0.98 });
+        });
+        const btnCp = document.createElement('button');
+        btnCp.type = 'button';
+        btnCp.className = 'btn btn-sm';
+        btnCp.textContent = '📋 Copy';
+        btnCp.addEventListener('click', function () {
+          copyTextToClipboard(text);
+        });
+        actions.appendChild(btnSp);
+        actions.appendChild(btnCp);
+        div.appendChild(actions);
+      }
+
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMessage() {
+      const input = $('chatInput');
+      const text = input.value.trim();
+      if (!text && !state.chatPendingImage) return;
+
+      if (!getApiKey()) {
+        showToast('⚠️ Hãy nhập và lưu Gemini API Key phía trên trước khi chat.');
+        return;
+      }
+
+      const displayMsg = text + (state.chatPendingImage ? ' [📷 ' + state.chatPendingImage.name + ']' : '');
+      appendChatBubble('user', displayMsg);
+      input.value = '';
+
+      const userParts = [];
+      if ($('chkChatAttachDocs').checked) {
+        const docParts = buildActiveDocParts(true);
+        for (let i = 0; i < docParts.length; i++) userParts.push(docParts[i]);
+      }
+      if (state.chatPendingImage) {
+        userParts.push({
+          inlineData: {
+            mimeType: state.chatPendingImage.mimeType,
+            data: state.chatPendingImage.base64
+          }
+        });
+        state.chatPendingImage = null;
+        $('chatQuickImgPreview').classList.add('hidden');
+        $('chatQuickImgPreview').textContent = '';
+      }
+      userParts.push({ text: text || 'Hãy phân tích hình ảnh đính kèm này.' });
+
+      state.chatHistory.push({ role: 'user', parts: userParts });
+      // Keep last 12 turns to keep payload fast
+      if (state.chatHistory.length > 12) state.chatHistory = state.chatHistory.slice(-12);
+
+      const btn = $('btnSendChat');
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      try {
+        const resp = await callGeminiAPI({ contents: state.chatHistory });
+        state.chatHistory.push({ role: 'model', parts: [{ text: resp.text }] });
+        appendChatBubble('model', resp.text);
+      } catch (err) {
+        state.chatHistory.pop();
+        appendChatBubble('model', '⚠️ Lỗi kết nối Gemini: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Gửi';
+      }
+    }
+
+    async function testApiConnection() {
+      const key = getApiKey();
+      const statusEl = $('apiTestStatus');
+      if (!key) {
+        statusEl.textContent = '⚠️ Vui lòng dán Gemini API Key và bấm "Lưu Key" trước.';
+        return;
+      }
+      statusEl.textContent = '⏳ Đang kiểm tra chuỗi model ưu tiên & tự động dò /v1beta/models...';
+      try {
+        const resp = await callGeminiAPI({
+          prompt: 'Trả lời đúng 1 câu ngắn gọn bằng tiếng Việt: Xác nhận kết nối Trợ Lý Chuyên Gia AI thành công.'
+        });
+        statusEl.textContent = '✅ Kết nối thành công! Mô hình đang hoạt động: ' + resp.model + ' — "' + resp.text.slice(0, 90) + '"';
+        showToast('✅ Đã kết nối: ' + resp.model);
+      } catch (err) {
+        statusEl.textContent = '❌ Thất bại: ' + err.message;
+      }
+    }
+
+    function downloadJsonFile(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function exportCurrentConfig(blankTemplate) {
+      const payload = blankTemplate
+        ? {
+            schemaVersion: 1,
+            exportedAt: new Date().toISOString(),
+            note: 'Mẫu cấu hình trống dùng chung (không chứa API Key hay dữ liệu cá nhân).',
+            config: {
+              mode: DEFAULT_APP_CONFIG.defaultMode,
+              industry: DEFAULT_APP_CONFIG.defaultIndustry,
+              customIndustry: '',
+              role: DEFAULT_APP_CONFIG.defaultRole,
+              customRole: '',
+              company: DEFAULT_APP_CONFIG.defaultCompany,
+              customCompany: '',
+              legalStandards: DEFAULT_APP_CONFIG.legalStandards,
+              userCV: ''
+            },
+            customRounds: []
+          }
+        : {
+            schemaVersion: 1,
+            exportedAt: new Date().toISOString(),
+            note: 'Cấu hình Vai trò Trợ Lý AI (đã tự động ẩn API Key để chia sẻ an toàn).',
+            config: state.config,
+            customRounds: state.practiceRounds.filter(function (r) {
+              return r.id && r.id.indexOf('custom-') === 0;
+            })
+          };
+
+      const slug = blankTemplate ? 'mau-cau-hinh-trong' : getEffectiveRole().toLowerCase().replace(/[^a-z0-9]+/gi, '-').slice(0, 24);
+      downloadJsonFile(payload, 'tro-ly-ai-' + slug + '.json');
+      showToast('📤 Đã xuất file cấu hình .json (đã loại bỏ API Key).');
+    }
+
+    function importConfigFile(file) {
+      if (!file) return;
+      readFileAsText(file).then(function (txt) {
+        const parsed = JSON.parse(txt);
+        const cfg = parsed.config || parsed;
+        if (!cfg || typeof cfg !== 'object') throw new Error('Cấu trúc JSON không hợp lệ.');
+        // Strictly ignore any accidental apiKey property in imported files
+        delete cfg.apiKey;
+        state.config = Object.assign(loadRoleConfig(), cfg);
+        saveRoleConfig();
+        syncRoleFormFromState();
+        if (Array.isArray(parsed.customRounds)) {
+          const validCustom = parsed.customRounds.filter(function (r) { return r && r.question; });
+          state.practiceRounds = DEFAULT_PRACTICE_ROUNDS.concat(validCustom);
+          saveCustomPracticeRounds();
+          state.activeRoundIdx = 0;
+          renderPracticeUI();
+        }
+        showToast('📥 Đã nhập cấu hình thành công!');
+      }).catch(function (err) {
+        showToast('❌ Lỗi nhập JSON: ' + err.message);
+      });
+    }
+
+    /* ====================================================================
+       CHẾ ĐỘ KÍN (STEALTH MODE) & ĐIỀU HƯỚNG 06 TAB
+       ==================================================================== */
+    function applyStealthMode(enabled) {
+      document.body.classList.toggle('stealth-mode', !!enabled);
+      $('btnStealth').textContent = enabled ? '☀️ Sáng' : '🕶️ Kín';
+      $('metaThemeColor').setAttribute('content', enabled ? '#000000' : '#0f2442');
+      try { localStorage.setItem(STORAGE_KEYS.STEALTH, enabled ? '1' : '0'); } catch (e) {}
+    }
+
+    function switchTab(tabId) {
+      const btns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.tab-panel');
+      for (let i = 0; i < btns.length; i++) {
+        const active = btns[i].getAttribute('data-tab') === tabId;
+        btns[i].classList.toggle('active', active);
+        btns[i].setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+      for (let i = 0; i < panels.length; i++) {
+        panels[i].classList.toggle('active', panels[i].id === tabId);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ====================================================================
+       GẮN SỰ KIỆN (EVENT BINDINGS) & KHỞI CHẠY PWA
+       ==================================================================== */
+    function bindEvents() {
+      // Top Tabs
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      for (let i = 0; i < tabBtns.length; i++) {
+        tabBtns[i].addEventListener('click', function () {
+          switchTab(this.getAttribute('data-tab'));
+        });
+      }
+
+      // Header Controls: Stealth & Emergency Mute
+      $('btnStealth').addEventListener('click', function () {
+        const next = !document.body.classList.contains('stealth-mode');
+        applyStealthMode(next);
+        showToast(next ? '🕶️ Đã bật Chế độ Kín (nền đen không chói)' : '☀️ Đã chuyển giao diện tiêu chuẩn');
+      });
+
+      $('btnEmergencyMute').addEventListener('click', function () {
+        AudioController.emergencyMute();
+      });
+
+      // Tab 1: Audio Mode Switcher
+      const modeBtns = document.querySelectorAll('#audioModeGroup .mode-btn');
+      for (let i = 0; i < modeBtns.length; i++) {
+        modeBtns[i].addEventListener('click', function () {
+          for (let j = 0; j < modeBtns.length; j++) modeBtns[j].classList.remove('active');
+          this.classList.add('active');
+          state.audioMode = this.getAttribute('data-mode');
+          if (state.audioMode === 'glance') {
+            AudioController.emergencyMute();
+            showToast('👀 Chế độ Liếc 3 giây: Đã tắt tự động đọc.');
+          } else if (state.audioMode === 'earbud') {
+            showToast('🎧 Chế độ Tai nghe kín: Tự đọc nhanh 3 ý cốt lõi (1.15x).');
+          } else {
+            showToast('🔊 Chế độ Loa trực tiếp: Sẵn sàng phát trọn câu trả lời.');
+          }
+        });
+      }
+
+      // Tab 1: Live Mic & Analyze
+      $('btnToggleLiveMic').addEventListener('click', function () {
+        if (state.liveListening) {
+          state.liveListening = false;
+          clearTimeout(state.silenceTimer);
+          AudioController.stopRecognition();
+          updateLiveMicButton();
+          showToast('⏹️ Đã dừng thu âm.');
+        } else {
+          state.liveListening = true;
+          updateLiveMicButton();
+          const ok = AudioController.startRecognition('live');
+          if (!ok) {
+            state.liveListening = false;
+            updateLiveMicButton();
+          }
+        }
+      });
+
+      $('btnAnalyzeNow').addEventListener('click', function () {
+        analyzeLiveQuestion(getLatestLiveQuestion());
+      });
+
+      $('btnAnalyzeManual').addEventListener('click', function () {
+        const val = $('liveManualInput').value.trim();
+        if (!val) return showToast('Hãy nhập câu hỏi vào ô dự phòng.');
+        analyzeLiveQuestion(val);
+      });
+
+      $('liveManualInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          $('btnAnalyzeManual').click();
+        }
+      });
+
+      $('btnClearTranscript').addEventListener('click', function () {
+        state.liveTranscriptLog = [];
+        state.liveInterim = '';
+        $('liveManualInput').value = '';
+        renderLiveTranscript();
+      });
+
+      const quickLiveBtns = document.querySelectorAll('.quick-live-q');
+      for (let i = 0; i < quickLiveBtns.length; i++) {
+        quickLiveBtns[i].addEventListener('click', function () {
+          const q = this.getAttribute('data-q');
+          $('liveManualInput').value = q;
+          analyzeLiveQuestion(q);
+        });
+      }
+
+      $('btnSpeakWhisper').addEventListener('click', function () {
+        AudioController.speak(state.lastLiveResult.whisper || $('resWhisperText').textContent, { rate: 1.15 });
+      });
+
+      $('btnSpeakBroadcast').addEventListener('click', function () {
+        AudioController.speak(state.lastLiveResult.fullAnswer || $('resFullAnswer').textContent, { rate: 0.96 });
+      });
+
+      $('btnCopyLiveAnswer').addEventListener('click', function () {
+        copyTextToClipboard($('resFullAnswer').textContent, '📋 Đã copy câu trả lời mẫu!');
+      });
+
+      // Tab 2: Documents
+      $('fileDocInput').addEventListener('change', function () {
+        handleDocFileUpload(this.files);
+        this.value = '';
+      });
+
+      $('btnSaveQuickNote').addEventListener('click', async function () {
+        const title = ($('quickNoteTitle').value.trim() || ('Ghi-chu-BOQ-' + nowTimeStr().replace(/:/g, '') + '.txt'));
+        const content = $('quickNoteContent').value.trim();
+        if (!content) return showToast('Hãy dán nội dung ghi chú hoặc bảng BOQ.');
+        const doc = {
+          id: 'doc-note-' + Date.now(),
+          name: title,
+          category: $('selUploadCategory').value || 'Dự toán',
+          kind: 'text',
+          mimeType: 'text/plain',
+          size: new Blob([content]).size,
+          textContent: content,
+          active: true,
+          createdAt: Date.now()
+        };
+        await DocsDB.put(doc);
+        $('quickNoteTitle').value = '';
+        $('quickNoteContent').value = '';
+        await refreshDocsFromDB();
+        showToast('✅ Đã lưu "' + title + '" vào Kho Hồ Sơ!');
+      });
+
+      $('btnToggleAllDocs').addEventListener('click', async function () {
+        const anyOff = state.docs.some(function (d) { return !d.active; });
+        for (let i = 0; i < state.docs.length; i++) {
+          state.docs[i].active = anyOff;
+          await DocsDB.put(state.docs[i]);
+        }
+        renderDocsList();
+      });
+
+      const quickDocBtns = document.querySelectorAll('.quick-doc-q');
+      for (let i = 0; i < quickDocBtns.length; i++) {
+        quickDocBtns[i].addEventListener('click', function () {
+          $('docQuestionInput').value = this.getAttribute('data-q');
+          askDocumentsAI();
+        });
+      }
+
+      $('btnDocVoiceAsk').addEventListener('click', function () {
+        if (state.activeRecTarget === 'doc') {
+          AudioController.stopRecognition();
+          this.textContent = '🎙️ Hỏi bằng giọng nói về hồ sơ';
+          return;
+        }
+        this.textContent = '🔴 Đang nghe câu hỏi hồ sơ... (Bấm dừng)';
+        const btn = this;
+        AudioController.startRecognition(
+          'doc',
+          function (fin, inter) {
+            if (fin) $('docQuestionInput').value = ($('docQuestionInput').value + ' ' + fin).trim();
+            else if (inter) showToast('🎙️ ' + inter, 1200);
+          },
+          function () {
+            btn.textContent = '🎙️ Hỏi bằng giọng nói về hồ sơ';
+          }
+        );
+      });
+
+      $('btnAskDocs').addEventListener('click', askDocumentsAI);
+
+      $('btnSpeakDocAnswer').addEventListener('click', function () {
+        AudioController.speak($('docAnswerText').textContent, { rate: 0.97 });
+      });
+
+      $('btnCopyDocAnswer').addEventListener('click', function () {
+        copyTextToClipboard($('docAnswerText').textContent, '📋 Đã copy nội dung sẵn sàng gửi Zalo/Email!');
+      });
+
+      // Tab 3: Practice
+      $('btnHearPanelQ').addEventListener('click', function () {
+        const cur = state.practiceRounds[state.activeRoundIdx];
+        AudioController.speak('Câu hỏi từ Hội đồng tuyển dụng: ' + cur.question, { rate: 0.96 });
+      });
+
+      $('btnToggleHint').addEventListener('click', function () {
+        $('prTrapBox').classList.toggle('hidden');
+      });
+
+      $('btnPrRecord').addEventListener('click', function () {
+        if (state.activeRecTarget === 'practice') {
+          AudioController.stopRecognition();
+          this.textContent = '🎙️ Trả lời thử bằng Micro';
+          return;
+        }
+        this.textContent = '⏹️ Dừng ghi âm trả lời';
+        const btn = this;
+        AudioController.startRecognition(
+          'practice',
+          function (fin) {
+            if (fin) $('prUserAnswer').value = ($('prUserAnswer').value + ' ' + fin).trim();
+          },
+          function () {
+            btn.textContent = '🎙️ Trả lời thử bằng Micro';
+          }
+        );
+      });
+
+      $('btnPrClear').addEventListener('click', function () {
+        $('prUserAnswer').value = '';
+        $('prGradeResult').classList.add('hidden');
+      });
+
+      $('btnPrGrade').addEventListener('click', gradePracticeAnswer);
+      $('btnGenNewQuestion').addEventListener('click', generateNewHardQuestion);
+
+      $('btnSpeakGrade').addEventListener('click', function () {
+        AudioController.speak($('prScoreVerdict').textContent + '. ' + $('prGradeDetail').textContent, { rate: 0.98 });
+      });
+
+      $('btnCopyGrade').addEventListener('click', function () {
+        copyTextToClipboard($('prGradeDetail').textContent, '📋 Đã copy nhận xét & bài sửa!');
+      });
+
+      $('btnSpeakModelAnswer').addEventListener('click', function () {
+        AudioController.speak($('prModelAnswer').textContent, { rate: 0.97 });
+      });
+
+      $('btnCopyModelAnswer').addEventListener('click', function () {
+        copyTextToClipboard($('prModelAnswer').textContent, '📋 Đã copy đáp án chuẩn PM!');
+      });
+
+      // Tab 4: Role Config
+      const presetBtns = document.querySelectorAll('#rolePresetsWrap .chip');
+      for (let i = 0; i < presetBtns.length; i++) {
+        presetBtns[i].addEventListener('click', function () {
+          applyRolePreset(this.getAttribute('data-preset'));
+        });
+      }
+
+      $('selIndustry').addEventListener('change', function () {
+        $('inpCustomIndustry').classList.toggle('hidden', this.value !== 'Tùy chỉnh tự nhập');
+      });
+      $('selRole').addEventListener('change', function () {
+        $('inpCustomRole').classList.toggle('hidden', this.value !== 'Tùy chỉnh tự nhập');
+      });
+      $('selCompany').addEventListener('change', function () {
+        $('inpCustomCompany').classList.toggle('hidden', this.value !== 'Tùy chỉnh tự nhập');
+      });
+
+      $('btnSaveRoleConfig').addEventListener('click', function () {
+        state.config.mode = $('selAppMode').value;
+        state.config.industry = $('selIndustry').value;
+        state.config.customIndustry = $('inpCustomIndustry').value.trim();
+        state.config.role = $('selRole').value;
+        state.config.customRole = $('inpCustomRole').value.trim();
+        state.config.company = $('selCompany').value;
+        state.config.customCompany = $('inpCustomCompany').value.trim();
+        state.config.legalStandards = $('txtLegalStandards').value.trim() || DEFAULT_APP_CONFIG.legalStandards;
+        state.config.userCV = $('txtUserCV').value.trim();
+        saveRoleConfig();
+        showToast('💾 Đã lưu Hồ sơ & Vai trò thành công!');
+      });
+
+      $('btnResetLegal').addEventListener('click', function () {
+        $('txtLegalStandards').value = DEFAULT_APP_CONFIG.legalStandards;
+        showToast('↺ Đã khôi phục bộ Tiêu chuẩn & Pháp lý mặc định.');
+      });
+
+      // Tab 5: Handbook
+      const hbBtns = document.querySelectorAll('.hb-subbtn');
+      for (let i = 0; i < hbBtns.length; i++) {
+        hbBtns[i].addEventListener('click', function () {
+          for (let j = 0; j < hbBtns.length; j++) hbBtns[j].classList.remove('btn-primary');
+          this.classList.add('btn-primary');
+          const target = this.getAttribute('data-hb');
+          $('hbCardsPane').classList.toggle('hidden', target !== 'cards');
+          $('hbLegalPane').classList.toggle('hidden', target !== 'legal');
+          $('hbKeywordsPane').classList.toggle('hidden', target !== 'keywords');
+        });
+      }
+
+      $('hbSearchInput').addEventListener('input', function () {
+        renderHandbook(this.value);
+      });
+
+      // Tab 6: Settings & Chat
+      $('btnToggleKeyVis').addEventListener('click', function () {
+        const inp = $('inpApiKey');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      $('btnSaveApiKey').addEventListener('click', function () {
+        const key = $('inpApiKey').value.trim();
+        if (!key) {
+          localStorage.removeItem(STORAGE_KEYS.API_KEY);
+          localStorage.removeItem(STORAGE_KEYS.DISCOVERED_MODEL);
+          updateModelBadge('');
+          showToast('Đã xóa API Key khỏi thiết bị.');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+        localStorage.removeItem(STORAGE_KEYS.DISCOVERED_MODEL);
+        updateModelBadge('');
+        showToast('🔑 Đã lưu API Key cục bộ trên máy bạn!');
+      });
+
+      $('btnTestApi').addEventListener('click', testApiConnection);
+
+      $('btnSendChat').addEventListener('click', sendChatMessage);
+      $('chatInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sendChatMessage();
+        }
+      });
+
+      $('btnClearChat').addEventListener('click', function () {
+        state.chatHistory = [];
+        $('chatMessagesBox').innerHTML = '<div class="chat-msg chat-ai">Đã làm mới cuộc trò chuyện. Bạn cần tôi hỗ trợ tình huống nào?</div>';
+      });
+
+      $('btnChatVoice').addEventListener('click', function () {
+        if (state.activeRecTarget === 'chat') {
+          AudioController.stopRecognition();
+          return;
+        }
+        AudioController.startRecognition('chat', function (fin) {
+          if (fin) $('chatInput').value = ($('chatInput').value + ' ' + fin).trim();
+        });
+      });
+
+      $('chatQuickImage').addEventListener('change', async function () {
+        const file = this.files && this.files[0];
+        if (!file) return;
+        try {
+          const b64 = await readFileAsBase64(file);
+          state.chatPendingImage = { name: file.name, mimeType: file.type || 'image/jpeg', base64: b64 };
+          $('chatQuickImgPreview').textContent = '📷 Đã đính kèm ảnh: ' + file.name + ' (' + formatBytes(file.size) + ')';
+          $('chatQuickImgPreview').classList.remove('hidden');
+        } catch (e) {
+          showToast('Không đọc được ảnh đính kèm.');
+        }
+        this.value = '';
+      });
+
+      $('btnExportConfig').addEventListener('click', function () { exportCurrentConfig(false); });
+      $('btnExportBlankTemplate').addEventListener('click', function () { exportCurrentConfig(true); });
+      $('inpImportConfig').addEventListener('change', function () {
+        if (this.files && this.files[0]) importConfigFile(this.files[0]);
+        this.value = '';
+      });
+
+      $('btnResetAllConfig').addEventListener('click', function () {
+        if (!confirm('Khôi phục toàn bộ cấu hình Vai trò & Câu hỏi về mặc định? (API Key và Kho Hồ Sơ vẫn giữ nguyên)')) return;
+        localStorage.removeItem(STORAGE_KEYS.CONFIG);
+        localStorage.removeItem(STORAGE_KEYS.CUSTOM_ROUNDS);
+        state.config = loadRoleConfig();
+        state.practiceRounds = loadPracticeRounds();
+        state.activeRoundIdx = 0;
+        syncRoleFormFromState();
+        renderPracticeUI();
+        showToast('🔄 Đã khôi phục cấu hình mặc định.');
+      });
+
+      // Online / Offline indicators
+      window.addEventListener('online', function () { AudioController.updateInterlockUI(); });
+      window.addEventListener('offline', function () {
+        AudioController.updateInterlockUI();
+        showToast('📡 Mất mạng: Chế độ Offline 100% đã sẵn sàng cho 06 vòng diễn tập & Cẩm nang.');
+      });
+
+      // PWA Install Prompt
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+        $('btnInstallPWA').classList.remove('hidden');
+      });
+
+      $('btnInstallPWA').addEventListener('click', async function () {
+        if (!state.deferredInstallPrompt) return;
+        state.deferredInstallPrompt.prompt();
+        await state.deferredInstallPrompt.userChoice;
+        state.deferredInstallPrompt = null;
+        this.classList.add('hidden');
+      });
+    }
+
+    /* ====================================================================
+       KHỞI TẠO TOÀN BỘ ỨNG DỤNG
+       ==================================================================== */
+    function initApp() {
+      AudioController.initVoices();
+      applyStealthMode(localStorage.getItem(STORAGE_KEYS.STEALTH) === '1');
+      $('inpApiKey').value = getApiKey();
+      updateModelBadge('');
+      syncRoleFormFromState();
+      renderPracticeUI();
+      renderHandbook('');
+      refreshDocsFromDB();
+      bindEvents();
+      AudioController.updateInterlockUI();
+
+      // Register Service Worker for 100% Offline PWA shell
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    }
+
+    initApp();
+  })();
+  </script>
+</body>
+</html>
