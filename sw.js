@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tro-ly-ai-pwa-v2';
+const CACHE_NAME = 'tro-ly-ai-pwa-v4-nhanh';
 const CORE_ASSETS = [
   './',
   './index.html',

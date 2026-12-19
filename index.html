@@ -816,6 +816,165 @@
       line-height: 1.55;
     }
   </style>
+<script>
+/* ==== FAST AI ENGINE v4 (Tèo 19/12/2026): stream từng chữ, giới hạn thời gian, giảm "suy nghĩ" của model ==== */
+const FastAI = (function () {
+  const THINK_KEY = 'fastai_think_mode_v1'; // lưu chế độ suy nghĩ hợp lệ cho từng model
+  let thinkMap = {};
+  try { thinkMap = JSON.parse(localStorage.getItem(THINK_KEY) || '{}') || {}; } catch (e) { thinkMap = {}; }
+  const saveThink = function () { try { localStorage.setItem(THINK_KEY, JSON.stringify(thinkMap)); } catch (e) {} };
+  const THINK_STEPS = ['minimal', 'low', 'budget0', 'none'];
+
+  function applyThinking(cfg, mode) {
+    const c = Object.assign({}, cfg);
+    delete c.thinkingConfig;
+    if (mode === 'minimal' || mode === 'low') c.thinkingConfig = { thinkingLevel: mode };
+    else if (mode === 'budget0') c.thinkingConfig = { thinkingBudget: 0 };
+    return c;
+  }
+
+  async function streamOnce(opts, mode) {
+    const ctrl = new AbortController();
+    let timedOut = '';
+    const onOuterAbort = function () { ctrl.abort(); };
+    if (opts.signal) {
+      if (opts.signal.aborted) ctrl.abort();
+      else opts.signal.addEventListener('abort', onOuterAbort, { once: true });
+    }
+    const firstMs = opts.firstTokenMs || 15000;
+    const totalMs = opts.totalMs || 45000;
+    let firstTimer = setTimeout(function () { timedOut = 'first'; ctrl.abort(); }, firstMs);
+    const totalTimer = setTimeout(function () { timedOut = 'total'; ctrl.abort(); }, totalMs);
+
+    const body = Object.assign({}, opts.body);
+    body.generationConfig = applyThinking(body.generationConfig || {}, mode);
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(opts.model) +
+      ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(opts.key);
+
+    let full = '';
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: ctrl.signal
+      });
+      if (!res.ok) {
+        let msg = 'HTTP ' + res.status;
+        try { const j = await res.json(); if (j && j.error && j.error.message) msg = j.error.message; } catch (e) {}
+        const err = new Error(msg); err.status = res.status; throw err;
+      }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const r = await reader.read();
+        if (r.done) break;
+        buf += dec.decode(r.value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, idx).trim();
+          buf = buf.slice(idx + 1);
+          if (!line.startsWith('data:')) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === '[DONE]') continue;
+          let j = null;
+          try { j = JSON.parse(payload); } catch (e) { continue; }
+          const parts = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+          let piece = '';
+          for (let i = 0; i < parts.length; i++) {
+            if (parts[i].thought) continue;
+            piece += parts[i].text || '';
+          }
+          if (piece) {
+            if (firstTimer) { clearTimeout(firstTimer); firstTimer = null; }
+            full += piece;
+            if (typeof opts.onDelta === 'function') { try { opts.onDelta(full, piece); } catch (e) {} }
+          }
+        }
+      }
+    } catch (e) {
+      if (e.name === 'AbortError') {
+        if (opts.signal && opts.signal.aborted && !timedOut) {
+          const ab = new Error('ABORTED'); ab.aborted = true; throw ab;
+        }
+        if (full.trim() && timedOut === 'total') return full.trim(); // đã có một phần câu trả lời → dùng luôn
+        const te = new Error(timedOut === 'first' ? 'Model phản hồi quá chậm (quá ' + Math.round(firstMs / 1000) + ' giây chưa có chữ nào)' : 'Quá thời gian chờ');
+        te.timeout = true; throw te;
+      }
+      throw e;
+    } finally {
+      clearTimeout(firstTimer); clearTimeout(totalTimer);
+      if (opts.signal) opts.signal.removeEventListener('abort', onOuterAbort);
+    }
+    if (!full.trim()) { const em = new Error('Mô hình không trả về nội dung văn bản.'); em.empty = true; throw em; }
+    return full.trim();
+  }
+
+  // Gọi 1 model: tự dò chế độ "suy nghĩ" nhanh nhất mà model chấp nhận, nhớ lại cho lần sau
+  async function call(opts) {
+    let start = THINK_STEPS.indexOf(thinkMap[opts.model]);
+    if (start < 0) start = 0;
+    let lastErr = null;
+    for (let i = start; i < THINK_STEPS.length; i++) {
+      const mode = THINK_STEPS[i];
+      try {
+        const text = await streamOnce(opts, mode);
+        if (thinkMap[opts.model] !== mode) { thinkMap[opts.model] = mode; saveThink(); }
+        return text;
+      } catch (e) {
+        lastErr = e;
+        if (e.status === 400 && /think/i.test(e.message || '') && mode !== 'none') continue;
+        throw e;
+      }
+    }
+    throw lastErr;
+  }
+
+  // Lỗi nào thì nên thử model khác
+  function shouldTryNext(e) {
+    if (!e || e.aborted) return false;
+    if (e.timeout || e.empty) return true;
+    return [400, 404, 408, 429, 500, 502, 503, 504].indexOf(e.status) !== -1 || !e.status;
+  }
+
+  // Rút giá trị 1 trường chuỗi JSON đang được stream (kể cả khi chưa đóng ngoặc kép)
+  function jsonField(text, key) {
+    const m = new RegExp('"' + key + '"\\s*:\\s*"').exec(text);
+    if (!m) return { value: '', done: false };
+    let i = m.index + m[0].length, out = '', esc = false;
+    for (; i < text.length; i++) {
+      const ch = text[i];
+      if (esc) { out += (ch === 'n' ? '\n' : ch === 't' ? ' ' : ch); esc = false; continue; }
+      if (ch === '\\') { esc = true; continue; }
+      if (ch === '"') return { value: out, done: true };
+      out += ch;
+    }
+    return { value: out, done: false };
+  }
+
+  return { call: call, shouldTryNext: shouldTryNext, jsonField: jsonField };
+})();
+
+/* Đọc giọng nói an toàn: chia đoạn ngắn + "chó canh" chống treo loa trên Android/Chrome */
+const SafeTTS = {
+  watchdog: null,
+  keepAlive: null,
+  clear: function () { clearTimeout(this.watchdog); clearInterval(this.keepAlive); this.watchdog = null; this.keepAlive = null; },
+  // Hẹn giờ tối đa cho 1 đoạn: nếu loa không báo xong thì tự chuyển đoạn
+  guard: function (segment, rate, onTimeout) {
+    clearTimeout(this.watchdog);
+    const ms = Math.max(4000, (segment.length * 95) / (rate || 1)) + 2500;
+    this.watchdog = setTimeout(onTimeout, ms);
+    clearInterval(this.keepAlive);
+    // Chrome máy tính tự dừng sau ~15 giây nếu không "đánh thức"
+    this.keepAlive = setInterval(function () {
+      try { if (window.speechSynthesis.speaking && !/Android/i.test(navigator.userAgent)) { window.speechSynthesis.pause(); window.speechSynthesis.resume(); } } catch (e) {}
+    }, 10000);
+  }
+};
+/* ==== HẾT FAST AI ENGINE ==== */
+</script>
 </head>
 <body>
 
@@ -893,8 +1052,10 @@
             <span>Tự động phân tích khi dừng nói:</span>
           </label>
           <select id="selSilenceSec" style="width:auto;padding:4px 8px;font-size:12px;">
+            <option value="1.5">1,5 giây</option>
+            <option value="2" selected>2 giây</option>
             <option value="3">3 giây</option>
-            <option value="4" selected>4 giây</option>
+            <option value="4">4 giây</option>
             <option value="5">5 giây</option>
           </select>
         </div>
@@ -2231,8 +2392,10 @@
         pitch = Math.max(0.65, Math.min(1.35, pitch));
 
         const self = this;
+        const gen = (this.ttsGen = (this.ttsGen || 0) + 1);
 
         const playNext = function () {
+          if (gen !== self.ttsGen) return;
           if (!self.isSpeaking || self.speechQueue.length === 0) {
             self.finishSpeaking();
             return;
@@ -2244,12 +2407,21 @@
           utter.pitch = pitch;
           if (profile.voice) utter.voice = profile.voice;
 
-          utter.onend = function () {
+          let moved = false;
+          const next = function () {
+            if (moved || gen !== self.ttsGen) return; moved = true;
+            SafeTTS.clear();
             if (self.isSpeaking) playNext();
           };
-          utter.onerror = function () {
-            self.finishSpeaking();
+          utter.onend = next;
+          utter.onerror = function (ev) {
+            if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return;
+            next();
           };
+          SafeTTS.guard(segment, rate, function () {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            next();
+          });
           window.speechSynthesis.speak(utter);
         };
 
@@ -2257,6 +2429,7 @@
       },
 
       finishSpeaking: function () {
+        SafeTTS.clear();
         this.isSpeaking = false;
         this.speechQueue = [];
         const self = this;
@@ -2272,6 +2445,8 @@
       },
 
       emergencyMute: function () {
+        SafeTTS.clear();
+        this.ttsGen = (this.ttsGen || 0) + 1;
         clearTimeout(this.resumeTimer);
         this.isSpeaking = false;
         this.speechQueue = [];
@@ -2521,7 +2696,7 @@
       return sp;
     }
 
-    function buildActiveDocParts(includeDocs) {
+    function buildActiveDocParts(includeDocs, perDocChars) {
       const parts = [];
       if (!includeDocs) return parts;
       const activeDocs = state.docs.filter(function (d) { return d.active; });
@@ -2535,7 +2710,7 @@
       for (let i = 0; i < activeDocs.length; i++) {
         const d = activeDocs[i];
         if (d.kind === 'text') {
-          const snippet = (d.textContent || '').slice(0, 45000);
+          const snippet = (d.textContent || '').slice(0, perDocChars || 45000);
           parts.push({
             text: '--- BẮT ĐẦU TÀI LIỆU: ' + d.name + ' [' + d.category + '] ---\n' + snippet + '\n--- KẾT THÚC TÀI LIỆU: ' + d.name + ' ---\n'
           });
@@ -2590,48 +2765,25 @@
       return valid;
     }
 
-    async function invokeSingleModel(apiKey, modelName, contents, systemPrompt, useSystemInstruction) {
-      const endpoint =
-        'https://generativelanguage.googleapis.com/v1beta/models/' +
-        encodeURIComponent(modelName) +
-        ':generateContent?key=' +
-        encodeURIComponent(apiKey);
 
+    async function invokeSingleModel(apiKey, modelName, contents, systemPrompt, useSystemInstruction, opts) {
+      const o = opts || {};
       const body = {
         contents: contents,
         generationConfig: {
           temperature: 0.45,
-          maxOutputTokens: 2400
+          maxOutputTokens: o.maxTokens || 2400
         }
       };
-
+      if (o.json) body.generationConfig.responseMimeType = 'application/json';
       if (systemPrompt && useSystemInstruction) {
         body.systemInstruction = { parts: [{ text: systemPrompt }] };
       }
-
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
+      return FastAI.call({
+        key: apiKey, model: modelName, body: body,
+        onDelta: o.onDelta, signal: o.signal,
+        firstTokenMs: o.firstTokenMs || 15000, totalMs: o.totalMs || 50000
       });
-
-      let json = null;
-      try { json = await res.json(); } catch (e) {}
-
-      if (!res.ok) {
-        const msg = (json && json.error && json.error.message) ? json.error.message : ('HTTP ' + res.status);
-        const err = new Error(msg);
-        err.status = res.status;
-        throw err;
-      }
-
-      const cand = json && json.candidates && json.candidates[0];
-      const parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
-      const text = parts.map(function (p) { return p.text || ''; }).join('').trim();
-      if (!text) {
-        throw new Error('Mô hình không trả về nội dung văn bản.');
-      }
-      return text;
     }
 
     async function callGeminiAPI(options) {
@@ -2648,9 +2800,12 @@
       for (let i = 0; i < PRIORITY_GEMINI_MODELS.length; i++) {
         candidates.push(PRIORITY_GEMINI_MODELS[i]);
       }
-      if (cached && candidates.indexOf(cached) === -1) {
+      if (cached) {
+        const ci = candidates.indexOf(cached);
+        if (ci !== -1) candidates.splice(ci, 1);
         candidates.unshift(cached);
       }
+      const callOpts = { onDelta: options.onDelta, signal: options.signal, json: options.json, maxTokens: options.maxTokens, firstTokenMs: options.firstTokenMs, totalMs: options.totalMs };
 
       const tried = {};
       let lastError = null;
@@ -2661,12 +2816,13 @@
           if (tried[m]) continue;
           tried[m] = true;
           try {
-            const text = await invokeSingleModel(apiKey, m, contents, systemPrompt, true);
+            const text = await invokeSingleModel(apiKey, m, contents, systemPrompt, true, callOpts);
             localStorage.setItem(STORAGE_KEYS.DISCOVERED_MODEL, m);
             updateModelBadge(m);
             return { text: text, model: m };
           } catch (err) {
             lastError = err;
+            if (err.aborted) throw err;
             if (err.status === 401 || err.status === 403) {
               throw new Error('API Key không hợp lệ hoặc bị từ chối quyền (HTTP ' + err.status + ').');
             }
@@ -2676,7 +2832,7 @@
                 if (merged[0] && merged[0].parts) {
                   merged[0].parts.unshift({ text: '[HƯỚNG DẪN VAI TRÒ]\n' + systemPrompt + '\n\n' });
                 }
-                const text2 = await invokeSingleModel(apiKey, m, merged, '', false);
+                const text2 = await invokeSingleModel(apiKey, m, merged, '', false, callOpts);
                 localStorage.setItem(STORAGE_KEYS.DISCOVERED_MODEL, m);
                 updateModelBadge(m);
                 return { text: text2, model: m };
@@ -2692,7 +2848,10 @@
       const result1 = await tryCandidateList(candidates);
       if (result1) return result1;
 
-      const discovered = await discoverAvailableGeminiModels(apiKey);
+      if (!window.__discoveredModels) {
+        try { window.__discoveredModels = await discoverAvailableGeminiModels(apiKey); } catch (e) { window.__discoveredModels = []; }
+      }
+      const discovered = window.__discoveredModels;
       if (discovered.length > 0) {
         const result2 = await tryCandidateList(discovered);
         if (result2) return result2;
@@ -2746,7 +2905,7 @@
 
       clearTimeout(state.silenceTimer);
       if ($('chkAutoAnalyze').checked && (finalText || interimText)) {
-        const sec = parseInt($('selSilenceSec').value, 10) || 4;
+        const sec = parseFloat($('selSilenceSec').value) || 2;
         state.silenceTimer = setTimeout(function () {
           const latest = getLatestLiveQuestion();
           if (latest && latest.length >= 8) {
@@ -2835,7 +2994,7 @@
       };
     }
 
-    function renderLiveResult(res) {
+    function renderLiveResult(res, alreadySpoke) {
       state.lastLiveResult = res;
       $('resTrap').textContent = res.trap || '—';
       $('resWhisperText').textContent = res.whisper || '—';
@@ -2850,7 +3009,9 @@
       $('resFullAnswer').textContent = res.fullAnswer || '—';
       $('resKeywords').textContent = res.keywords || '—';
 
-      if (state.audioMode === 'earbud' && res.whisper) {
+      if (alreadySpoke) {
+        // đã đọc phần nhắc tai nghe ngay khi AI vừa viết xong
+      } else if (state.audioMode === 'earbud' && res.whisper) {
         AudioController.speak(res.whisper, getCandidateVoiceOptions(1.15));
       } else if (state.audioMode === 'speaker' && res.fullAnswer) {
         AudioController.speak(res.fullAnswer, getCandidateVoiceOptions(0.96));
@@ -2865,6 +3026,10 @@
       }
 
       clearTimeout(state.silenceTimer);
+      // Câu hỏi mới → hủy ngay lượt phân tích cũ đang chạy (tránh dồn ứ, treo)
+      if (state.liveAbort) { try { state.liveAbort.abort(); } catch (e) {} }
+      const myAbort = new AbortController();
+      state.liveAbort = myAbort;
       $('btnAnalyzeNow').disabled = true;
       $('btnAnalyzeNow').textContent = '⏳ Đang phân tích...';
       setGlobalStatus('AI đang phân tích câu hỏi...', 'locked');
@@ -2879,7 +3044,7 @@
       }
 
       const attachDocs = $('chkLiveAttachDocs').checked;
-      const parts = buildActiveDocParts(attachDocs);
+      const parts = buildActiveDocParts(attachDocs, 12000);
       const promptText =
         'Câu hỏi vừa nghe được trong buổi phỏng vấn / hiện trường:\n"' + q + '"\n\n' +
         'Hãy trả về DUY NHẤT một đối tượng JSON hợp lệ (không thêm markdown thừa) theo đúng cấu trúc sau:\n' +
@@ -2892,17 +3057,42 @@
         '}';
       parts.push({ text: promptText });
 
+      const t0 = Date.now();
+      let spokeWhisper = false;
+      $('resTrap').textContent = '⏳ AI đang viết...';
+      $('resWhisperText').textContent = '…';
+      $('resFullAnswer').textContent = '…';
+      const onDelta = function (full) {
+        if (state.liveAbort !== myAbort) return;
+        const w = FastAI.jsonField(full, 'whisper_30w');
+        if (w.value) $('resWhisperText').textContent = w.value;
+        if (w.done && !spokeWhisper) {
+          spokeWhisper = true;
+          $('btnAnalyzeNow').textContent = '⚡ Có gợi ý sau ' + ((Date.now() - t0) / 1000).toFixed(1) + 's';
+          if (state.audioMode === 'earbud') AudioController.speak(w.value, getCandidateVoiceOptions(1.15));
+        }
+        const t = FastAI.jsonField(full, 'trap');
+        if (t.value) $('resTrap').textContent = t.value;
+        const f = FastAI.jsonField(full, 'full_answer');
+        if (f.value) $('resFullAnswer').textContent = f.value + (f.done ? '' : ' ▍');
+      };
       try {
         const resp = await callGeminiAPI({
-          contents: [{ role: 'user', parts: parts }]
+          contents: [{ role: 'user', parts: parts }],
+          json: true, maxTokens: 1400, onDelta: onDelta, signal: myAbort.signal,
+          firstTokenMs: 12000, totalMs: 40000
         });
+        if (state.liveAbort !== myAbort) return;
         const parsed = parseStructuredLiveResponse(resp.text);
-        renderLiveResult(parsed);
-        showToast('⚡ Đã phân tích xong (' + resp.model + ')');
+        renderLiveResult(parsed, spokeWhisper && state.audioMode === 'earbud');
+        showToast('⚡ Xong sau ' + ((Date.now() - t0) / 1000).toFixed(1) + 's (' + resp.model + ')');
       } catch (err) {
+        if (err.aborted || state.liveAbort !== myAbort) return;
         showToast('Lỗi API: ' + err.message + ' — Đã chuyển gợi ý Offline.');
         renderLiveResult(offlineFallbackMatch(q));
       } finally {
+        if (state.liveAbort !== myAbort) return;
+        state.liveAbort = null;
         $('btnAnalyzeNow').disabled = false;
         $('btnAnalyzeNow').textContent = '⚡ Phân tích ngay';
         AudioController.updateInterlockUI();
@@ -3597,10 +3787,8 @@
       input.value = '';
 
       const userParts = [];
-      if ($('chkChatAttachDocs').checked) {
-        const docParts = buildActiveDocParts(true);
-        for (let i = 0; i < docParts.length; i++) userParts.push(docParts[i]);
-      }
+      // Hồ sơ chỉ gửi kèm lượt hỏi hiện tại (không lưu vào lịch sử) → mỗi lượt nhẹ hơn nhiều
+      const docParts = $('chkChatAttachDocs').checked ? buildActiveDocParts(true, 20000) : [];
       if (state.chatPendingImage) {
         userParts.push({
           inlineData: {
@@ -3622,7 +3810,22 @@
       btn.textContent = '...';
 
       try {
-        const resp = await callGeminiAPI({ contents: state.chatHistory });
+        const sendContents = state.chatHistory.slice();
+        if (docParts.length) {
+          const last = sendContents[sendContents.length - 1];
+          sendContents[sendContents.length - 1] = { role: 'user', parts: docParts.concat(last.parts) };
+        }
+        const live = document.createElement('div');
+        live.className = 'chat-msg chat-ai';
+        live.textContent = '⏳ Đang viết...';
+        $('chatMessagesBox').appendChild(live);
+        let resp;
+        try {
+          resp = await callGeminiAPI({
+            contents: sendContents,
+            onDelta: function (full) { live.textContent = full + ' ▍'; $('chatMessagesBox').scrollTop = $('chatMessagesBox').scrollHeight; }
+          });
+        } finally { live.remove(); }
         state.chatHistory.push({ role: 'model', parts: [{ text: resp.text }] });
         appendChatBubble('model', resp.text);
       } catch (err) {
