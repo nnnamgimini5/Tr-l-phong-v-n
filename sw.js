@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tro-ly-ai-xd-v6';
+const CACHE_NAME = 'tro-ly-ai-xd-v7';
 const CORE_ASSETS = [
   './',
   './index.html',

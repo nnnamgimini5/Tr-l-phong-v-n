@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f2442" id="metaThemeColor" />
@@ -171,10 +172,29 @@
       border-color: #333;
     }
 
-    /* 6-Tab Top Bar (3x2 compact grid: all 6 tabs 1-tap visible, never covered by gesture bar) */
+    /* v7 – Tab Biên Bản, nền chủ đề, kho ứng dụng */
+    body { background-image: linear-gradient(rgba(30,64,175,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(30,64,175,.035) 1px, transparent 1px); background-size: 28px 28px; }
+    .bb7-flow { font-size: 13px; line-height: 1.5; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+    .bb7-badge { font-size: 12px; background: #e0e7ff; color: #1e3a8a; border-radius: 12px; padding: 2px 9px; font-weight: 700; }
+    .bb7-l { display: block; font-size: 12px; font-weight: 700; color: var(--muted, #64748b); margin-top: 6px; }
+    .bb7-l input, .bb7-l select { margin-top: 3px; width: 100%; }
+    .bb7-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .bb7-person, .bb7-task { display: grid; gap: 5px; padding: 8px; border: 1px solid var(--border, #e2e8f0); border-radius: 10px; margin-bottom: 7px; }
+    .bb7-row { display: flex; gap: 6px; } .bb7-row > select, .bb7-row > input { flex: 1; min-width: 0; }
+    .bb7-out { white-space: pre-wrap; font-size: 13.5px; line-height: 1.5; background: #f8fafc; border: 1px solid var(--border, #e2e8f0); border-radius: 10px; padding: 10px; margin-top: 8px; }
+    .bb7-paper { margin-top: 10px; border: 1px solid var(--border, #e2e8f0); border-radius: 8px; background: #fff; overflow: hidden; }
+    .bb7-empty { padding: 18px; color: #64748b; text-align: center; font-size: 14px; }
+    .bb7-thumbs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; } .bb7-thumbs img { width: 88px; height: 120px; object-fit: cover; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .bb7-verdict { font-weight: 800; font-size: 15px; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; } .bb7-verdict.red { background: #fee2e2; color: #991b1b; } .bb7-verdict.amber { background: #fef3c7; color: #92400e; } .bb7-verdict.green { background: #dcfce7; color: #166534; }
+    .bb7-chk { display: block; padding: 5px 0; font-size: 13.5px; }
+    .apps-strip { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13px; margin: 10px 0 4px; padding: 8px 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; }
+    .apps-strip a { font-weight: 700; color: #1d4ed8; text-decoration: none; }
+    @media (max-width: 420px) { .bb7-2 { grid-template-columns: 1fr; } }
+
+    /* 7-Tab Top Bar (4x2 compact grid: mọi tab 1 chạm) */
     .top-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       padding: 4px 8px 8px;
       background: var(--header-bg);
@@ -1012,15 +1032,16 @@ const SafeTTS = {
       <button type="button" class="tab-btn active" data-tab="tab-live" role="tab" aria-selected="true">🎙️ Trực Tiếp</button>
       <button type="button" class="tab-btn" data-tab="tab-docs" role="tab" aria-selected="false">📂 Kho Hồ Sơ</button>
       <button type="button" class="tab-btn" data-tab="tab-practice" role="tab" aria-selected="false">🎭 Diễn Tập</button>
+      <button type="button" class="tab-btn" data-tab="tab-bb" role="tab" aria-selected="false">📋 Biên Bản</button>
       <button type="button" class="tab-btn" data-tab="tab-role" role="tab" aria-selected="false">🎯 Vai Trò</button>
       <button type="button" class="tab-btn" data-tab="tab-handbook" role="tab" aria-selected="false">📚 Cẩm Nang</button>
-      <button type="button" class="tab-btn" data-tab="tab-settings" role="tab" aria-selected="false">🤖 AI &amp; Cài Đặt</button>
+      <button type="button" class="tab-btn" data-tab="tab-settings" role="tab" aria-selected="false">🤖 Cài Đặt</button>
     </nav>
   </div>
 
   <!-- COMPACT LIVE STATUS BAR -->
   <div class="status-strip">
-    <div id="globalStatusText"><span class="status-dot" id="globalStatusDot"></span>Sẵn sàng (v6 Có dẫn chứng • Hội đồng chuyên gia)</div>
+    <div id="globalStatusText"><span class="status-dot" id="globalStatusDot"></span>Sẵn sàng (v7 Biên bản • Hội đồng chuyên gia)</div>
     <div class="btn-row" style="gap:4px;">
       <button type="button" id="btnInstallPWA" class="btn btn-sm btn-primary hidden">📲 Cài App</button>
       <span class="badge" id="activeModelBadge">Chưa gắn API Key</span>
@@ -1158,6 +1179,8 @@ const SafeTTS = {
           <div id="cxKwLinks"></div><div id="resKeywords">Luật XD 135/2025 • NĐ 217/2026/NĐ-CP • NĐ 207/2026/NĐ-CP • Luật PCCC 55/2024 • QCVN 06 • BIM/FIDIC</div>
         </div>
       </div>
+      <div class="apps-strip">🔗 <a href="https://nnnamgimini5.github.io/dao-pro-apps/" target="_blank" rel="noopener">Nguyên Đạo Apps</a> – kho ứng dụng xây dựng, QS, tiện ích
+        <button type="button" class="btn btn-sm" onclick="shareApps()">📤 Chia sẻ app</button></div>
     </section>
 
     <!-- ================================================================ -->
@@ -1334,6 +1357,77 @@ const SafeTTS = {
     <!-- ================================================================ -->
     <!-- TAB 4: HỒ SƠ & VAI TRÒ + GIỌNG ỨNG VIÊN RIÊNG TỪNG CHỨC DANH   -->
     <!-- ================================================================ -->
+    <section id="tab-bb" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>📋 Biên bản cuối buổi – 5 bước</span><span class="bb7-badge" id="bb7Ver">chưa lập</span></div>
+        <div class="bb7-flow"><b>Cách A – tự lập:</b> chọn loại → điền người tham gia → 🧠 Tổng hợp → 📄 Lập → 🔊 mở loa đọc → sửa theo góp ý → in/xuất → ký.<br><b>Cách B – bên khác đưa biên bản:</b> 📷 chụp từng trang → 🔎 Soát → đề nghị sửa → chụp lại soát lần nữa → chỉ ký khi "KÝ ĐƯỢC" hoặc "KÝ KÈM GHI TAY".</div>
+        <label class="bb7-l">Loại biên bản<select id="bb7_type" onchange="bb7TypeChanged()"></select></label>
+        <div class="small muted" id="bb7Hint" style="margin:4px 0 6px"></div>
+        <label class="bb7-l">Công trình / dự án<input type="text" id="bb7_project" oninput="bb7Save()" placeholder="VD: Chung cư A – Block B"></label>
+        <div class="bb7-2">
+          <label class="bb7-l">Thời gian<input type="text" id="bb7_time" oninput="bb7Save()" placeholder="hồi 9 giờ 00, ngày 21/12/2026"></label>
+          <label class="bb7-l">Địa điểm<input type="text" id="bb7_place" oninput="bb7Save()" placeholder="Văn phòng ban chỉ huy công trường"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>👥 Thành phần & chức danh</span><button type="button" class="btn btn-sm" onclick="bb7Add('people')">➕ Thêm</button></div>
+        <div id="bb7People"></div>
+        <div class="small muted">Ô để trống sẽ thành dòng trống trên biên bản để ghi tay.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🧠 Nội dung & việc cần làm</span></div>
+        <textarea id="bb7_notes" rows="3" oninput="bb7Save()" placeholder="Ghi chú nhanh ý chính (không bắt buộc – AI đọc thêm nhật ký tab Trực Tiếp)"></textarea>
+        <div class="btn-row" style="margin-top:6px">
+          <button type="button" class="btn btn-sm btn-primary" onclick="bb7Summarize()">🧠 Tổng hợp từ cuộc họp</button>
+          <button type="button" class="btn btn-sm btn-accent" onclick="bb7Make()" id="bb7Make">📄 Lập biên bản</button>
+        </div>
+        <div id="bb7Summary" class="bb7-out" style="display:none"></div>
+        <div class="card-title" style="margin-top:10px"><span>✅ Việc cần thực hiện</span><button type="button" class="btn btn-sm" onclick="bb7Add('tasks')">➕ Thêm việc</button></div>
+        <div id="bb7Tasks"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📄 Biên bản</span></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm btn-danger" onclick="bb7Speak()">🔊 Mở loa đọc</button>
+          <button type="button" class="btn btn-sm" onclick="cxMute()">⏹️ Dừng</button>
+          <button type="button" class="btn btn-sm" onclick="bb7ToggleEdit()" id="bb7EditBtn">✏️ Sửa tay</button>
+          <button type="button" class="btn btn-sm" onclick="bb7Print()">🖨️ In / PDF</button>
+          <button type="button" class="btn btn-sm" onclick="bb7Word()">📥 Word</button>
+          <button type="button" class="btn btn-sm" onclick="bb7Share()">📤 Lưu Drive</button>
+        </div>
+        <div id="bb7Preview" class="bb7-paper"></div>
+        <textarea id="bb7Text" rows="20" style="display:none;font-size:13px"></textarea>
+        <div id="bb7Links"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⚖️ Bên khác đề nghị sửa</span></div>
+        <textarea id="bb7Req" rows="3" placeholder="VD: đề nghị bỏ thời hạn khắc phục, ghi các bên cùng phối hợp..."></textarea>
+        <div class="btn-row" style="margin-top:6px">
+          <button type="button" class="btn btn-sm" onclick="bb7Heard()">🎙️ Lấy câu vừa nghe</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="bb7Judge()">⚖️ Thẩm định</button>
+          <button type="button" class="btn btn-sm btn-accent" onclick="bb7Apply()">✅ Đồng ý → bản mới</button>
+        </div>
+        <div id="bb7JudgeOut" class="bb7-out" style="display:none"></div>
+        <div id="bb7History" class="small muted" style="margin-top:6px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📷 Chụp biên bản để soát trước khi ký</span></div>
+        <div class="btn-row">
+          <label class="btn btn-sm btn-danger" style="cursor:pointer">📷 Chụp / chọn ảnh<input type="file" id="bb7PhotoIn" accept="image/*" capture="environment" multiple style="display:none" onchange="bb7Pick(this)"></label>
+          <button type="button" class="btn btn-sm btn-primary" onclick="bb7Review()">🔎 Soát ảnh</button>
+          <button type="button" class="btn btn-sm" onclick="bb7SpeakFixes()">🔊 Đọc đề nghị sửa</button>
+          <button type="button" class="btn btn-sm" onclick="bb7ClearPhotos()">🗑️ Xóa ảnh</button>
+        </div>
+        <div id="bb7Thumbs" class="bb7-thumbs"></div>
+        <div id="bb7PhotoOut" class="bb7-out" style="display:none"></div>
+      </div>
+    </section>
+
     <section id="tab-role" class="tab-panel">
       <div class="card">
         <div class="card-title">🎯 Chuyển nhanh Preset Vai Trò (1 chạm)</div>
@@ -1419,6 +1513,17 @@ const SafeTTS = {
     <!-- TAB 6: HỎI ĐÁP AI 24/7, GEMINI API ZERO-404 & CÀI ĐẶT GIỌNG    -->
     <!-- ================================================================ -->
     <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>🎵 Nhạc nền & kho ứng dụng</span></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="bgmBtn" onclick="bgmToggle()">🎵 Nhạc nền: Tắt</button>
+          <input type="range" min="0" max="0.6" step="0.02" value="0.18" oninput="bgmVol(this.value)" style="flex:1" aria-label="Âm lượng nhạc nền">
+          <label class="btn btn-sm" style="cursor:pointer">📁 Nhạc của tôi<input type="file" accept="audio/*" style="display:none" onchange="bgmOwn(this)"></label>
+        </div>
+        <div class="small muted">Nhạc nhẹ tự soạn, không bản quyền. Tắt nhạc khi dùng micro ở tab Trực Tiếp để AI nghe rõ.</div>
+        <div class="apps-strip">🔗 <a href="https://nnnamgimini5.github.io/dao-pro-apps/" target="_blank" rel="noopener">Nguyên Đạo Apps</a>
+          <button type="button" class="btn btn-sm" onclick="shareApps()">📤 Chép / chia sẻ link</button></div>
+      </div>
       <!-- Gemini API Configuration -->
       <div class="card">
         <div class="card-title">
@@ -2438,7 +2543,7 @@ const SafeTTS = {
           setGlobalStatus('Đang lắng nghe liên tục (vi-VN)...', 'listening');
         } else {
           badge.textContent = '🔓 Micro sẵn sàng';
-          setGlobalStatus(navigator.onLine ? 'Sẵn sàng (v6 Có dẫn chứng • Hội đồng chuyên gia)' : 'Chế độ Offline 100% (Dữ liệu lõi sẵn sàng)', navigator.onLine ? '' : 'offline');
+          setGlobalStatus(navigator.onLine ? 'Sẵn sàng (v7 Biên bản • Hội đồng chuyên gia)' : 'Chế độ Offline 100% (Dữ liệu lõi sẵn sàng)', navigator.onLine ? '' : 'offline');
         }
       },
 
@@ -4930,6 +5035,358 @@ const SafeTTS = {
     }
     Object.assign(window, { cxState: function () { return state; }, cxStart: cxStart, cxStop: cxStop, cxOppTurn: cxOppTurn, cxFinish: cxFinish, cxClosing: cxClosing, cxOpenSheet: cxOpenSheet, cxCloseSheet: cxCloseSheet, cxDownloadDoc: cxDownloadDoc, cxOpenAssist: cxOpenAssist, cxAsk: cxAsk, cxAddLink: cxAddLink, cxQuickAttach: cxQuickAttach, cxToggleRec: cxToggleRec, cxRecRestore: cxRecRestore, cxSaveDrive: cxSaveDrive, cxFillOpps: cxFillOpps, cxSpeak: function (t) { AudioController.speak(t, getCandidateVoiceOptions(1.0)); }, cxMute: function () { try { AudioController.emergencyMute(); } catch (e) { speechSynthesis.cancel(); } } });
 
+    // ==================== v7. BIÊN BẢN HIỆN TRƯỜNG / HỌP / NGHIỆM THU ====================
+    const BB7_KEY = 'xd_bb_v7';
+    // Căn cứ chỉ ghi số hiệu văn bản đã kiểm chứng (xem CX_LAW_LINKS); điều khoản cụ thể người dùng đối chiếu văn bản gốc
+    const BB7_TYPES = {
+      giaoban: { name: 'Biên bản họp giao ban công trường', vv: 'V/v họp giao ban tiến độ, chất lượng, an toàn công trường',
+        base: ['Luật Xây dựng số 135/2025/QH15', 'Nghị định số 207/2026/NĐ-CP của Chính phủ về quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng', 'Hợp đồng thi công xây dựng đã ký kết'],
+        secs: ['Tình hình thực hiện từ kỳ họp trước', 'Tiến độ: đạt / chậm, nguyên nhân', 'Chất lượng, nghiệm thu', 'An toàn lao động, vệ sinh môi trường', 'Ý kiến các bên'],
+        check: ['Đủ thành phần, chức danh các bên', 'Ghi rõ việc chậm tiến độ và nguyên nhân', 'Mỗi việc có đơn vị chịu trách nhiệm và hạn hoàn thành', 'Không có câu chuyển trách nhiệm mơ hồ ("các bên phối hợp")', 'Lịch họp kỳ sau'] },
+      hientruong: { name: 'Biên bản hiện trường', vv: 'V/v ghi nhận hiện trạng, sự việc tại công trường',
+        base: ['Nghị định số 207/2026/NĐ-CP của Chính phủ về quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng', 'Hợp đồng thi công xây dựng và hồ sơ thiết kế được duyệt'],
+        secs: ['Vị trí, hạng mục kiểm tra', 'Hiện trạng ghi nhận (kèm ảnh số …)', 'Đối chiếu bản vẽ, tiêu chuẩn áp dụng', 'Ý kiến các bên'],
+        check: ['Vị trí, trục, cao độ rõ ràng', 'Có số hiệu ảnh kèm theo', 'Ghi đúng sự việc, không suy đoán', 'Yêu cầu khắc phục có hạn và người chịu trách nhiệm', 'Đủ chữ ký các bên có mặt'] },
+      nghiemthu: { name: 'Biên bản nghiệm thu công việc xây dựng', vv: 'V/v nghiệm thu công việc xây dựng',
+        base: ['Nghị định số 207/2026/NĐ-CP của Chính phủ về quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng', 'Thông tư số 32/2026/TT-BXD của Bộ trưởng Bộ Xây dựng', 'Hồ sơ thiết kế được duyệt, chỉ dẫn kỹ thuật và tiêu chuẩn áp dụng của công trình', 'Phiếu yêu cầu nghiệm thu của nhà thầu'],
+        secs: ['Đối tượng nghiệm thu (công việc, vị trí)', 'Thời gian nghiệm thu', 'Căn cứ: bản vẽ số …, tiêu chuẩn …, kết quả thí nghiệm …', 'Đánh giá chất lượng so với thiết kế', 'Ý kiến các bên'],
+        check: ['Ghi số bản vẽ, tiêu chuẩn áp dụng còn hiệu lực', 'Có kết quả thí nghiệm, biên bản lấy mẫu', 'Kết luận rõ: chấp nhận / không chấp nhận / có điều kiện', 'Tồn tại phải khắc phục có hạn', 'Đủ chữ ký giám sát, kỹ thuật nhà thầu'] },
+      antoan: { name: 'Biên bản vi phạm an toàn lao động', vv: 'V/v ghi nhận vi phạm an toàn lao động trên công trường',
+        base: ['QCVN 18:2021/BXD Quy chuẩn kỹ thuật quốc gia về an toàn trong thi công xây dựng', 'Nghị định số 207/2026/NĐ-CP của Chính phủ về quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng', 'Nội quy an toàn công trường và hợp đồng thi công'],
+        secs: ['Thời điểm, vị trí vi phạm', 'Người, đơn vị vi phạm', 'Mô tả vi phạm (kèm ảnh số …)', 'Biện pháp xử lý tức thời', 'Ý kiến các bên'],
+        check: ['Ghi giờ, vị trí, người vi phạm', 'Có ảnh chứng cứ', 'Biện pháp dừng việc nguy hiểm ngay', 'Hình thức xử lý theo hợp đồng, nội quy', 'Người vi phạm ký hoặc ghi rõ từ chối ký'] },
+      vo: { name: 'Biên bản xác nhận khối lượng phát sinh', vv: 'V/v xác nhận khối lượng công việc phát sinh ngoài hợp đồng',
+        base: ['Nghị định số 210/2026/NĐ-CP của Chính phủ về hợp đồng xây dựng', 'Hợp đồng thi công xây dựng đã ký kết', 'Yêu cầu thay đổi / chỉ dẫn của chủ đầu tư số …'],
+        secs: ['Lý do phát sinh', 'Hạng mục, vị trí', 'Khối lượng phát sinh (đơn vị, cách đo)', 'Bản vẽ, hồ sơ đo đạc kèm theo', 'Ý kiến các bên'],
+        check: ['Có văn bản yêu cầu thay đổi của chủ đầu tư', 'Khối lượng có cách đo, bản vẽ kèm', 'Không ghi đơn giá khi chưa thỏa thuận', 'Ghi rõ ảnh hưởng tiến độ (nếu có)', 'Đủ chữ ký người có thẩm quyền'] },
+      chung: { name: 'Biên bản làm việc', vv: 'V/v …',
+        base: ['Luật Xây dựng số 135/2025/QH15', 'Hợp đồng và các văn bản liên quan'],
+        secs: ['Nội dung trao đổi', 'Ý kiến các bên'],
+        check: ['Đủ thành phần, chức danh', 'Kết luận rõ ràng', 'Việc cần làm có hạn', 'Ý kiến bảo lưu (nếu có)'] }
+    };
+    const BB7_SIDES = ['Chủ đầu tư', 'Ban QLDA', 'Tư vấn giám sát', 'Tư vấn thiết kế', 'Nhà thầu chính', 'Nhà thầu phụ', 'Cơ quan quản lý', 'Khác'];
+    let bb7 = null;
+    function bb7Load() {
+      try { bb7 = JSON.parse(localStorage.getItem(BB7_KEY) || 'null'); } catch (e) { bb7 = null; }
+      if (!bb7) bb7 = {
+        type: 'giaoban', project: '', place: '', time: '', author: '',
+        people: [{ name: '', title: '', side: 'Chủ đầu tư' }, { name: '', title: '', side: 'Tư vấn giám sát' }, { name: '', title: '', side: 'Nhà thầu chính' }],
+        notes: '', tasks: [{ job: '', who: '', due: '' }], summary: '', text: '', versions: []
+      };
+      bb7.photos = [];
+    }
+    function bb7Save() {
+      if (!bb7) return;
+      ['type', 'project', 'place', 'time', 'author', 'notes'].forEach(function (k) { const el = $('bb7_' + k); if (el) bb7[k] = el.value; });
+      try { localStorage.setItem(BB7_KEY, JSON.stringify(Object.assign({}, bb7, { photos: [] }))); } catch (e) {}
+    }
+    const bb7Esc = function (s) { return escapeHtml(s == null ? '' : String(s)); };
+    function bb7Type() { return BB7_TYPES[bb7.type] || BB7_TYPES.chung; }
+
+    // ---- người tham gia, việc cần làm ----
+    function bb7RenderPeople() {
+      $('bb7People').innerHTML = bb7.people.map(function (p, i) {
+        return '<div class="bb7-person"><input type="text" placeholder="Họ tên" value="' + bb7Esc(p.name) + '" oninput="bb7Set(\'people\',' + i + ',\'name\',this.value)">' +
+          '<input type="text" placeholder="Chức danh" value="' + bb7Esc(p.title) + '" oninput="bb7Set(\'people\',' + i + ',\'title\',this.value)">' +
+          '<div class="bb7-row"><select onchange="bb7Set(\'people\',' + i + ',\'side\',this.value)">' + BB7_SIDES.map(function (s) { return '<option' + (s === p.side ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
+          '<button type="button" class="btn-sm" onclick="bb7Del(\'people\',' + i + ')">🗑️</button></div></div>';
+      }).join('');
+    }
+    function bb7RenderTasks() {
+      $('bb7Tasks').innerHTML = bb7.tasks.map(function (t, i) {
+        return '<div class="bb7-task"><input type="text" placeholder="Việc cần làm" value="' + bb7Esc(t.job) + '" oninput="bb7Set(\'tasks\',' + i + ',\'job\',this.value)">' +
+          '<div class="bb7-row"><input type="text" placeholder="Đơn vị thực hiện" value="' + bb7Esc(t.who) + '" oninput="bb7Set(\'tasks\',' + i + ',\'who\',this.value)">' +
+          '<input type="text" placeholder="Hạn" value="' + bb7Esc(t.due) + '" style="max-width:110px" oninput="bb7Set(\'tasks\',' + i + ',\'due\',this.value)">' +
+          '<button type="button" class="btn-sm" onclick="bb7Del(\'tasks\',' + i + ')">🗑️</button></div></div>';
+      }).join('');
+    }
+    function bb7Set(list, i, k, v) { bb7[list][i][k] = v; bb7Save(); }
+    function bb7Add(list) { bb7[list].push(list === 'people' ? { name: '', title: '', side: 'Khác' } : { job: '', who: '', due: '' }); list === 'people' ? bb7RenderPeople() : bb7RenderTasks(); bb7Save(); }
+    function bb7Del(list, i) { bb7[list].splice(i, 1); list === 'people' ? bb7RenderPeople() : bb7RenderTasks(); bb7Save(); }
+    function bb7TypeChanged() { bb7Save(); $('bb7Hint').textContent = 'Mục nội dung: ' + bb7Type().secs.join(' • '); }
+
+    // ---- tổng hợp từ nhật ký Trực Tiếp ----
+    function bb7Log() {
+      const src = (typeof CXR !== 'undefined' && CXR.full && CXR.full.length) ? CXR.full : state.liveTranscriptLog;
+      return src.map(function (x) { return typeof x === 'string' ? x : ('[' + (x.time || '') + '] ' + (x.text || '')); }).join('\n');
+    }
+    async function bb7Summarize() {
+      bb7Save();
+      const box = $('bb7Summary'); box.style.display = 'block';
+      const log = bb7Log(), notes = bb7.notes || '';
+      const T = bb7Type();
+      if (!getApiKey() || (!log.trim() && !notes.trim())) {
+        box.textContent = 'Chưa có Gemini hoặc chưa có nhật ký. Anh ghi ý chính vào ô "Ghi chú nhanh" rồi bấm "Lập biên bản" – các mục nội dung sẽ để dòng trống điền tay.';
+        return;
+      }
+      box.textContent = '⏳ Hội đồng chuyên gia đang đọc nhật ký và tổng hợp...';
+      const prompt = 'Loại văn bản: ' + T.name + '.\nVai trò người dùng: ' + getEffectiveRole() + '.\nNhật ký nhận dạng giọng nói (có thể sai chính tả):\n' + log.slice(-12000) + '\nGhi chú tay của người dùng:\n' + notes +
+        '\n\nChỉ dựa vào nhật ký và ghi chú, không suy đoán; chỗ không có thông tin thì ghi "(chưa ghi nhận)". Trả lời đúng các mục sau, mỗi mục bắt đầu bằng dòng "## Tên mục", nội dung gạch đầu dòng ngắn:\n' +
+        T.secs.map(function (s) { return '## ' + s; }).join('\n') + '\n## Kết luận\n## Việc cần làm (mỗi dòng: việc | đơn vị | hạn)\n## Điểm cần lưu ý trước khi ký (câu bất lợi, mơ hồ, chuyển trách nhiệm)';
+      try {
+        const r = await callGeminiAPI({ contents: [{ role: 'user', parts: [{ text: prompt }] }], maxTokens: 2600, totalMs: 75000, onDelta: function (f) { box.textContent = f + ' ▍'; } });
+        bb7.summary = r.text; box.textContent = r.text;
+        // tự điền bảng việc cần làm từ mục tương ứng
+        const m = r.text.match(/##\s*Việc cần làm[^\n]*\n([\s\S]*?)(?=\n##|$)/);
+        if (m) {
+          const rows = m[1].split('\n').map(function (l) { return l.replace(/^[-•*\s]+/, '').split('|').map(function (x) { return x.trim(); }); }).filter(function (a) { return a[0] && !/chưa ghi nhận/i.test(a[0]); });
+          if (rows.length) { bb7.tasks = rows.map(function (a) { return { job: a[0], who: a[1] || '', due: a[2] || '' }; }); bb7RenderTasks(); }
+        }
+        bb7Save();
+      } catch (e) { box.textContent = 'AI lỗi: ' + e.message; }
+    }
+    function bb7Section(name) {
+      const s = bb7.summary || '';
+      const re = new RegExp('##\\s*' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^\\n]*\\n([\\s\\S]*?)(?=\\n##|$)');
+      const m = s.match(re); return m ? m[1].trim() : '';
+    }
+
+    // ---- lập biên bản ----
+    function bb7Build() {
+      const T = bb7Type();
+      const blank = '.............................................................................................................';
+      const out = [];
+      out.push('I. CĂN CỨ');
+      T.base.forEach(function (b, i) { out.push('– ' + b + (i === T.base.length - 1 ? '.' : ';')); });
+      out.push('', 'II. THỜI GIAN, ĐỊA ĐIỂM');
+      out.push('Thời gian: ' + (bb7.time || 'hồi ...... giờ ...... phút, ngày ....../....../......') + '.');
+      out.push('Địa điểm: ' + (bb7.place || blank) + '.');
+      out.push('', 'III. THÀNH PHẦN THAM DỰ', '[[THANH_PHAN]]');
+      out.push('', 'IV. NỘI DUNG');
+      T.secs.forEach(function (s, i) {
+        out.push((i + 1) + '. ' + s + ':');
+        const v = bb7Section(s);
+        out.push(v && !/^\(?chưa ghi nhận\)?$/i.test(v) ? v : blank + '\n' + blank);
+      });
+      out.push('', 'V. KẾT LUẬN');
+      const k = bb7Section('Kết luận');
+      out.push(k && !/^\(?chưa ghi nhận\)?$/i.test(k) ? k : blank + '\n' + blank);
+      out.push('', 'VI. VIỆC CẦN THỰC HIỆN', '[[VIEC]]');
+      out.push('', 'VII. ĐIỀU KHOẢN THI HÀNH');
+      out.push('Biên bản được lập thành ...... bản có giá trị như nhau, mỗi bên giữ ...... bản. Biên bản đã được đọc lại cho các thành phần tham dự cùng nghe và thống nhất ký tên.');
+      out.push('', '[[CHU_KY]]');
+      return out.join('\n');
+    }
+    function bb7AddVersion(text, note) {
+      const v = (bb7.versions.length ? bb7.versions[bb7.versions.length - 1].v : 0) + 1;
+      bb7.versions.push({ v: v, time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), note: note, text: text });
+      if (bb7.versions.length > 15) bb7.versions.shift();
+      bb7.text = text; bb7Save(); bb7Render(); bb7RenderHistory();
+    }
+    function bb7Make() {
+      bb7Save();
+      if (bb7.text && !confirm('Lập lại biên bản từ đầu? Bản cũ vẫn nằm trong lịch sử.')) return;
+      bb7AddVersion(bb7Build(), 'Lập biên bản');
+      showToast('📄 Đã lập biên bản v' + bb7.versions[bb7.versions.length - 1].v);
+    }
+    function bb7People() { return bb7.people.filter(function (p) { return p.name || p.title || p.side; }); }
+    function bb7Html(forPrint) {
+      const T = bb7Type(), ppl = bb7People();
+      const tbl = '<table class="t"><tr><th style="width:7%">TT</th><th style="width:30%">Họ và tên</th><th>Chức danh</th><th style="width:24%">Đơn vị</th></tr>' +
+        (ppl.length ? ppl : [{}, {}, {}]).map(function (p, i) { return '<tr><td class="c">' + (i + 1) + '</td><td>' + bb7Esc(p.name || '') + '</td><td>' + bb7Esc(p.title || '') + '</td><td>' + bb7Esc(p.side || '') + '</td></tr>'; }).join('') + '</table>';
+      const tasks = bb7.tasks.filter(function (t) { return t.job; });
+      const ttbl = '<table class="t"><tr><th style="width:7%">TT</th><th>Việc cần thực hiện</th><th style="width:26%">Đơn vị thực hiện</th><th style="width:17%">Hạn</th></tr>' +
+        (tasks.length ? tasks : [{}, {}, {}]).map(function (t, i) { return '<tr><td class="c">' + (i + 1) + '</td><td>' + bb7Esc(t.job || '') + '</td><td>' + bb7Esc(t.who || '') + '</td><td class="c">' + bb7Esc(t.due || '') + '</td></tr>'; }).join('') + '</table>';
+      const groups = {}; ppl.forEach(function (p) { (groups[p.side || 'Khác'] = groups[p.side || 'Khác'] || []).push(p); });
+      const keys = Object.keys(groups).length ? Object.keys(groups) : ['Chủ đầu tư', 'Tư vấn giám sát', 'Nhà thầu'];
+      const sign = '<table class="sign"><tr>' + keys.map(function (g) { return '<td><b>' + bb7Esc(g.toUpperCase()) + '</b><br><i>(Ký, ghi rõ họ tên)</i><div class="sp"></div>' + (groups[g] || []).map(function (p) { return bb7Esc(p.name || ''); }).join('<br>') + '</td>'; }).join('') + '</tr></table>';
+      const body = bb7Esc(bb7.text || bb7Build()).split('\n').map(function (l) {
+        if (l === '[[THANH_PHAN]]') return tbl;
+        if (l === '[[VIEC]]') return ttbl;
+        if (l === '[[CHU_KY]]') return sign;
+        if (/^(I|II|III|IV|V|VI|VII|VIII)\.\s/.test(l)) return '<h3>' + l + '</h3>';
+        if (!l.trim()) return '';
+        return '<p' + (/\.{5,}/.test(l) ? ' style="text-align:left"' : '') + '>' + l.replace(/^(\d+\.\s)/, '<b>$1</b>') + '</p>';
+      }).join('\n');
+      const css = '@page{size:A4;margin:2cm 2cm 2cm 3cm}body{font-family:"Times New Roman","Liberation Serif",serif;font-size:13pt;line-height:1.3;color:#000;margin:' + (forPrint ? '0' : '10px 12px') + '}' +
+        '.hdr{width:100%;border-collapse:collapse}.hdr td{border:none;text-align:center;vertical-align:top;font-size:12pt}h2{text-align:center;font-size:15pt;margin:14pt 0 2pt;color:#0b2a5b}' +
+        '.vv{text-align:center;font-style:italic;margin:0 0 8pt}h3{font-size:13pt;margin:9pt 0 3pt;color:#0b2a5b;break-after:avoid}p{margin:2.5pt 0;text-align:justify;white-space:pre-wrap}' +
+        'table.t{width:100%;border-collapse:collapse;margin:4pt 0;font-size:12pt}table.t td,table.t th{border:1px solid #000;padding:3pt 5pt;height:18pt}table.t th{background:#e9eef6}.c{text-align:center}' +
+        'table.sign{width:100%;margin-top:12pt;break-inside:avoid}table.sign td{border:none;text-align:center;vertical-align:top;font-size:12pt}.sp{height:70pt}';
+      const v = bb7.versions.length ? ' – Bản v' + bb7.versions[bb7.versions.length - 1].v : '';
+      return '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>' + bb7Esc(T.name) + '</title><style>' + css + '</style></head><body>' +
+        '<table class="hdr"><tr><td style="width:44%"><b>' + bb7Esc((bb7.project || 'CÔNG TRÌNH: .....................').toUpperCase()) + '</b><br>———<br>Số: ......./BB</td><td><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập – Tự do – Hạnh phúc</b><br>———————<br><i>......., ngày ...... tháng ...... năm ......</i></td></tr></table>' +
+        '<h2>' + bb7Esc(T.name.toUpperCase()) + '</h2><p class="vv">' + bb7Esc(T.vv) + v + '</p>' + body + '</body></html>';
+    }
+    function bb7Render() {
+      const p = $('bb7Preview');
+      if (!bb7.text) { p.innerHTML = '<div class="bb7-empty">Bấm "📄 Lập biên bản" để tạo bản v1.</div>'; $('bb7Ver').textContent = 'chưa lập'; return; }
+      let fr = p.querySelector('iframe');
+      if (!fr) { p.innerHTML = ''; fr = document.createElement('iframe'); fr.title = 'Xem trước biên bản'; fr.style.cssText = 'width:100%;border:0;min-height:420px;background:#fff'; p.appendChild(fr); }
+      fr.onload = function () { try { fr.style.height = (fr.contentDocument.documentElement.scrollHeight + 16) + 'px'; } catch (e) {} };
+      fr.srcdoc = bb7Html(false);
+      const last = bb7.versions[bb7.versions.length - 1];
+      $('bb7Ver').textContent = 'v' + last.v + ' • ' + last.time;
+      cxRenderLinks($('bb7Links'), bb7.text);
+    }
+    function bb7Plain() {
+      const ppl = bb7People().map(function (p, i) { return (i + 1) + '. ' + (p.name || '(họ tên)') + ', ' + (p.title || '(chức danh)') + ', ' + (p.side || ''); }).join('\n');
+      const tasks = bb7.tasks.filter(function (t) { return t.job; }).map(function (t, i) { return (i + 1) + '. ' + t.job + (t.who ? ', ' + t.who + ' thực hiện' : '') + (t.due ? ', hạn ' + t.due : ''); }).join('\n');
+      return (bb7Type().name + '. ' + bb7.text).replace('[[THANH_PHAN]]', ppl).replace('[[VIEC]]', tasks || 'Không có.').replace('[[CHU_KY]]', '').replace(/\.{4,}/g, ' ');
+    }
+    function bb7Speak() { if (!bb7.text) { showToast('Lập biên bản trước.'); return; } AudioController.speak(bb7Plain(), getCandidateVoiceOptions(0.98)); }
+    function bb7ToggleEdit() {
+      const ta = $('bb7Text'), pv = $('bb7Preview'), b = $('bb7EditBtn');
+      if (ta.style.display !== 'none') { ta.style.display = 'none'; pv.style.display = 'block'; b.textContent = '✏️ Sửa tay'; bb7AddVersion(ta.value, 'Sửa tay'); }
+      else { if (!bb7.text) { showToast('Lập biên bản trước.'); return; } ta.value = bb7.text; ta.style.display = 'block'; pv.style.display = 'none'; b.textContent = '💾 Xong, lưu bản mới'; }
+    }
+    function bb7File() { const v = bb7.versions.length ? bb7.versions[bb7.versions.length - 1].v : 1; return 'Bien_ban_' + bb7.type + '_' + new Date().toISOString().slice(0, 10) + '_v' + v; }
+    function bb7Word() {
+      if (!bb7.text) { showToast('Lập biên bản trước.'); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff', bb7Html(true)], { type: 'application/msword' })); a.download = bb7File() + '.doc'; a.click();
+    }
+    function bb7Print() {
+      if (!bb7.text) { showToast('Lập biên bản trước.'); return; }
+      const w = window.open('', '_blank');
+      if (!w) { showToast('Máy chặn cửa sổ in – dùng "Xuất Word".'); return; }
+      w.document.write(bb7Html(true).replace('</body>', '<script>setTimeout(function(){print()},400)<\/script></body>')); w.document.close();
+    }
+    async function bb7Share() {
+      if (!bb7.text) { showToast('Lập biên bản trước.'); return; }
+      const f = new File([new Blob(['\ufeff', bb7Html(true)], { type: 'application/msword' })], bb7File() + '.doc', { type: 'application/msword' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: bb7File() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      bb7Word(); showToast('Đã tải tệp Word – mở Drive bấm + → Tải lên.');
+    }
+
+    // ---- đề nghị sửa biên bản ----
+    const BB7_RULES = [
+      { re: /(bỏ|xóa|không ghi).{0,12}(hạn|thời hạn|ngày hoàn thành)/i, v: 'KHÔNG CHẤP NHẬN', why: 'Việc không có hạn thì không kiểm soát được; mỗi việc phải có đơn vị và hạn.' },
+      { re: /các bên (cùng )?phối hợp|trách nhiệm chung|hai bên cùng chịu/i, v: 'CHẤP NHẬN CÓ ĐIỀU KIỆN', why: 'Câu chung chung làm mất người chịu trách nhiệm; đề nghị ghi rõ đơn vị chủ trì.' },
+      { re: /(nghiệm thu|chấp nhận).{0,20}(trước|bổ sung sau|hoàn thiện sau)|bổ sung hồ sơ sau/i, v: 'CHẤP NHẬN CÓ ĐIỀU KIỆN', why: 'Nghiệm thu khi hồ sơ chưa đủ dễ phát sinh trách nhiệm; nếu chấp nhận phải ghi rõ hồ sơ còn thiếu và hạn bổ sung.' },
+      { re: /(bỏ|không ghi|xóa).{0,15}(ảnh|hình|vi phạm|sự cố|tồn tại)/i, v: 'KHÔNG CHẤP NHẬN', why: 'Biên bản phải ghi đúng sự việc đã ghi nhận; bỏ chứng cứ làm mất giá trị biên bản.' },
+      { re: /(đơn giá|giá trị|thanh toán).{0,20}(phát sinh|bổ sung)|phát sinh.{0,20}(đơn giá|giá)/i, v: 'CHẤP NHẬN CÓ ĐIỀU KIỆN', why: 'Biên bản xác nhận khối lượng không thay cho phụ lục hợp đồng về giá; giá thỏa thuận riêng theo hợp đồng.' },
+      { re: /chức danh|họ tên|chính tả|câu chữ|số hiệu|đánh máy|giờ|địa điểm/i, v: 'CHẤP NHẬN', why: 'Sửa hình thức, không ảnh hưởng nội dung.' }
+    ];
+    function bb7Rule(req) {
+      const hits = BB7_RULES.filter(function (r) { return r.re.test(req); });
+      if (!hits.length) return { v: 'CẦN XEM KỸ', lines: ['Không khớp luật soát cài sẵn. Chỉ đồng ý nếu không bỏ sự việc đã ghi nhận, không xóa hạn và người chịu trách nhiệm.'] };
+      const order = ['KHÔNG CHẤP NHẬN', 'CHẤP NHẬN CÓ ĐIỀU KIỆN', 'CHẤP NHẬN'];
+      return { v: order.filter(function (o) { return hits.some(function (h) { return h.v === o; }); })[0], lines: hits.map(function (h) { return '• ' + h.v + ': ' + h.why; }) };
+    }
+    function bb7Heard() {
+      const l = state.liveTranscriptLog.slice(-3).map(function (x) { return x.text; }).join(' ').trim();
+      if (!l) { showToast('Chưa nghe được câu nào ở tab Trực Tiếp.'); return; }
+      $('bb7Req').value = l;
+    }
+    async function bb7Judge() {
+      const req = $('bb7Req').value.trim(), out = $('bb7JudgeOut');
+      if (!req) { showToast('Nhập đề nghị sửa.'); return; }
+      const j = bb7Rule(req); out.style.display = 'block';
+      out.textContent = 'KẾT LUẬN NHANH: ' + j.v + '\n' + j.lines.join('\n');
+      bb7.lastJudge = { req: req };
+      if (!getApiKey()) return;
+      out.textContent += '\n\n⏳ Hội đồng chuyên gia đang thẩm định...';
+      try {
+        const r = await callGeminiAPI({ contents: [{ role: 'user', parts: [{ text: 'Biên bản hiện tại:\n' + bb7Plain().slice(0, 7000) + '\n\nĐề nghị sửa: "' + req + '"\nVai trò người dùng: ' + getEffectiveRole() + '.\nTrả lời đúng 4 dòng có nhãn: KẾT LUẬN: CHẤP NHẬN / CHẤP NHẬN CÓ ĐIỀU KIỆN / KHÔNG CHẤP NHẬN; VÌ SAO: (căn cứ văn bản đã kiểm chứng, không có thì ghi Nhận định); NÓI: (1–2 câu); CÂU SỬA: (đoạn thay thế hoặc Giữ nguyên)' }] }], maxTokens: 900, totalMs: 45000 });
+        out.textContent = 'KẾT LUẬN NHANH: ' + j.v + '\n' + j.lines.join('\n') + '\n\n🤖 HỘI ĐỒNG CHUYÊN GIA:\n' + r.text;
+        bb7.lastJudge.ai = r.text;
+      } catch (e) { out.textContent += '\n(AI lỗi: ' + e.message + ')'; }
+    }
+    async function bb7Apply() {
+      const req = $('bb7Req').value.trim();
+      if (!req) { showToast('Nhập đề nghị sửa đã thống nhất.'); return; }
+      if (!bb7.text) bb7AddVersion(bb7Build(), 'Lập biên bản');
+      const j = bb7Rule(req);
+      if (j.v === 'KHÔNG CHẤP NHẬN' && !confirm('Luật soát đánh giá đề nghị này bất lợi:\n' + j.lines.join('\n') + '\n\nVẫn đưa vào biên bản?')) return;
+      if (getApiKey()) {
+        showToast('⏳ Đang soạn bản mới...');
+        try {
+          const ai = bb7.lastJudge && bb7.lastJudge.req === req ? (bb7.lastJudge.ai || '') : '';
+          const r = await callGeminiAPI({ contents: [{ role: 'user', parts: [{ text: 'Sửa biên bản theo nội dung các bên ĐÃ ĐỒNG Ý: "' + req + '".' + (ai ? '\nGợi ý của hội đồng:\n' + ai : '') + '\nChỉ sửa phần liên quan; giữ nguyên các dòng [[THANH_PHAN]], [[VIEC]], [[CHU_KY]] và đánh số mục La Mã. Chỉ trả về TOÀN VĂN biên bản mới.\n\n' + bb7.text }] }], maxTokens: 4000, totalMs: 80000 });
+          const t = (r.text || '').replace(/^```[a-z]*\n?|```$/g, '').trim();
+          if (t.indexOf('[[CHU_KY]]') >= 0 && t.length > bb7.text.length * 0.6) { bb7AddVersion(t, 'Sửa: ' + req.slice(0, 60)); return; }
+        } catch (e) { /* dùng cách offline */ }
+      }
+      const add = 'Sửa đổi, bổ sung theo đề nghị được các bên thống nhất: ' + req + '.';
+      const t2 = bb7.text.indexOf('\nVI. VIỆC CẦN THỰC HIỆN') >= 0 ? bb7.text.replace('\nVI. VIỆC CẦN THỰC HIỆN', add + '\n\nVI. VIỆC CẦN THỰC HIỆN') : bb7.text + '\n' + add;
+      bb7AddVersion(t2, 'Sửa: ' + req.slice(0, 60));
+    }
+    function bb7RenderHistory() {
+      $('bb7History').innerHTML = bb7.versions.length ? '🕘 Lịch sử: ' + bb7.versions.map(function (x, i) { return '<a href="#bb7Make" onclick="bb7Restore(' + i + ');return false">v' + x.v + ' ' + bb7Esc(x.time) + ' – ' + bb7Esc(x.note) + '</a>'; }).join(' · ') : '';
+    }
+    function bb7Restore(i) { const x = bb7.versions[i]; if (x) bb7AddVersion(x.text, 'Khôi phục v' + x.v); }
+
+    // ---- chụp biên bản để soát ----
+    function bb7Pick(inp) {
+      Array.prototype.slice.call(inp.files || []).slice(0, 6).forEach(function (f) {
+        const img = new Image(), url = URL.createObjectURL(f);
+        img.onload = function () {
+          const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          bb7.photos.push(c.toDataURL('image/jpeg', 0.82)); URL.revokeObjectURL(url); bb7Thumbs();
+        };
+        img.src = url;
+      });
+      inp.value = '';
+    }
+    function bb7Thumbs() { $('bb7Thumbs').innerHTML = bb7.photos.map(function (d, i) { return '<img src="' + d + '" alt="Trang ' + (i + 1) + '">'; }).join(''); }
+    function bb7ClearPhotos() { bb7.photos = []; bb7Thumbs(); $('bb7PhotoOut').style.display = 'none'; }
+    async function bb7Review() {
+      const out = $('bb7PhotoOut'), list = bb7Type().check;
+      if (!bb7.photos.length) { showToast('Chụp hoặc chọn ảnh biên bản trước.'); return; }
+      out.style.display = 'block';
+      if (!getApiKey()) { out.innerHTML = '<b>Tự soát:</b><br>' + list.map(function (x) { return '<label class="bb7-chk"><input type="checkbox"> ' + bb7Esc(x) + '</label>'; }).join(''); return; }
+      out.textContent = '⏳ Đang đọc ảnh và đối chiếu...';
+      const parts = bb7.photos.map(function (d) { return { inlineData: { mimeType: 'image/jpeg', data: d.split(',')[1] } }; });
+      parts.push({ text: 'Ảnh là ' + bb7Type().name + ' sắp ký. Vai trò người dùng: ' + getEffectiveRole() + '. Đọc đúng chữ trong ảnh, chữ không đọc được ghi "không đọc rõ", không suy đoán.\nĐối chiếu từng điểm, mỗi điểm một dòng bắt đầu bằng ✅, ❌ hoặc ⚠️ (trích câu trong ảnh):\n' + list.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n') + '\nSau đó: ĐIỂM BẤT LỢI CHO NGƯỜI DÙNG: …\nĐỀ NGHỊ SỬA: …\nCÂU GHI TAY TRƯỚC CHỮ KÝ: …\nKẾT LUẬN: KÝ ĐƯỢC / KÝ KÈM GHI TAY / CHƯA KÝ, ĐỀ NGHỊ SỬA' });
+      try {
+        const r = await callGeminiAPI({ contents: [{ role: 'user', parts: parts }], maxTokens: 2200, totalMs: 90000, firstTokenMs: 25000, onDelta: function (f) { out.textContent = f + ' ▍'; } });
+        const k = (r.text.match(/KẾT LUẬN:\s*([^\n]+)/) || [])[1] || '';
+        out.innerHTML = (k ? '<div class="bb7-verdict ' + (/CHƯA KÝ/i.test(k) ? 'red' : /GHI TAY/i.test(k) ? 'amber' : 'green') + '">' + bb7Esc(k) + '</div>' : '') + '<div>' + bb7Esc(r.text) + '</div>';
+      } catch (e) { out.textContent = 'AI lỗi: ' + e.message + '\nTự soát:\n' + list.map(function (x) { return '☐ ' + x; }).join('\n'); }
+    }
+    function bb7SpeakFixes() {
+      const t = $('bb7PhotoOut').textContent || '', m = t.match(/ĐỀ NGHỊ SỬA[^:]*:\s*([\s\S]*?)(?=\n\s*CÂU GHI TAY|\n\s*KẾT LUẬN|$)/);
+      if (!m || !m[1].trim() || /^không/i.test(m[1].trim())) { showToast('Chưa có đề nghị sửa để đọc.'); return; }
+      AudioController.speak('Tôi đề nghị sửa biên bản như sau. ' + m[1].trim(), getCandidateVoiceOptions(0.98));
+    }
+
+    // ---- nhạc nền tự soạn (tắt mặc định vì tab Trực Tiếp dùng micro) ----
+    const BGM = { ctx: null, gain: null, timer: null, on: false, vol: 0.18, own: null };
+    function bgmTick() {
+      const c = BGM.ctx, t0 = c.currentTime + 0.05, beat = 60 / 96;
+      const prog = [[220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7], [164.8, 207.7, 246.9]];
+      prog.forEach(function (ch, bar) {
+        ch.forEach(function (f, i) {
+          for (let b = 0; b < 4; b++) {
+            const o = c.createOscillator(), g = c.createGain(), st = t0 + (bar * 4 + b) * beat + i * 0.12;
+            o.type = 'triangle'; o.frequency.value = f * (b % 2 ? 2 : 1);
+            g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(0.06, st + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, st + beat * 0.9);
+            o.connect(g); g.connect(BGM.gain); o.start(st); o.stop(st + beat);
+          }
+        });
+      });
+      BGM.timer = setTimeout(bgmTick, 16 * beat * 1000 - 80);
+    }
+    function bgmToggle() {
+      if (BGM.on) { BGM.on = false; clearTimeout(BGM.timer); if (BGM.own) BGM.own.pause(); if (BGM.ctx) BGM.ctx.suspend(); $('bgmBtn').textContent = '🎵 Nhạc nền: Tắt'; return; }
+      BGM.on = true; $('bgmBtn').textContent = '🎵 Nhạc nền: Bật';
+      if (BGM.own) { BGM.own.volume = BGM.vol; BGM.own.loop = true; BGM.own.play(); return; }
+      if (!BGM.ctx) { BGM.ctx = new (window.AudioContext || window.webkitAudioContext)(); BGM.gain = BGM.ctx.createGain(); BGM.gain.connect(BGM.ctx.destination); }
+      BGM.gain.gain.value = BGM.vol; BGM.ctx.resume(); bgmTick();
+    }
+    function bgmVol(v) { BGM.vol = Number(v); if (BGM.gain) BGM.gain.gain.value = BGM.vol; if (BGM.own) BGM.own.volume = BGM.vol; }
+    function bgmOwn(inp) {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      if (BGM.on) bgmToggle();
+      BGM.own = new Audio(URL.createObjectURL(f)); showToast('🎵 Đã chọn nhạc: ' + f.name); bgmToggle();
+    }
+    async function shareApps() {
+      const t = 'Trợ Lý Chuyên Gia AI Xây Dựng: ' + location.href.split('#')[0] + '\nKho ứng dụng Nguyên Đạo Apps: https://nnnamgimini5.github.io/dao-pro-apps/';
+      if (navigator.share) { try { await navigator.share({ title: 'Nguyên Đạo Apps', text: t }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(t); showToast('📋 Đã chép link ứng dụng và kho Nguyên Đạo Apps'); } catch (e) { prompt('Chép link:', t); }
+    }
+
+    function bb7Init() {
+      if (!$('tab-bb')) return;
+      bb7Load();
+      $('bb7_type').innerHTML = Object.keys(BB7_TYPES).map(function (k) { return '<option value="' + k + '">' + BB7_TYPES[k].name + '</option>'; }).join('');
+      ['type', 'project', 'place', 'time', 'author', 'notes'].forEach(function (k) { const el = $('bb7_' + k); if (el) el.value = bb7[k] || ''; });
+      bb7TypeChanged(); bb7RenderPeople(); bb7RenderTasks(); bb7Render(); bb7RenderHistory();
+      if (bb7.summary) { $('bb7Summary').style.display = 'block'; $('bb7Summary').textContent = bb7.summary; }
+    }
+    Object.assign(window, { bb7Save: bb7Save, bb7Set: bb7Set, bb7Add: bb7Add, bb7Del: bb7Del, bb7TypeChanged: bb7TypeChanged, bb7Summarize: bb7Summarize, bb7Make: bb7Make, bb7Speak: bb7Speak, bb7ToggleEdit: bb7ToggleEdit, bb7Word: bb7Word, bb7Print: bb7Print, bb7Share: bb7Share, bb7Heard: bb7Heard, bb7Judge: bb7Judge, bb7Apply: bb7Apply, bb7Restore: bb7Restore, bb7Pick: bb7Pick, bb7Review: bb7Review, bb7ClearPhotos: bb7ClearPhotos, bb7SpeakFixes: bb7SpeakFixes, bgmToggle: bgmToggle, bgmVol: bgmVol, bgmOwn: bgmOwn, shareApps: shareApps, bb7State: function () { return bb7; }, bb7Html: function () { return bb7Html(true); } });
+
     function initApp() {
       AudioController.initVoices();
       applyStealthMode(localStorage.getItem(STORAGE_KEYS.STEALTH) === '1');
@@ -4942,6 +5399,7 @@ const SafeTTS = {
       bindEvents();
       AudioController.updateInterlockUI();
       try { cxInit(); } catch (e) { console.error(e); }
+      try { bb7Init(); } catch (e) { console.error('bb7Init', e); }
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
