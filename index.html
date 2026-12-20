@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Trợ Lý Chuyên Gia AI – Phỏng Vấn & Hiện Trường</title>
+  <title>Trợ Lý Chuyên Gia AI Xây Dựng</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -982,7 +982,7 @@ const SafeTTS = {
   <div class="top-chrome">
     <header class="app-header">
       <div class="brand-wrap">
-        <div class="brand-title" id="headerAppTitle">Trợ Lý Chuyên Gia AI – Phỏng Vấn &amp; Hiện Trường</div>
+        <div class="brand-title" id="headerAppTitle">Trợ Lý Chuyên Gia AI Xây Dựng</div>
         <div class="brand-sub" id="headerActiveRole">PM – Giám đốc Quản lý Dự án • Tập đoàn Novaland • 👨 Giọng Nam</div>
       </div>
       <div class="header-actions">
@@ -1003,7 +1003,7 @@ const SafeTTS = {
 
   <!-- COMPACT LIVE STATUS BAR -->
   <div class="status-strip">
-    <div id="globalStatusText"><span class="status-dot" id="globalStatusDot"></span>Sẵn sàng (v2 Đa giọng • Offline Core)</div>
+    <div id="globalStatusText"><span class="status-dot" id="globalStatusDot"></span>Sẵn sàng (v5 Xây dựng • Hội đồng chuyên gia)</div>
     <div class="btn-row" style="gap:4px;">
       <button type="button" id="btnInstallPWA" class="btn btn-sm btn-primary hidden">📲 Cài App</button>
       <span class="badge" id="activeModelBadge">Chưa gắn API Key</span>
@@ -1068,6 +1068,22 @@ const SafeTTS = {
           <button type="button" id="btnClearTranscript" class="btn btn-sm">🗑️ Xóa lời</button>
         </div>
 
+        <div id="cxRehBar" style="display:none; background:#f3e8ff; border:1px solid #c4b5fd; border-radius:10px; padding:8px 10px; margin:8px 0;">
+          <div style="font-weight:800; color:#6b21a8; font-size:13px;">🎬 ĐANG DIỄN TẬP NHƯ THẬT <span id="cxTurnInfo" style="font-weight:600;"></span></div>
+          <div style="font-size:12px; color:#6b21a8; margin:3px 0 6px;">Bên kia vừa nói (dòng 🏢) → xem gợi ý bên dưới → bấm 🎙️ nói câu trả lời → bấm "Bên kia nói tiếp" để họ phản bác.</div>
+          <div class="btn-row" style="margin:0;">
+            <button type="button" class="btn btn-sm btn-primary" id="cxNextBtn" onclick="cxOppTurn()">🏢 Bên kia nói tiếp</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="cxFinish()">🏁 Kết thúc & chấm điểm</button>
+            <button type="button" class="btn btn-sm" onclick="cxStop()">✖ Thoát</button>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button type="button" class="btn btn-sm" id="cxRecBtn" onclick="cxToggleRec()">🔴 Ghi âm buổi làm việc</button>
+          <button type="button" class="btn btn-sm" onclick="cxRecRestore()">♻️ Khôi phục</button>
+          <button type="button" class="btn btn-sm btn-accent" id="cxRecSave" style="display:none;" onclick="cxSaveDrive()">📤 Lưu ghi âm + biên bản lên Drive</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="cxClosing()">🏁 Tổng kết & chốt</button>
+          <span id="cxRecInfo" class="small muted" style="align-self:center;"></span>
+        </div>
         <div class="transcript-box" id="liveTranscriptBox">
           <div class="muted">Bấm "🎙️ Bắt đầu nghe liên tục" để thu âm câu hỏi Hội đồng/Hiện trường bằng tiếng Việt (tự động khóa micro khi loa đọc, mở lại sau 500ms).</div>
         </div>
@@ -1075,13 +1091,15 @@ const SafeTTS = {
         <label class="field-label" for="liveManualInput">Ô gõ / dán câu hỏi dự phòng (khi không tiện bật micro):</label>
         <div class="btn-row" style="flex-wrap:nowrap;">
           <input type="text" id="liveManualInput" placeholder="VD: Làm sao kiểm soát phát sinh VO khi triển khai dự án Fast-track?" />
+          <button type="button" class="btn btn-sm" style="flex-shrink:0;" onclick="cxQuickAttach()" title="Đính kèm file, ảnh, bản vẽ, video">📎</button>
+          <button type="button" class="btn btn-sm" style="flex-shrink:0;" onclick="cxAddLink()" title="Thêm link">🔗</button>
           <button type="button" id="btnAnalyzeManual" class="btn btn-primary btn-sm" style="padding:10px 12px;flex-shrink:0;">⚡ Hỏi</button>
         </div>
 
         <div class="chip-wrap" style="margin-top:8px;">
           <span class="small muted" style="align-self:center;">Thử nhanh:</span>
           <button type="button" class="chip quick-live-q" data-q="Dự án chậm tiến độ đường găng 3 tuần do xung đột bản vẽ MEP và kết cấu, PM xử lý thế nào?">Chậm tiến độ &amp; MEP</button>
-          <button type="button" class="chip quick-live-q" data-q="Quy trình pháp lý xin GPXD và thẩm định PCCC theo Nghị định 175/2024 và Luật PCCC 55/2024?">Pháp lý NĐ 175 &amp; PCCC</button>
+          <button type="button" class="chip quick-live-q" data-q="Quy trình pháp lý xin GPXD và thẩm định PCCC theo Nghị định 217/2026 và Luật PCCC 55/2024?">Pháp lý NĐ 217 &amp; PCCC</button>
           <button type="button" class="chip quick-live-q" data-q="Tổng thầu đòi phát sinh VO 12% và gia hạn EOT theo FIDIC, PM xử lý sao?">Kiểm soát VO &amp; FIDIC</button>
         </div>
       </div>
@@ -1090,14 +1108,14 @@ const SafeTTS = {
       <div id="liveResultArea">
         <div class="glance-box glance-red">
           <div class="glance-head">
-            <span>🎯 Ý ĐỒ / BẪY ẨN CỦA HỘI ĐỒNG</span>
+            <span>🎯 Ý ĐỒ / BẪY ẨN CỦA NGƯỜI HỎI</span>
           </div>
           <div id="resTrap">Chưa có phân tích. Hãy bật Micro nghe câu hỏi hoặc chọn câu thử nhanh phía trên.</div>
         </div>
 
         <div class="glance-box glance-green">
           <div class="glance-head">
-            <span>💡 3 Ý CHỐT (STAR) &amp; CÂU TRẢ LỜI MẪU</span>
+            <span>💡 TRẢ LỜI ĐỦ TỪNG Ý &amp; CÂU NÓI MẪU</span>
           </div>
           <div class="whisper-pill" id="resWhisperBox">
             <span class="small">🎧 Bản đọc tai nghe nhanh (25–35 từ):</span>
@@ -1120,7 +1138,7 @@ const SafeTTS = {
           <div class="glance-head">
             <span>📐 TỪ KHÓA GHI ĐIỂM / SỐ LIỆU / PHÁP LÝ &amp; TCVN</span>
           </div>
-          <div id="resKeywords">Luật XD 62/2020 • NĐ 175/2024/NĐ-CP • NĐ 06/2021/NĐ-CP • Luật PCCC 55/2024 • QCVN 06 • BIM/FIDIC</div>
+          <div id="cxKwLinks"></div><div id="resKeywords">Luật XD 135/2025 • NĐ 217/2026/NĐ-CP • NĐ 207/2026/NĐ-CP • Luật PCCC 55/2024 • QCVN 06 • BIM/FIDIC</div>
         </div>
       </div>
     </section>
@@ -1135,7 +1153,7 @@ const SafeTTS = {
           <span class="badge" id="docsStatsBadge">0 file • 0 KB bật</span>
         </div>
         <p class="muted" style="margin-top:0;">
-          Hỗ trợ <strong>Ảnh bản vẽ/lỗi hiện trường</strong> (.jpg, .png, .webp), <strong>PDF</strong> (TKBVTC, GPXD, Hợp đồng, CV), và <strong>Văn bản/Dự toán</strong> (.csv, .txt, .md, .json). Lưu trực tiếp vào <strong>IndexedDB</strong> trên điện thoại (tắt App không mất).
+          Hỗ trợ <strong>ảnh, bản vẽ PDF, Word, Excel, DXF, video, ghi âm</strong> và <strong>link</strong> (trang web, YouTube, Google Drive công khai). DWG xuất sang PDF trước. Lưu trực tiếp vào <strong>IndexedDB</strong> trên điện thoại (tắt App không mất).
         </p>
 
         <div class="btn-row" style="margin-bottom:8px;">
@@ -1149,7 +1167,8 @@ const SafeTTS = {
           <label for="fileDocInput" class="btn btn-primary" style="cursor:pointer;">
             ➕ Chọn File / Chụp Ảnh
           </label>
-          <input type="file" id="fileDocInput" class="hidden" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.json,image/*,application/pdf" />
+          <button type="button" class="btn" onclick="cxAddLink()">🔗 Thêm link</button>
+          <input type="file" id="fileDocInput" class="hidden" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.json,.docx,.xlsx,.xls,.dxf,.mp4,.mov,.webm,.mp3,.m4a,.wav,image/*,application/pdf,video/*,audio/*" />
         </div>
 
         <details class="acc-card" style="margin-top:8px;">
@@ -1202,6 +1221,18 @@ const SafeTTS = {
     <!-- TAB 3: DIỄN TẬP PHỎNG VẤN THỰC CHIẾN 06 VÒNG – ĐA GIỌNG NAM/NỮ -->
     <!-- ================================================================ -->
     <section id="tab-practice" class="tab-panel">
+      <div class="card" style="border-left:4px solid #7c3aed;">
+        <div class="card-title"><span>🎬 Diễn Tập Như Thật – tình huống mới mỗi lần</span><span class="badge">AI đóng vai bên kia</span></div>
+        <p class="small muted" style="margin-top:0;">Chọn bối cảnh và người đối diện. AI hỏi dồn nhiều ý, mỗi lần một khác, phản bác đúng chỗ anh trả lời yếu, có dùng hồ sơ đang bật ở Kho Hồ Sơ. Gợi ý trả lời đủ từng ý hiện ở tab <b>Trực Tiếp</b> như lúc thật. Vị trí của anh lấy theo tab <b>Vai Trò</b>.</p>
+        <label class="field-label">Bối cảnh</label>
+        <select id="cxSit" onchange="cxFillOpps()"></select>
+        <label class="field-label">Người đối diện</label>
+        <select id="cxOpp"></select>
+        <label class="field-label">Mức độ</label>
+        <select id="cxLevel"><option value="de">Vừa (1 ý/lượt)</option><option value="kho">Khó (2–3 ý/lượt)</option><option value="lao" selected>Lão làng (3–4 ý/lượt, gài bẫy)</option></select>
+        <label style="display:flex;align-items:center;gap:6px;margin:8px 0;font-size:13px;"><input type="checkbox" id="cxSpeak" checked /> 🔊 Phát loa giọng bên kia</label>
+        <button type="button" class="btn btn-primary btn-block" onclick="cxStart()">▶️ Bắt đầu buổi diễn tập mới</button>
+      </div>
       <div class="card">
         <div class="card-title">
           <span>🎭 Phòng Diễn Tập Hội Đồng Đa Giọng (Nam/Nữ)</span>
@@ -1468,6 +1499,39 @@ const SafeTTS = {
 
   </main>
 
+    <div id="cxSheet" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(15,23,42,.55); align-items:flex-end; justify-content:center;" onclick="if(event.target===this) cxCloseSheet()">
+    <div class="card" style="width:100%; max-width:680px; max-height:88vh; overflow:auto; margin:0; border-radius:16px 16px 0 0;">
+      <div class="card-title" id="cxSheetTitle"></div>
+      <div id="cxSheetBody" style="white-space:pre-wrap; font-size:14px; line-height:1.55;"></div>
+      <div id="cxSheetLinks" style="margin-top:8px;"></div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button type="button" class="btn btn-sm btn-primary" onclick="cxSpeak(document.getElementById('cxSheetBody').textContent)">🔊 Đọc to</button>
+        <button type="button" class="btn btn-sm" onclick="cxMute()">⏹️ Dừng</button>
+        <button type="button" class="btn btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('cxSheetBody').textContent)">📋 Copy</button>
+        <button type="button" class="btn btn-sm btn-accent" onclick="cxDownloadDoc(document.getElementById('cxSheetTitle').textContent, document.getElementById('cxSheetBody').textContent)">📝 Tải Word</button>
+        <button type="button" class="btn btn-sm" onclick="cxCloseSheet()">✖ Đóng</button>
+      </div>
+    </div>
+  </div>
+  <div id="cxAssist" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(15,23,42,.55); align-items:flex-end; justify-content:center;" onclick="if(event.target===this) this.style.display='none'">
+    <div class="card" style="width:100%; max-width:680px; max-height:86vh; overflow:auto; margin:0; border-radius:16px 16px 0 0;">
+      <div class="card-title"><span>🤖 Trợ lý chuyên gia mục này</span><select id="cxExpert" style="width:auto; max-width:55%; font-size:12px;"></select></div>
+      <div class="chip-wrap" id="cxAssistChips"></div>
+      <div class="btn-row" style="flex-wrap:nowrap; margin-top:8px;">
+        <input type="text" id="cxAssistInput" placeholder="Hỏi về bằng chứng, tiêu chuẩn, cách xử lý..." onkeydown="if(event.key==='Enter') cxAsk()" />
+        <button type="button" class="btn btn-sm" onclick="cxQuickAttach()" title="Đính kèm file">📎</button>
+        <button type="button" class="btn btn-sm" onclick="cxAddLink()" title="Thêm link">🔗</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="cxAsk()">Hỏi</button>
+      </div>
+      <div id="cxAssistOut" style="white-space:pre-wrap; font-size:14px; line-height:1.55; margin-top:10px;"></div>
+      <div id="cxAssistLinks" style="margin-top:6px;"></div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button type="button" class="btn btn-sm btn-primary" onclick="cxSpeak(document.getElementById('cxAssistOut').textContent)">🔊 Đọc to</button>
+        <button type="button" class="btn btn-sm" onclick="document.getElementById('cxAssist').style.display='none'">✖ Đóng</button>
+      </div>
+    </div>
+  </div>
+  <button type="button" onclick="cxOpenAssist()" title="Trợ lý chuyên gia" style="position:fixed; right:14px; bottom:22px; z-index:1500; width:54px; height:54px; border-radius:50%; border:none; background:linear-gradient(135deg,#1e3a8a,#7c3aed); color:#fff; font-size:24px; box-shadow:0 6px 18px rgba(30,58,138,.4);">🤖</button>
   <script>
   (function () {
     'use strict';
@@ -1476,7 +1540,7 @@ const SafeTTS = {
        [KHỐI CẤU HÌNH VAI TRÒ MẶC ĐỊNH – CHỈ CẦN SỬA KHỐI NÀY ĐỂ NHÂN BẢN APP MỚI]
        ==================================================================== */
     const DEFAULT_APP_CONFIG = {
-      appName: 'Trợ Lý Chuyên Gia AI – Phỏng Vấn & Hiện Trường',
+      appName: 'Trợ Lý Chuyên Gia AI Xây Dựng',
       shortName: 'Trợ Lý AI',
       defaultMode: 'Hỗ trợ Phỏng vấn Tuyển dụng Cấp Cao (Interview Copilot)',
       defaultIndustry: 'Xây dựng & Bất động sản',
@@ -1500,6 +1564,18 @@ const SafeTTS = {
         'Kỹ sư MEP',
         'Chuyên viên Pháp lý Dự án',
         'Sourcing & Vendor Management',
+        'Đại diện Chủ đầu tư / Ban QLDA',
+        'Kiến trúc sư chủ trì',
+        'Kỹ sư Kết cấu',
+        'Kỹ sư PCCC',
+        'Kỹ sư Dự toán Nhà thầu',
+        'Cán bộ An toàn lao động – HSE',
+        'BIM Manager / BIM Coordinator',
+        'Tư vấn giám sát (TVGS)',
+        'Kỹ sư Thiết kế Nội thất',
+        'Kỹ sư Hạ tầng – Giao thông',
+        'Thủ kho – Quản lý vật tư',
+        'Kế toán công trình',
         'Tùy chỉnh tự nhập'
       ],
       companies: [
@@ -1587,7 +1663,7 @@ const SafeTTS = {
         }
       ],
       legalStandards:
-        'Luật Xây dựng 2014 (sửa đổi 2020 - Luật 62/2020/QH14), Nghị định 175/2024/NĐ-CP (quản lý hoạt động đầu tư xây dựng), Nghị định 06/2021/NĐ-CP (quản lý chất lượng, thi công & bảo trì), Luật PCCC & CNCH 55/2024/QH15 (hiệu lực 01/07/2025), QCVN 06 về an toàn cháy, Luật Nhà ở & Luật Kinh doanh BĐS 2023, hệ thống TCVN thi công nghiệm thu và quy trình BIM/FIDIC thực chiến.'
+        'Luật Xây dựng 135/2025/QH15 (hiệu lực 01/7/2026); NĐ 217/2026/NĐ-CP (quản lý hoạt động xây dựng); NĐ 212/2026/NĐ-CP (năng lực, CSDL); NĐ 206/2026/NĐ-CP (chi phí đầu tư xây dựng, thay NĐ 206/2026); NĐ 207/2026/NĐ-CP (chất lượng); NĐ 339/2026/NĐ-CP (xử phạt); TT 32, 33, 34, 36/2026/TT-BXD; NĐ 214/2025/NĐ-CP (đấu thầu); Luật PCCC & CNCH 55/2024/QH15; QCVN 06; Luật Nhà ở & Luật Kinh doanh BĐS 2023; TCVN thi công – nghiệm thu; FIDIC'
     };
     /* ==================================================================== */
 
@@ -1621,12 +1697,12 @@ const SafeTTS = {
         trap:
           'Hội đồng kiểm tra tư duy "Chủ đầu tư thực chiến": PM không chỉ biết vẽ tiến độ lý thuyết mà phải biết gắn tiến độ thi công với dòng tiền bán hàng/ngân hàng (Cashflow-driven Schedule) và nghệ thuật đàm phán nhà thầu.',
         modelAnswer:
-          '1. 30 ngày đầu – Kiểm toán hiện trạng & Chốt đường găng dòng tiền (Cashflow-driven Baseline):\n- Thực hiện rà soát toàn diện 3 trục: Pháp lý còn tồn đọng, khối lượng dở dang/chất lượng kết cấu phơi mưa nắng (kiểm định lại thép chờ, chống thấm theo NĐ 06/2021) và đối chiếu công nợ thực tế với từng nhà thầu.\n- Làm việc cùng Ban Tài chính & Kinh doanh chia nhỏ phân khu ưu tiên (Quick-win Zones): tập trung nguồn lực cho các block gần mốc đủ điều kiện bán hàng/thu tiền theo Luật Kinh doanh BĐS 2023 hoặc gần mốc bàn giao để tạo dòng tiền dương nuôi dự án.\n\n2. 30 ngày tiếp theo – Tái cấu trúc nhà thầu & Cơ chế thanh toán minh bạch:\n- Ký phụ lục tái khởi động gắn tiến độ cam kết với cơ chế giải ngân trực tiếp (hoặc bảo lãnh/tài khoản phong tỏa ngân hàng) theo mốc nghiệm thu 14–30 ngày thay vì hứa suông.\n- Với nhà thầu yếu không đủ năng lực, áp dụng cơ chế tách gói (Descoping) đúng điều khoản hợp đồng FIDIC để đưa nhà thầu phụ mới vào kéo đường găng.\n\n3. 30 ngày cuối – Thiết lập kỷ luật vận hành & Dashboard kiểm soát:\n- Áp dụng họp giao ban Look-ahead 3 tuần (3-Week Lookahead), kiểm soát chặt chi phí thực tế so với ngân sách (EAC vs BAC) và khóa rủi ro phát sinh VO ngay từ khâu thiết kế thi công.\n- Mục tiêu sau 90 ngày: ổn định 100% nhân lực mũi nhọn, đạt tối thiểu 90% kế hoạch mốc thanh toán ngân hàng và không phát sinh tranh chấp pháp lý.',
-        legal: 'Luật KDBĐS 2023 • NĐ 06/2021/NĐ-CP • Quản trị dòng tiền EAC/BAC • FIDIC Descoping'
+          '1. 30 ngày đầu – Kiểm toán hiện trạng & Chốt đường găng dòng tiền (Cashflow-driven Baseline):\n- Thực hiện rà soát toàn diện 3 trục: Pháp lý còn tồn đọng, khối lượng dở dang/chất lượng kết cấu phơi mưa nắng (kiểm định lại thép chờ, chống thấm theo NĐ 207/2026) và đối chiếu công nợ thực tế với từng nhà thầu.\n- Làm việc cùng Ban Tài chính & Kinh doanh chia nhỏ phân khu ưu tiên (Quick-win Zones): tập trung nguồn lực cho các block gần mốc đủ điều kiện bán hàng/thu tiền theo Luật Kinh doanh BĐS 2023 hoặc gần mốc bàn giao để tạo dòng tiền dương nuôi dự án.\n\n2. 30 ngày tiếp theo – Tái cấu trúc nhà thầu & Cơ chế thanh toán minh bạch:\n- Ký phụ lục tái khởi động gắn tiến độ cam kết với cơ chế giải ngân trực tiếp (hoặc bảo lãnh/tài khoản phong tỏa ngân hàng) theo mốc nghiệm thu 14–30 ngày thay vì hứa suông.\n- Với nhà thầu yếu không đủ năng lực, áp dụng cơ chế tách gói (Descoping) đúng điều khoản hợp đồng FIDIC để đưa nhà thầu phụ mới vào kéo đường găng.\n\n3. 30 ngày cuối – Thiết lập kỷ luật vận hành & Dashboard kiểm soát:\n- Áp dụng họp giao ban Look-ahead 3 tuần (3-Week Lookahead), kiểm soát chặt chi phí thực tế so với ngân sách (EAC vs BAC) và khóa rủi ro phát sinh VO ngay từ khâu thiết kế thi công.\n- Mục tiêu sau 90 ngày: ổn định 100% nhân lực mũi nhọn, đạt tối thiểu 90% kế hoạch mốc thanh toán ngân hàng và không phát sinh tranh chấp pháp lý.',
+        legal: 'Luật KDBĐS 2023 • NĐ 207/2026/NĐ-CP • Quản trị dòng tiền EAC/BAC • FIDIC Descoping'
       },
       {
         id: 'round-2',
-        title: 'Vòng 2: Pháp lý & GPXD (NĐ 175)',
+        title: 'Vòng 2: Pháp lý & GPXD (NĐ 217)',
         domain: 'Quy trình pháp lý & Cấp phép thi công',
         difficulty: 'Pháp lý chuyên sâu',
         panelistIdx: 1,
@@ -1635,8 +1711,8 @@ const SafeTTS = {
         trap:
           'Bẫy tuân thủ pháp luật: tuyệt đối không hùa theo ý muốn chủ quan "cứ làm chui phần cọc trước rồi hợp thức hóa". PM cấp cao phải vừa bảo vệ Chủ đầu tư khỏi rủi ro đình chỉ/phạt nặng vừa đưa ra giải pháp đẩy nhanh hợp pháp.',
         modelAnswer:
-          '1. Nguyên tắc bất di bất dịch – Điều kiện khởi công hợp pháp:\n- Căn cứ Điều 107 Luật Xây dựng 2014 (sửa đổi tại Luật 62/2020/QH14) và Nghị định 175/2024/NĐ-CP, công trình chỉ được khởi công khi đủ điều kiện: có mặt bằng, có GPXD (hoặc thuộc diện miễn GPXD sau khi cơ quan chuyên môn thẩm định TKBVTC đạt yêu cầu và đủ điều kiện theo quy định), có TKBVTC được phê duyệt, hợp đồng thi công và thông báo khởi công trước ít nhất 03 ngày làm việc.\n- Tuyệt đối tham mưu Ban Lãnh đạo không thi công cọc đại trà khi chưa có GPXD phần ngầm/công trình vì rủi ro bị đình chỉ, xử phạt vi phạm hành chính và đình trệ mở bán về sau lớn gấp nhiều lần lợi ích truyền thông.\n\n2. Giải pháp tối ưu tiến độ hợp pháp (Fast-track Pháp lý):\n- Tách bước chuẩn bị hợp pháp: triển khai trước các công tác không cần GPXD như rào chắn, khảo sát địa chất bổ sung, thí nghiệm nén tĩnh cọc thử (khi đã được chấp thuận phương án), chuẩn bị mặt bằng, hàng rào dự án và lễ động thổ.\n- Thực hiện cơ chế "thẩm định song song" theo NĐ 175/2024: phân kỳ đề nghị cấp GPXD theo giai đoạn (giai đoạn phần ngầm trước, phần thân sau) nếu đủ điều kiện hồ sơ.\n- Với PCCC theo Luật 55/2024/QH15 (hiệu lực 01/07/2025) & QCVN 06: rà soát ngay từ bước TKCS/BCNCKT về khoảng cách an toàn cháy, lối thoát nạn, bậc chịu lửa và giải pháp ngăn cháy lan; tổ chức thẩm tra độc lập trước khi nộp cơ quan thẩm định để tránh bị trả hồ sơ nhiều vòng.\n\n3. Cam kết điều hành:\n- Lập Legal Critical Path Matrix theo dõi từng ngày hồ sơ tại Sở XD, Cục QLXD và Cảnh sát PCCC, rút ngắn chu kỳ hoàn thiện hồ sơ từ 30–40% mà vẫn an toàn pháp lý 100%.',
-        legal: 'Luật XD 62/2020/QH14 (Điều 89, 107) • NĐ 175/2024/NĐ-CP • Luật PCCC 55/2024/QH15 • QCVN 06'
+          '1. Nguyên tắc bất di bất dịch – Điều kiện khởi công hợp pháp:\n- Căn cứ Luật Xây dựng 135/2025/QH15 và Nghị định 217/2026/NĐ-CP (điều khoản cụ thể cần đối chiếu), công trình chỉ được khởi công khi đủ điều kiện: có mặt bằng, có GPXD (hoặc thuộc diện miễn GPXD sau khi cơ quan chuyên môn thẩm định TKBVTC đạt yêu cầu và đủ điều kiện theo quy định), có TKBVTC được phê duyệt, hợp đồng thi công và thông báo khởi công trước ít nhất 03 ngày làm việc.\n- Tuyệt đối tham mưu Ban Lãnh đạo không thi công cọc đại trà khi chưa có GPXD phần ngầm/công trình vì rủi ro bị đình chỉ, xử phạt vi phạm hành chính và đình trệ mở bán về sau lớn gấp nhiều lần lợi ích truyền thông.\n\n2. Giải pháp tối ưu tiến độ hợp pháp (Fast-track Pháp lý):\n- Tách bước chuẩn bị hợp pháp: triển khai trước các công tác không cần GPXD như rào chắn, khảo sát địa chất bổ sung, thí nghiệm nén tĩnh cọc thử (khi đã được chấp thuận phương án), chuẩn bị mặt bằng, hàng rào dự án và lễ động thổ.\n- Thực hiện cơ chế "thẩm định song song" theo NĐ 217/2026: phân kỳ đề nghị cấp GPXD theo giai đoạn (giai đoạn phần ngầm trước, phần thân sau) nếu đủ điều kiện hồ sơ.\n- Với PCCC theo Luật 55/2024/QH15 (hiệu lực 01/07/2025) & QCVN 06: rà soát ngay từ bước TKCS/BCNCKT về khoảng cách an toàn cháy, lối thoát nạn, bậc chịu lửa và giải pháp ngăn cháy lan; tổ chức thẩm tra độc lập trước khi nộp cơ quan thẩm định để tránh bị trả hồ sơ nhiều vòng.\n\n3. Cam kết điều hành:\n- Lập Legal Critical Path Matrix theo dõi từng ngày hồ sơ tại Sở XD, Cục QLXD và Cảnh sát PCCC, rút ngắn chu kỳ hoàn thiện hồ sơ từ 30–40% mà vẫn an toàn pháp lý 100%.',
+        legal: 'Luật Xây dựng 135/2025/QH15 (Điều 89, 107) • NĐ 217/2026/NĐ-CP • Luật PCCC 55/2024/QH15 • QCVN 06'
       },
       {
         id: 'round-3',
@@ -1645,12 +1721,12 @@ const SafeTTS = {
         difficulty: 'Xử lý khủng hoảng kỹ thuật',
         panelistIdx: 2,
         question:
-          'Công trường thi công Fast-track gặp sự cố kép: (1) Xung đột dày đặc giữa ống gió PCCC, máng cáp MEP và dầm chuyển tầng kỹ thuật gây đập phá, chậm đường găng 3 tuần; (2) Một lô bê tông cột vách tầng 5 có kết quả nén mẫu R28 không đạt mác thiết kế. Là PM, anh/chị xử lý hai vấn đề này theo NĐ 06/2021/NĐ-CP và quy trình BIM như thế nào?',
+          'Công trường thi công Fast-track gặp sự cố kép: (1) Xung đột dày đặc giữa ống gió PCCC, máng cáp MEP và dầm chuyển tầng kỹ thuật gây đập phá, chậm đường găng 3 tuần; (2) Một lô bê tông cột vách tầng 5 có kết quả nén mẫu R28 không đạt mác thiết kế. Là PM, anh/chị xử lý hai vấn đề này theo NĐ 207/2026/NĐ-CP và quy trình BIM như thế nào?',
         trap:
           'Kiểm tra năng lực xử lý sự cố chất lượng đúng chuẩn pháp luật (không che giấu, không tự ý đập bỏ hay bỏ qua) và khả năng dùng BIM phối hợp đa bộ môn để triệt tiêu gốc rễ xung đột.',
         modelAnswer:
-          '1. Xử lý ngay sự cố bê tông cột vách R28 không đạt (theo Nghị định 06/2021/NĐ-CP & TCVN):\n- Bước 1 (Khoanh vùng tức thì): Ban hành lệnh dừng đổ bê tông phần kết cấu chịu lực phía trên khu vực liên quan, lập biên bản sự cố chất lượng (NCR) có đủ CĐT – TVGS – Nhà thầu – Trạm trộn.\n- Bước 2 (Kiểm định khoa học): Tổ chức thí nghiệm không phá hủy (súng bật nẩy, siêu âm) kết hợp khoan rút lõi bê tông trực tiếp tại cấu kiện (theo TCVN 3118 / TCVN 12252) do phòng LAS-XD độc lập thực hiện.\n- Bước 3 (Tính toán & Phê duyệt biện pháp): Chuyển kết quả khoan lõi cho Tư vấn Thiết kế (TVTK) kiểm toán lại khả năng chịu lực. Nếu còn hệ số an toàn đạt chuẩn thì TVTK xác nhận bằng văn bản; nếu không đạt thì lập phương án gia cường (bọc sợi carbon CFRP, mở rộng tiết diện) hoặc đục bỏ đổ lại, toàn bộ chi phí do nhà thầu/trạm trộn chịu.\n\n2. Triệt tiêu xung đột KT – KC – MEP bằng quy trình BIM & Pull Planning:\n- Thiết lập "Phòng chiến tranh phối hợp kỹ thuật" (BIM Coordination Room) trong 72 giờ: gộp mô hình Revit KT-KC-MEP (LOD 350–400), chạy Clash Detection (Navisworks) chốt bản vẽ Combined Services Drawing (CSD) và bản vẽ lỗ mở xuyên dầm/vách trước khi thi công ít nhất 14 ngày.\n- Quy định kỷ luật cứng: chỉ duyệt bản vẽ Shopdrawing có đủ chữ ký phối hợp 3 bộ môn và không cho phép thi công ngoài hiện trường nếu chưa qua bước nghiệm thu kiểm soát xung đột.\n\n3. Kéo lại 3 tuần đường găng:\n- Tái sắp xếp dây chuyền thi công theo từng zone, tăng ca cục bộ ở công tác hoàn thiện và lắp đặt MEP dạng tiền chế (prefab) để lấy lại 3 tuần mà không hy sinh chất lượng.',
-        legal: 'NĐ 06/2021/NĐ-CP (Quản lý chất lượng & Sự cố) • TCVN 3118 / TCVN 4453 • BIM LOD 350-400 • NCR'
+          '1. Xử lý ngay sự cố bê tông cột vách R28 không đạt (theo Nghị định 207/2026/NĐ-CP & TCVN):\n- Bước 1 (Khoanh vùng tức thì): Ban hành lệnh dừng đổ bê tông phần kết cấu chịu lực phía trên khu vực liên quan, lập biên bản sự cố chất lượng (NCR) có đủ CĐT – TVGS – Nhà thầu – Trạm trộn.\n- Bước 2 (Kiểm định khoa học): Tổ chức thí nghiệm không phá hủy (súng bật nẩy, siêu âm) kết hợp khoan rút lõi bê tông trực tiếp tại cấu kiện (theo TCVN 3118 / TCVN 12252) do phòng LAS-XD độc lập thực hiện.\n- Bước 3 (Tính toán & Phê duyệt biện pháp): Chuyển kết quả khoan lõi cho Tư vấn Thiết kế (TVTK) kiểm toán lại khả năng chịu lực. Nếu còn hệ số an toàn đạt chuẩn thì TVTK xác nhận bằng văn bản; nếu không đạt thì lập phương án gia cường (bọc sợi carbon CFRP, mở rộng tiết diện) hoặc đục bỏ đổ lại, toàn bộ chi phí do nhà thầu/trạm trộn chịu.\n\n2. Triệt tiêu xung đột KT – KC – MEP bằng quy trình BIM & Pull Planning:\n- Thiết lập "Phòng chiến tranh phối hợp kỹ thuật" (BIM Coordination Room) trong 72 giờ: gộp mô hình Revit KT-KC-MEP (LOD 350–400), chạy Clash Detection (Navisworks) chốt bản vẽ Combined Services Drawing (CSD) và bản vẽ lỗ mở xuyên dầm/vách trước khi thi công ít nhất 14 ngày.\n- Quy định kỷ luật cứng: chỉ duyệt bản vẽ Shopdrawing có đủ chữ ký phối hợp 3 bộ môn và không cho phép thi công ngoài hiện trường nếu chưa qua bước nghiệm thu kiểm soát xung đột.\n\n3. Kéo lại 3 tuần đường găng:\n- Tái sắp xếp dây chuyền thi công theo từng zone, tăng ca cục bộ ở công tác hoàn thiện và lắp đặt MEP dạng tiền chế (prefab) để lấy lại 3 tuần mà không hy sinh chất lượng.',
+        legal: 'NĐ 207/2026/NĐ-CP (Quản lý chất lượng & Sự cố) • TCVN 3118 / TCVN 4453 • BIM LOD 350-400 • NCR'
       },
       {
         id: 'round-4',
@@ -1677,8 +1753,8 @@ const SafeTTS = {
         trap:
           'Bẫy ưu tiên tiến độ bỏ qua tính mạng con người. Với các Tập đoàn lớn, ATLĐ và PCCC thi công là lằn ranh đỏ tuyệt đối (Zero Fatality).',
         modelAnswer:
-          '1. Ưu tiên số 1 – Chặn đứng ngay nguy cơ tai nạn & cháy nổ (Zero Tolerance):\n- Lập tức ban hành Lệnh dừng thi công khẩn cấp (Stop Work Order) tại khu vực vi phạm làm việc trên cao và hàn cắt không có Giấy phép làm việc sinh nhiệt (Hot Work Permit), che chắn tia lửa và bình chữa cháy tại chỗ.\n- Căn cứ NĐ 06/2021/NĐ-CP và Luật PCCC 55/2024: phạt nguội nghiêm theo hợp đồng, buộc nhà thầu tái huấn luyện ATLĐ, bổ sung dây đai an toàn 2 móc, lưới chống rơi và người giám sát cháy (Fire Watch) trước khi cho phép mở lại khu vực.\n\n2. Giải quyết tận gốc khủng hoảng công nhân ngừng việc & dòng tiền nhà thầu phụ:\n- Triệu tập ngay Lãnh đạo Tổng thầu và Nhà thầu phụ MEP để đối chiếu hồ sơ thanh toán thực tế.\n- Không để công nhân tụ tập kích động gây mất an ninh/hình ảnh Tập đoàn: đề xuất cơ chế thanh toán 3 bên (Direct Payment Agreement) nếu hợp đồng cho phép — Chủ đầu tư chuyển thẳng phần giá trị đã nghiệm thu để trả lương công nhân và khấu trừ trực tiếp vào công nợ Tổng thầu.\n\n3. Dự phòng năng lực thi công & Kiểm soát lâu dài:\n- Nếu nhà thầu phụ mất khả năng duy trì quân số, kích hoạt ngay danh sách nhà thầu dự phòng (Backup Vendor) hỗ trợ cuốn chiếu.\n- Áp dụng điểm danh kiểm soát quân số hằng ngày bằng mã QR/nhận diện, họp Safety Stand-down toàn công trường 15 phút và đánh giá KPI nhà thầu hàng tuần.',
-        legal: 'NĐ 06/2021/NĐ-CP (Quản lý ATLĐ) • QCVN 18:2021/BXD • Luật PCCC 55/2024 • Stop Work Order'
+          '1. Ưu tiên số 1 – Chặn đứng ngay nguy cơ tai nạn & cháy nổ (Zero Tolerance):\n- Lập tức ban hành Lệnh dừng thi công khẩn cấp (Stop Work Order) tại khu vực vi phạm làm việc trên cao và hàn cắt không có Giấy phép làm việc sinh nhiệt (Hot Work Permit), che chắn tia lửa và bình chữa cháy tại chỗ.\n- Căn cứ NĐ 207/2026/NĐ-CP và Luật PCCC 55/2024: phạt nguội nghiêm theo hợp đồng, buộc nhà thầu tái huấn luyện ATLĐ, bổ sung dây đai an toàn 2 móc, lưới chống rơi và người giám sát cháy (Fire Watch) trước khi cho phép mở lại khu vực.\n\n2. Giải quyết tận gốc khủng hoảng công nhân ngừng việc & dòng tiền nhà thầu phụ:\n- Triệu tập ngay Lãnh đạo Tổng thầu và Nhà thầu phụ MEP để đối chiếu hồ sơ thanh toán thực tế.\n- Không để công nhân tụ tập kích động gây mất an ninh/hình ảnh Tập đoàn: đề xuất cơ chế thanh toán 3 bên (Direct Payment Agreement) nếu hợp đồng cho phép — Chủ đầu tư chuyển thẳng phần giá trị đã nghiệm thu để trả lương công nhân và khấu trừ trực tiếp vào công nợ Tổng thầu.\n\n3. Dự phòng năng lực thi công & Kiểm soát lâu dài:\n- Nếu nhà thầu phụ mất khả năng duy trì quân số, kích hoạt ngay danh sách nhà thầu dự phòng (Backup Vendor) hỗ trợ cuốn chiếu.\n- Áp dụng điểm danh kiểm soát quân số hằng ngày bằng mã QR/nhận diện, họp Safety Stand-down toàn công trường 15 phút và đánh giá KPI nhà thầu hàng tuần.',
+        legal: 'NĐ 207/2026/NĐ-CP (Quản lý ATLĐ) • QCVN 18:2021/BXD • Luật PCCC 55/2024 • Stop Work Order'
       },
       {
         id: 'round-6',
@@ -1687,12 +1763,12 @@ const SafeTTS = {
         difficulty: 'Đích đến thương hiệu',
         panelistIdx: 5,
         question:
-          'Dự án chuẩn bị bàn giao 1.000 căn hộ/nhà phố cho khách hàng đúng cam kết Hợp đồng mua bán. Các mốc bắt buộc gồm nghiệm thu PCCC theo Luật 55/2024, kiểm tra công tác nghiệm thu của Cơ quan chuyên môn (NĐ 06/2021) và kiểm soát lỗi hoàn thiện. PM tổ chức chiến dịch 60 ngày nước rút thế nào để tỷ lệ nhận nhà lần đầu trên 90%?',
+          'Dự án chuẩn bị bàn giao 1.000 căn hộ/nhà phố cho khách hàng đúng cam kết Hợp đồng mua bán. Các mốc bắt buộc gồm nghiệm thu PCCC theo Luật 55/2024, kiểm tra công tác nghiệm thu của Cơ quan chuyên môn (NĐ 207/2026) và kiểm soát lỗi hoàn thiện. PM tổ chức chiến dịch 60 ngày nước rút thế nào để tỷ lệ nhận nhà lần đầu trên 90%?',
         trap:
           'Kiểm tra tư duy "Customer-centric PM": dự án chỉ thực sự thành công khi đủ điều kiện pháp lý đưa vào sử dụng, khách hàng hài lòng nhận nhà và Ban Quản lý vận hành tiếp nhận trơn tru.',
         modelAnswer:
-          '1. Khóa chặt 2 "Chìa khóa pháp lý" trước ngày bàn giao (Không có không được bàn giao):\n- Nghiệm thu PCCC theo Luật PCCC & CNCH 55/2024/QH15: chạy thử liên động hệ thống báo cháy, tăng áp cầu thang, hút khói, sprinkler trước tối thiểu 30 ngày (Pre-testing) để ra văn bản chấp thuận nghiệm thu PCCC ngay lần đầu.\n- Kiểm tra công tác nghiệm thu hoàn thành công trình của Cơ quan chuyên môn về xây dựng (Cục Giám định / Sở XD theo Điều 24 NĐ 06/2021/NĐ-CP): hoàn thiện 100% hồ sơ hoàn công, biên bản nghiệm thu thiết bị, đo đạc diện tích thông thủy chuẩn Luật Nhà ở & KDBĐS 2023.\n\n2. Chiến dịch kiểm soát chất lượng 3 lớp (Zero-Defect Handover) trong 60 ngày:\n- Lớp 1 (Ngày D-60 đến D-35): Nhà thầu tự nghiệm thu & test nước chống thấm sàn vệ sinh, lô gia, test áp lực ống cấp nước, đóng điện.\n- Lớp 2 (Ngày D-35 đến D-15): Bộ phận QA/QC CĐT + TVGS + Ban Quản lý Vận hành (Property Management) đi nghiệm thu nội bộ (Soft Handover), đánh dấu toàn bộ lỗi (Snagging/Defect List) trên ứng dụng số hóa kèm ảnh chụp và hạn khắc phục 7 ngày.\n- Lớp 3 (Ngày D-15 đến D-1): Phối hợp CSKH vệ sinh công nghiệp, kiểm tra lại 100% căn đạt chuẩn "Ready-to-Handover" và sắp lịch đón khách theo khung giờ (trung bình 25–35 căn/ngày có đội sửa nhanh Quick-fix túc trực tại tầng).\n\n3. Chuyển giao vận hành & Bảo hành (O&M & DLP):\n- Bàn giao trọn bộ bản vẽ hoàn công As-built/BIM 6D-7D, hướng dẫn vận hành O&M, đào tạo kỹ thuật tòa nhà và khóa bảo lãnh bảo hành của nhà thầu (thường 5% trong 12–24 tháng) để xử lý triệt để mọi phát sinh sau bàn giao.',
-        legal: 'NĐ 06/2021/NĐ-CP (Điều 24) • Luật PCCC 55/2024 • Luật Nhà ở & KDBĐS 2023 • Soft Handover & DLP'
+          '1. Khóa chặt 2 "Chìa khóa pháp lý" trước ngày bàn giao (Không có không được bàn giao):\n- Nghiệm thu PCCC theo Luật PCCC & CNCH 55/2024/QH15: chạy thử liên động hệ thống báo cháy, tăng áp cầu thang, hút khói, sprinkler trước tối thiểu 30 ngày (Pre-testing) để ra văn bản chấp thuận nghiệm thu PCCC ngay lần đầu.\n- Kiểm tra công tác nghiệm thu hoàn thành công trình của Cơ quan chuyên môn về xây dựng (Cục Giám định / Sở XD theo NĐ 207/2026/NĐ-CP và TT 32/2026/TT-BXD): hoàn thiện 100% hồ sơ hoàn công, biên bản nghiệm thu thiết bị, đo đạc diện tích thông thủy chuẩn Luật Nhà ở & KDBĐS 2023.\n\n2. Chiến dịch kiểm soát chất lượng 3 lớp (Zero-Defect Handover) trong 60 ngày:\n- Lớp 1 (Ngày D-60 đến D-35): Nhà thầu tự nghiệm thu & test nước chống thấm sàn vệ sinh, lô gia, test áp lực ống cấp nước, đóng điện.\n- Lớp 2 (Ngày D-35 đến D-15): Bộ phận QA/QC CĐT + TVGS + Ban Quản lý Vận hành (Property Management) đi nghiệm thu nội bộ (Soft Handover), đánh dấu toàn bộ lỗi (Snagging/Defect List) trên ứng dụng số hóa kèm ảnh chụp và hạn khắc phục 7 ngày.\n- Lớp 3 (Ngày D-15 đến D-1): Phối hợp CSKH vệ sinh công nghiệp, kiểm tra lại 100% căn đạt chuẩn "Ready-to-Handover" và sắp lịch đón khách theo khung giờ (trung bình 25–35 căn/ngày có đội sửa nhanh Quick-fix túc trực tại tầng).\n\n3. Chuyển giao vận hành & Bảo hành (O&M & DLP):\n- Bàn giao trọn bộ bản vẽ hoàn công As-built/BIM 6D-7D, hướng dẫn vận hành O&M, đào tạo kỹ thuật tòa nhà và khóa bảo lãnh bảo hành của nhà thầu (thường 5% trong 12–24 tháng) để xử lý triệt để mọi phát sinh sau bàn giao.',
+        legal: 'NĐ 207/2026/NĐ-CP (Điều 24) • Luật PCCC 55/2024 • Luật Nhà ở & KDBĐS 2023 • Soft Handover & DLP'
       }
     ];
 
@@ -1730,27 +1806,27 @@ const SafeTTS = {
         id: 'qc-3',
         tag: 'Pháp lý',
         title: '3. Vướng pháp lý GPXD / 1/500 / PCCC Luật 55/2024',
-        trap: 'Bẫy xem bạn có dám "làm chui" hay biết xoay xở hợp pháp theo NĐ 175/2024.',
+        trap: 'Bẫy xem bạn có dám "làm chui" hay biết xoay xở hợp pháp theo NĐ 217/2026.',
         whisper: 'Tuyệt đối không khởi công khi chưa đủ điều kiện, tách việc chuẩn bị hợp pháp và thẩm định song song theo Nghị định 175.',
         bullets: [
-          'Tuân thủ tuyệt đối Điều 107 Luật Xây dựng & NĐ 175/2024: không thi công phần công trình khi chưa có GPXD/miễn GPXD hợp lệ.',
+          'Tuân thủ tuyệt đối Điều 107 Luật Xây dựng & NĐ 217/2026: không thi công phần công trình khi chưa có GPXD/miễn GPXD hợp lệ.',
           'Triển khai trước các công tác chuẩn bị hợp pháp (khảo sát, rào chắn, cọc thử có chấp thuận) và xin phân kỳ GPXD phần ngầm.',
           'Thẩm tra độc lập PCCC theo Luật 55/2024 & QCVN 06 ngay từ TKCS để nộp một lần đạt, rút ngắn thời gian chờ.'
         ],
-        legal: 'Luật XD 62/2020 • NĐ 175/2024/NĐ-CP • Luật PCCC 55/2024/QH15 • QCVN 06'
+        legal: 'Luật XD 135/2025 • NĐ 217/2026/NĐ-CP • Luật PCCC 55/2024/QH15 • QCVN 06'
       },
       {
         id: 'qc-4',
         tag: 'Chất lượng',
         title: '4. Lỗi bê tông R28 / Thấm / Sự cố kết cấu nghiêm trọng',
-        trap: 'Kiểm tra tính trung thực nghề nghiệp và hiểu biết trình tự xử lý sự cố theo NĐ 06/2021.',
+        trap: 'Kiểm tra tính trung thực nghề nghiệp và hiểu biết trình tự xử lý sự cố theo NĐ 207/2026.',
         whisper: 'Dừng ngay vùng ảnh hưởng, lập biên bản không phù hợp, khoan lõi kiểm định độc lập và chờ thiết kế tính toán gia cường.',
         bullets: [
           'Khoanh vùng dừng thi công phía trên, lập phiếu NCR ghi nhận đủ các bên (CĐT – TVGS – Nhà thầu – Trạm trộn).',
           'Thuê đơn vị LAS-XD độc lập khoan rút lõi nén mẫu thực tế tại cấu kiện theo TCVN.',
           'Chuyển TVTK kiểm toán khả năng chịu lực: duyệt phương án gia cường hoặc đập bỏ làm lại bằng chi phí nhà thầu.'
         ],
-        legal: 'NĐ 06/2021/NĐ-CP • TCVN 3118 • NCR • Thí nghiệm LAS-XD độc lập'
+        legal: 'NĐ 207/2026/NĐ-CP • TCVN 3118 • NCR • Thí nghiệm LAS-XD độc lập'
       },
       {
         id: 'qc-5',
@@ -1776,7 +1852,7 @@ const SafeTTS = {
           'Phân tích phương án thay thế: giữ nguyên chuẩn QCVN 18:2021/BXD, thay vào đó tăng ca hợp pháp, tăng mũi thi công hoặc áp dụng biện pháp cơ giới hóa/tiền chế.',
           'Báo cáo thẳng bằng số liệu rủi ro và phương án kéo tiến độ an toàn để Ban Lãnh đạo yên tâm ủng hộ.'
         ],
-        legal: 'QCVN 18:2021/BXD • NĐ 06/2021 • Zero Fatality • Stop Work Order'
+        legal: 'QCVN 18:2021/BXD • NĐ 207/2026 • Zero Fatality • Stop Work Order'
       },
       {
         id: 'qc-7',
@@ -1820,12 +1896,12 @@ const SafeTTS = {
     ];
 
     /* ====================================================================
-       THƯ VIỆN QUY TRÌNH PHÁP LÝ XÂY DỰNG (CẬP NHẬT NĐ 175/2024 & PCCC 55/2024)
+       THƯ VIỆN QUY TRÌNH PHÁP LÝ XÂY DỰNG (CẬP NHẬT NĐ 217/2026 & PCCC 55/2024)
        ==================================================================== */
     const LEGAL_PROCESS_LIBRARY = [
       {
         phase: 'Giai đoạn 1: Chuẩn bị đầu tư & Quy hoạch',
-        law: 'Luật Đầu tư • Luật Đất đai 2024 • Luật Xây dựng 62/2020',
+        law: 'Luật Đầu tư • Luật Đất đai 2024 • Luật Xây dựng 135/2025',
         steps: [
           '1. Phê duyệt Quy hoạch chi tiết tỷ lệ 1/500 (hoặc Tổng mặt bằng theo quy định mới).',
           '2. Chấp thuận chủ trương đầu tư đồng thời chấp thuận nhà đầu tư (hoặc đấu thầu/đấu giá quyền sử dụng đất).',
@@ -1835,28 +1911,28 @@ const SafeTTS = {
       },
       {
         phase: 'Giai đoạn 2: Thiết kế, Thẩm định, PCCC & Cấp GPXD',
-        law: 'Nghị định 175/2024/NĐ-CP • Luật PCCC & CNCH 55/2024/QH15 • QCVN 06',
+        law: 'Nghị định 217/2026/NĐ-CP • Luật PCCC & CNCH 55/2024/QH15 • QCVN 06',
         steps: [
-          '1. Lập Báo cáo nghiên cứu khả thi (BCNCKT) gồm Thiết kế cơ sở (TKCS) -> Thẩm tra độc lập -> Trình Cơ quan chuyên môn về xây dựng (Cục QLXD / Sở XD) thẩm định theo phân cấp NĐ 175/2024.',
+          '1. Lập Báo cáo nghiên cứu khả thi (BCNCKT) gồm Thiết kế cơ sở (TKCS) -> Thẩm tra độc lập -> Trình Cơ quan chuyên môn về xây dựng (Cục QLXD / Sở XD) thẩm định theo phân cấp NĐ 217/2026.',
           '2. Thẩm định thiết kế về PCCC theo Luật PCCC & CNCH 55/2024/QH15 (hiệu lực 01/07/2025) & QCVN 06 về an toàn cháy cho nhà và công trình.',
           '3. Chủ đầu tư phê duyệt Dự án đầu tư xây dựng -> Triển khai Thiết kế bản vẽ thi công (TKBVTC), thẩm tra và thẩm định bước thiết kế sau TKCS (nếu thuộc diện yêu cầu).',
-          '4. Xin cấp Giấy phép xây dựng (GPXD) hoặc hoàn tất điều kiện miễn GPXD theo Điều 89 Luật XD 62/2020 & NĐ 175/2024 (có thể phân kỳ GPXD phần ngầm trước).',
+          '4. Xin cấp Giấy phép xây dựng (GPXD) hoặc hoàn tất điều kiện miễn GPXD theo Luật Xây dựng 135/2025/QH15 & NĐ 217/2026/NĐ-CP (có thể phân kỳ GPXD phần ngầm trước).',
           '5. Đáp ứng đủ Điều kiện khởi công (Điều 107 Luật XD) & gửi Thông báo khởi công trước tối thiểu 03 ngày làm việc kèm hồ sơ theo quy định.'
         ]
       },
       {
         phase: 'Giai đoạn 3: Thi công, Quản lý Chất lượng & Chi phí',
-        law: 'Nghị định 06/2021/NĐ-CP • QCVN 18:2021/BXD • Hệ thống TCVN & FIDIC',
+        law: 'Nghị định 207/2026/NĐ-CP • QCVN 18:2021/BXD • Hệ thống TCVN & FIDIC',
         steps: [
           '1. Kiểm tra năng lực nhà thầu, chứng chỉ hành nghề Chỉ huy trưởng/TVGS, phê duyệt Biện pháp thi công (BPTC), Kế hoạch ATLĐ & PCCC công trường, Kế hoạch kiểm tra thí nghiệm (ITP).',
           '2. Tổ chức phối hợp thiết kế BIM (Clash Detection), phát hành bản vẽ Shopdrawing & CSD trước thi công tối thiểu 14 ngày.',
-          '3. Quản lý chất lượng vật liệu đầu vào (CO/CQ, thí nghiệm LAS-XD), Nhật ký thi công, Nghiệm thu công việc xây dựng và Nghiệm thu chuyển bước giai đoạn theo NĐ 06/2021.',
+          '3. Quản lý chất lượng vật liệu đầu vào (CO/CQ, thí nghiệm LAS-XD), Nhật ký thi công, Nghiệm thu công việc xây dựng và Nghiệm thu chuyển bước giai đoạn theo NĐ 207/2026.',
           '4. Kiểm soát chi phí & hợp đồng: Quản lý khối lượng BOQ, kiểm soát phát sinh VO/EOT chặt chẽ theo điều khoản FIDIC, ngăn chặn lỗi chậm song song và phát sinh vượt ngân sách (EAC vs BAC).'
         ]
       },
       {
         phase: 'Giai đoạn 4: Nghiệm thu Hoàn thành, Bàn giao & Vận hành',
-        law: 'NĐ 06/2021/NĐ-CP (Điều 24) • Luật PCCC 55/2024 • Luật Nhà ở & KDBĐS 2023',
+        law: 'NĐ 207/2026/NĐ-CP (Điều 24) • Luật PCCC 55/2024 • Luật Nhà ở & KDBĐS 2023',
         steps: [
           '1. Chạy thử đơn động và liên động toàn bộ hệ thống MEP & PCCC -> Nghiệm thu PCCC và nhận văn bản chấp thuận kết quả nghiệm thu về PCCC theo Luật 55/2024.',
           '2. Hoàn thiện bản vẽ hoàn công (As-built), Hồ sơ quản lý chất lượng, đo đạc diện tích thực tế -> Trình Cơ quan chuyên môn về xây dựng (Cục Giám định / Sở XD) kiểm tra công tác nghiệm thu và ra Thông báo chấp thuận kết quả nghiệm thu.',
@@ -1876,7 +1952,7 @@ const SafeTTS = {
       { cat: 'Chi phí & Hợp đồng', term: 'EAC vs BAC / Value Engineering (VE)', desc: 'Dự báo chi phí hoàn thành so với ngân sách duyệt; tối ưu kỹ thuật giữ công năng giảm chi phí.' },
       { cat: 'Chi phí & Hợp đồng', term: 'FIDIC Time-bar & Concurrent Delay', desc: 'Thời hiệu thông báo khiếu nại và phân tích lỗi chậm song song khi thẩm định VO/EOT.' },
       { cat: 'Chi phí & Hợp đồng', term: 'Descoping & Direct Payment', desc: 'Tách gói nhà thầu yếu đúng hợp đồng và cơ chế thanh toán 3 bên xử lý khủng hoảng tổ đội.' },
-      { cat: 'Pháp lý & Kỹ thuật', term: 'NĐ 175/2024 & NĐ 06/2021', desc: 'Hai nghị định xương sống về quản lý dự án đầu tư xây dựng và quản lý chất lượng/thi công.' },
+      { cat: 'Pháp lý & Kỹ thuật', term: 'NĐ 217/2026 & NĐ 207/2026', desc: 'Hai nghị định xương sống về quản lý dự án đầu tư xây dựng và quản lý chất lượng/thi công.' },
       { cat: 'Pháp lý & Kỹ thuật', term: 'Luật PCCC & CNCH 55/2024/QH15', desc: 'Luật PCCC mới hiệu lực 01/07/2025, yêu cầu tuân thủ chặt thẩm định & nghiệm thu PCCC.' },
       { cat: 'Pháp lý & Kỹ thuật', term: 'BIM Clash Detection & CSD', desc: 'Rà soát xung đột đa bộ môn KT-KC-MEP trước thi công, phát hành bản vẽ tổng hợp CSD.' },
       { cat: 'Bàn giao & Vận hành', term: 'Zero-Defect Soft Handover & DLP', desc: 'Nghiệm thu nội bộ 3 lớp chặn lỗi trước khi mời khách nhận nhà và khóa bảo lãnh bảo hành.' }
@@ -2345,7 +2421,7 @@ const SafeTTS = {
           setGlobalStatus('Đang lắng nghe liên tục (vi-VN)...', 'listening');
         } else {
           badge.textContent = '🔓 Micro sẵn sàng';
-          setGlobalStatus(navigator.onLine ? 'Sẵn sàng (v2 Đa giọng • Offline Core)' : 'Chế độ Offline 100% (Dữ liệu lõi sẵn sàng)', navigator.onLine ? '' : 'offline');
+          setGlobalStatus(navigator.onLine ? 'Sẵn sàng (v5 Xây dựng • Hội đồng chuyên gia)' : 'Chế độ Offline 100% (Dữ liệu lõi sẵn sàng)', navigator.onLine ? '' : 'offline');
         }
       },
 
@@ -2692,8 +2768,8 @@ const SafeTTS = {
       }
 
       sp +=
-        'Nguyên tắc trả lời: Thực chiến, sắc sảo bậc Giám đốc/Chuyên gia đầu ngành, có cấu trúc rõ ràng, trích dẫn chính xác quy chuẩn/điều luật hiện hành, không nói sáo rỗng, tiếng Việt tự nhiên và chuyên nghiệp.';
-      return sp;
+        'Nguyên tắc trả lời: Thực chiến, sắc sảo bậc Giám đốc/Chuyên gia đầu ngành, có cấu trúc rõ ràng, trích dẫn chính xác quy chuẩn/điều luật hiện hành, không nói sáo rỗng, tiếng Việt tự nhiên và chuyên nghiệp. Khi người hỏi nêu nhiều ý, phải trả lời ĐỦ TỪNG Ý theo thứ tự.';
+      return sp + (typeof CX_COUNCIL !== 'undefined' ? CX_COUNCIL : '');
     }
 
     function buildActiveDocParts(includeDocs, perDocChars) {
@@ -2709,7 +2785,14 @@ const SafeTTS = {
 
       for (let i = 0; i < activeDocs.length; i++) {
         const d = activeDocs[i];
-        if (d.kind === 'text') {
+        if (d.kind === 'link') {
+          if (/youtu\.?be/i.test(d.url)) {
+            parts.push({ text: '[Video YouTube đính kèm: ' + d.url + ']' });
+            parts.push({ fileData: { fileUri: d.url, mimeType: 'video/*' } });
+          } else {
+            parts.push({ text: '[LINK THAM KHẢO – hãy đọc nội dung trang nếu truy cập được: ' + d.url + ']' });
+          }
+        } else if (d.kind === 'text') {
           const snippet = (d.textContent || '').slice(0, perDocChars || 45000);
           parts.push({
             text: '--- BẮT ĐẦU TÀI LIỆU: ' + d.name + ' [' + d.category + '] ---\n' + snippet + '\n--- KẾT THÚC TÀI LIỆU: ' + d.name + ' ---\n'
@@ -2779,11 +2862,21 @@ const SafeTTS = {
       if (systemPrompt && useSystemInstruction) {
         body.systemInstruction = { parts: [{ text: systemPrompt }] };
       }
-      return FastAI.call({
-        key: apiKey, model: modelName, body: body,
-        onDelta: o.onDelta, signal: o.signal,
-        firstTokenMs: o.firstTokenMs || 15000, totalMs: o.totalMs || 50000
-      });
+      const callOnce = function () {
+        return FastAI.call({
+          key: apiKey, model: modelName, body: body,
+          onDelta: o.onDelta, signal: o.signal,
+          firstTokenMs: o.firstTokenMs || 15000, totalMs: o.totalMs || 50000
+        });
+      };
+      if (JSON.stringify(contents).indexOf('[LINK THAM KHẢO') !== -1 && !o.json) {
+        body.tools = [{ url_context: {} }];
+        try { return await callOnce(); } catch (e) {
+          if (e.status !== 400) throw e;
+          delete body.tools; // model chưa hỗ trợ đọc link → gửi lại không kèm công cụ đọc link
+        }
+      }
+      return callOnce();
     }
 
     async function callGeminiAPI(options) {
@@ -2897,14 +2990,16 @@ const SafeTTS = {
 
     function handleLiveSpeechResult(finalText, interimText) {
       if (finalText) {
-        state.liveTranscriptLog.push({ time: nowTimeStr(), text: finalText });
-        if (state.liveTranscriptLog.length > 25) state.liveTranscriptLog.shift();
+        const ln = { time: nowTimeStr(), text: finalText };
+        state.liveTranscriptLog.push(ln);
+        if (typeof CXR !== 'undefined') CXR.full.push(ln);
+        if (state.liveTranscriptLog.length > 40 && !(typeof CXR !== 'undefined' && CXR.active)) state.liveTranscriptLog.shift();
       }
       state.liveInterim = interimText;
       renderLiveTranscript();
 
       clearTimeout(state.silenceTimer);
-      if ($('chkAutoAnalyze').checked && (finalText || interimText)) {
+      if ($('chkAutoAnalyze').checked && (finalText || interimText) && !(typeof CXR !== 'undefined' && CXR.active)) {
         const sec = parseFloat($('selSilenceSec').value) || 2;
         state.silenceTimer = setTimeout(function () {
           const latest = getLatestLiveQuestion();
@@ -2930,7 +3025,7 @@ const SafeTTS = {
         ['tiến độ', 'chậm', 'đường găng', 'trễ', 'fast-track'],
         ['vo', 'phát sinh', 'fidic', 'eot', 'chi phí', 'giá', 'hợp đồng'],
         ['pháp lý', 'gpxd', 'giấy phép', '175', 'pccc', '55/2024', '1/500', 'khởi công'],
-        ['bê tông', 'r28', 'thấm', 'nứt', 'kết cấu', 'chất lượng', '06/2021', 'mẫu'],
+        ['bê tông', 'r28', 'thấm', 'nứt', 'kết cấu', 'chất lượng', '207/2026', 'mẫu'],
         ['xung đột', 'mep', 'bim', 'bản vẽ', 'dầm', 'ống gió', 'shopdrawing'],
         ['an toàn', 'atlđ', 'tai nạn', 'cháy', 'hàn cắt', 'ép tiến độ'],
         ['bàn giao', 'khách hàng', 'khiếu nại', 'căn hộ', 'snagging', 'bảo hành'],
@@ -2973,7 +3068,7 @@ const SafeTTS = {
             return {
               whisper: String(obj.whisper_30w || '').trim(),
               trap: String(obj.trap || '').trim(),
-              bullets: Array.isArray(obj.star_bullets) ? obj.star_bullets.slice(0, 3) : [],
+              bullets: Array.isArray(obj.star_bullets) ? obj.star_bullets.slice(0, 6) : [],
               fullAnswer: String(obj.full_answer || rawText).trim(),
               keywords: Array.isArray(obj.keywords_legal) ? obj.keywords_legal.join(' • ') : String(obj.keywords_legal || '')
             };
@@ -3006,8 +3101,9 @@ const SafeTTS = {
         li.textContent = bullets[i];
         ul.appendChild(li);
       }
-      $('resFullAnswer').textContent = res.fullAnswer || '—';
+      $('resFullAnswer').textContent = cxPretty(res.fullAnswer) || '—';
       $('resKeywords').textContent = res.keywords || '—';
+      cxRenderLinks($('cxKwLinks'), (res.keywords || '') + ' ' + (res.fullAnswer || ''));
 
       if (alreadySpoke) {
         // đã đọc phần nhắc tai nghe ngay khi AI vừa viết xong
@@ -3035,7 +3131,7 @@ const SafeTTS = {
       setGlobalStatus('AI đang phân tích câu hỏi...', 'locked');
 
       if (!getApiKey() || !navigator.onLine) {
-        const fallback = offlineFallbackMatch(q);
+        const fallback = cxOfflineMulti(q) || offlineFallbackMatch(q);
         renderLiveResult(fallback);
         $('btnAnalyzeNow').disabled = false;
         $('btnAnalyzeNow').textContent = '⚡ Phân tích ngay';
@@ -3046,13 +3142,14 @@ const SafeTTS = {
       const attachDocs = $('chkLiveAttachDocs').checked;
       const parts = buildActiveDocParts(attachDocs, 12000);
       const promptText =
-        'Câu hỏi vừa nghe được trong buổi phỏng vấn / hiện trường:\n"' + q + '"\n\n' +
+        'Bối cảnh: ' + (CXR.active ? CX_SITUATIONS[CXR.sit].name : 'phỏng vấn / họp / hiện trường xây dựng') + '. Câu nói vừa nghe được của người đối diện:\n"' + q + '"\n\n' +
+        'Bước 1: tách ĐỦ TẤT CẢ các ý, câu hỏi, yêu cầu trong câu nói (có thể 1–5 ý, kể cả ý nói lướt). Bước 2: trả lời từng ý theo thứ tự, có số liệu, giải pháp, văn bản hiện hành. Bước 3: câu chốt.\n' +
         'Hãy trả về DUY NHẤT một đối tượng JSON hợp lệ (không thêm markdown thừa) theo đúng cấu trúc sau:\n' +
         '{\n' +
         '  "whisper_30w": "Đúng 3 ý cốt lõi siêu ngắn, TỐI ĐA 25 đến 35 từ tiếng Việt, đọc nhanh vào tai nghe là hiểu ngay để nói lại tự nhiên",\n' +
         '  "trap": "Đúng 1 câu vạch trần ý đồ hoặc bẫy ẩn của nhà tuyển dụng / người hỏi",\n' +
-        '  "star_bullets": ["Ý chốt 1 theo khung STAR", "Ý chốt 2 theo khung STAR", "Ý chốt 3 theo khung STAR"],\n' +
-        '  "full_answer": "Câu trả lời mẫu nguyên văn bậc Giám đốc/Chuyên gia (120-200 từ), tự tin, sắc bén, thực chiến, nếu có tài liệu đính kèm hãy trích dẫn rõ Theo tài liệu [Tên file]...",\n' +
+        '  "star_bullets": ["Ý 1 – [tên ý]: trả lời ngắn", "Ý 2 – [tên ý]: trả lời ngắn", "... đủ số ý"],\n' +
+        '  "full_answer": "Câu trả lời nguyên văn văn nói bậc chuyên gia, TRẢ LỜI ĐỦ TỪNG Ý: Xin trả lời lần lượt N ý. Thứ nhất, về ...: ... Thứ hai, về ...: ... Tóm lại, ... (mỗi ý 2–4 câu, có số liệu/tiêu chuẩn; nếu có tài liệu đính kèm hãy trích Theo tài liệu [Tên file])",\n' +
         '  "keywords_legal": ["Từ khóa ăn điểm 1", "Số liệu KPI", "Điều luật / Nghị định / TCVN viện dẫn"]\n' +
         '}';
       parts.push({ text: promptText });
@@ -3079,8 +3176,8 @@ const SafeTTS = {
       try {
         const resp = await callGeminiAPI({
           contents: [{ role: 'user', parts: parts }],
-          json: true, maxTokens: 1400, onDelta: onDelta, signal: myAbort.signal,
-          firstTokenMs: 12000, totalMs: 40000
+          json: true, maxTokens: 2400, onDelta: onDelta, signal: myAbort.signal,
+          firstTokenMs: 12000, totalMs: 55000
         });
         if (state.liveAbort !== myAbort) return;
         const parsed = parseStructuredLiveResponse(resp.text);
@@ -3135,7 +3232,7 @@ const SafeTTS = {
         const card = document.createElement('div');
         card.className = 'doc-item';
 
-        const icon = doc.kind === 'image' ? '🖼️' : (doc.kind === 'pdf' ? '📕' : '📄');
+        const icon = doc.kind === 'image' ? '🖼️' : (doc.kind === 'pdf' ? '📕' : (doc.kind === 'media' ? '🎬' : (doc.kind === 'link' ? '' : '📄')));
 
         const top = document.createElement('div');
         top.className = 'doc-top';
@@ -3257,6 +3354,7 @@ const SafeTTS = {
 
     async function handleDocFileUpload(files) {
       if (!files || !files.length) return;
+      files = Array.prototype.slice.call(files); // chép danh sách trước khi ô chọn file bị xóa
       const category = $('selUploadCategory').value || 'Khác';
       let added = 0;
 
@@ -3287,10 +3385,23 @@ const SafeTTS = {
             docObj.kind = 'pdf';
             docObj.mimeType = 'application/pdf';
             docObj.base64Data = await readFileAsBase64(file);
+          } else if (/\.(mp4|mov|webm|3gp|m4v)$/i.test(lower) || /^video\//i.test(file.type) || /\.(mp3|m4a|wav|ogg|aac)$/i.test(lower) || /^audio\//i.test(file.type)) {
+            docObj.kind = 'media';
+            docObj.mimeType = file.type || (/\.(mp3|m4a|wav|ogg|aac)$/i.test(lower) ? 'audio/mpeg' : 'video/mp4');
+            docObj.base64Data = await readFileAsBase64(file);
+          } else if (/\.docx$/i.test(lower)) {
+            docObj.kind = 'text'; docObj.mimeType = 'text/plain';
+            docObj.textContent = await cxReadDocx(file);
+          } else if (/\.(xlsx|xls)$/i.test(lower)) {
+            docObj.kind = 'text'; docObj.mimeType = 'text/plain';
+            docObj.textContent = await cxReadXlsx(file);
+          } else if (/\.dwg$/i.test(lower)) {
+            showToast('⚠️ File DWG là dạng nhị phân, AI không đọc được. Anh xuất bản vẽ sang PDF hoặc ảnh rồi tải lên nhé.');
+            continue;
           } else {
             docObj.kind = 'text';
             docObj.mimeType = 'text/plain';
-            docObj.textContent = await readFileAsText(file);
+            docObj.textContent = (await readFileAsText(file)).slice(0, 300000);
           }
           await DocsDB.put(docObj);
           added++;
@@ -3450,7 +3561,7 @@ const SafeTTS = {
         'Hãy chấm điểm nghiêm khắc, công tâm và thực chiến theo thang điểm 10. Trả về JSON hợp lệ:\n' +
         '{\n' +
         '  "score": "8.0",\n' +
-        '  "verdict": "Nhận xét chốt 1 dòng (VD: Khá vững hiện trường, cần sắc hơn về pháp lý NĐ 175)",\n' +
+        '  "verdict": "Nhận xét chốt 1 dòng (VD: Khá vững hiện trường, cần sắc hơn về pháp lý NĐ 217)",\n' +
         '  "strengths": ["Điểm mạnh 1", "Điểm mạnh 2"],\n' +
         '  "weaknesses": ["Lỗ hổng / điểm yếu 1", "Điểm yếu 2"],\n' +
         '  "upgraded_answer": "Viết lại câu trả lời nâng cấp bậc Giám đốc (150-200 từ) dựa trên ý của ứng viên nhưng sắc bén và chuẩn luật hơn."\n' +
@@ -4340,7 +4451,7 @@ const SafeTTS = {
       $('btnTestPanelFemale').addEventListener('click', function () {
         const p = DEFAULT_APP_CONFIG.panelistProfiles[1];
         AudioController.speak(
-          'Xin chào, tôi là ' + p.name + ', ' + p.roleTitle + '. Anh hãy nêu rõ lộ trình thẩm định GPXD và PCCC theo NĐ 175 và Luật 55/2024.',
+          'Xin chào, tôi là ' + p.name + ', ' + p.roleTitle + '. Anh hãy nêu rõ lộ trình thẩm định GPXD và PCCC theo NĐ 217 và Luật 55/2024.',
           getPanelistVoiceOptions(p)
         );
       });
@@ -4431,6 +4542,318 @@ const SafeTTS = {
     /* ====================================================================
        KHỞI TẠO TOÀN BỘ ỨNG DỤNG (v2 MULTI-VOICE)
        ==================================================================== */
+
+    // ==================== v5 XÂY DỰNG (Tèo 20/12/2026): hội đồng chuyên gia, tình huống vô hạn theo vị trí, trả lời đủ ý, tổng kết, ghi âm → Drive, nguồn link/video/Word/Excel ====================
+    const LEGAL_2026 =
+      'Luật Xây dựng 135/2025/QH15 (hiệu lực 01/7/2026, thay Luật Xây dựng 50/2014 và các luật sửa đổi); Nghị định 217/2026/NĐ-CP (quản lý hoạt động xây dựng); Nghị định 212/2026/NĐ-CP (điều kiện năng lực, CSDL hoạt động xây dựng); ' +
+      'Nghị định 206/2026/NĐ-CP (quản lý chi phí đầu tư xây dựng, thay NĐ 10/2021 từ 01/7/2026); Nghị định 207/2026/NĐ-CP (quản lý chất lượng công trình); Nghị định 339/2026/NĐ-CP (xử phạt vi phạm hành chính xây dựng); ' +
+      'Thông tư 32/2026/TT-BXD (quản lý chất lượng), 33/2026/TT-BXD (đánh giá an toàn), 34/2026/TT-BXD (cấp công trình), 36/2026/TT-BXD (quản lý chi phí); Nghị định 214/2025/NĐ-CP (đấu thầu); ' +
+      'Luật PCCC & CNCH 55/2024/QH15; QCVN 06 về an toàn cháy; Luật Nhà ở & Luật Kinh doanh BĐS 2023; hệ thống TCVN thi công – nghiệm thu; hợp đồng FIDIC. ' +
+      'LƯU Ý: Luật XD 50/2014 (sửa đổi bởi Luật 62/2020), NĐ 15/2021, NĐ 175/2024, NĐ 06/2021, NĐ 10/2021 chỉ nhắc khi nói về chuyển tiếp hoặc dự án áp dụng trước 01/7/2026; số điều khoản của văn bản mới nếu không chắc thì ghi "cần đối chiếu".';
+
+    const CX_EXPERTS = [
+      { id: 'kts', ico: '🏛️', name: 'Kiến trúc sư chủ trì', focus: 'công năng, quy hoạch, thẩm mỹ, hồ sơ thiết kế, phối hợp bộ môn' },
+      { id: 'kc', ico: '🏗️', name: 'Kỹ sư kết cấu', focus: 'móng, khung BTCT, thép, tải trọng, nứt, võng, gia cường, TCVN kết cấu' },
+      { id: 'mep', ico: '⚡', name: 'Kỹ sư MEP & PCCC', focus: 'điện, nước, HVAC, PCCC theo Luật 55/2024 và QCVN 06, xung đột MEP' },
+      { id: 'qs', ico: '💰', name: 'QS – Dự toán & Hợp đồng', focus: 'bóc khối lượng, định mức, đơn giá, NĐ 206/2026, VO, thanh quyết toán, FIDIC' },
+      { id: 'pm', ico: '📅', name: 'PM – Quản lý dự án & Tiến độ', focus: 'đường găng, nguồn lực, dòng tiền, quản lý nhà thầu, báo cáo chủ đầu tư' },
+      { id: 'gs', ico: '🦺', name: 'TVGS – QA/QC & Nghiệm thu', focus: 'giám sát chất lượng, nghiệm thu, hồ sơ chất lượng, hoàn công theo NĐ 207/2026 và TT 32/2026' },
+      { id: 'hse', ico: '⛑️', name: 'An toàn lao động – HSE', focus: 'ATLĐ, giàn giáo, làm việc trên cao, điện, PCCC công trường, xử lý sự cố' },
+      { id: 'pl', ico: '⚖️', name: 'Pháp lý xây dựng & Đấu thầu', focus: 'Luật XD 135/2025, NĐ 217/2026, cấp phép, đấu thầu NĐ 214/2025, xử phạt NĐ 339/2026, tranh chấp hợp đồng' },
+      { id: 'bim', ico: '🧊', name: 'BIM Manager', focus: 'mô hình 3D–7D, phối hợp va chạm, IFC, CDE' },
+      { id: 'hr', ico: '🎤', name: 'Chuyên gia tuyển dụng & đàm phán', focus: 'cách trả lời phỏng vấn, đàm phán lương, ứng biến với người hỏi khó, nhận diện bẫy' }
+    ];
+    const CX_COUNCIL = '\n\nBẠN LÀ HỘI ĐỒNG CHUYÊN GIA XÂY DỰNG gồm: ' + CX_EXPERTS.map(function (e) { return e.ico + ' ' + e.name + ' (' + e.focus + ')'; }).join('; ') +
+      '. Cả hội đồng cùng xét mỗi câu hỏi; chọn chuyên gia phù hợp nhất để trả lời từng ý. Văn bản pháp lý hiện hành bắt buộc: ' + LEGAL_2026 + ' Không bịa số hiệu, số liệu; chỗ nào cần kiểm tra thực tế thì nói rõ.';
+
+    // Bối cảnh tình huống + người đối diện (dùng cho diễn tập vô hạn)
+    const CX_SITUATIONS = {
+      phongvan: { name: '🎤 Phỏng vấn tuyển dụng', opps: [['Hội đồng tuyển dụng – Giám đốc Khối', 'hỏi xoáy năng lực, KPI, tình huống thực tế, lương'], ['Trưởng phòng Nhân sự', 'hỏi động cơ nghỉ việc, điểm yếu, lương mong muốn'], ['Giám đốc Kỹ thuật', 'hỏi sâu chuyên môn, tiêu chuẩn, tính toán']] },
+      giaoban: { name: '📋 Họp giao ban công trường', opps: [['Đại diện Chủ đầu tư', 'ép tiến độ, chất vấn chậm trễ, đòi cam kết'], ['Chỉ huy trưởng nhà thầu', 'đổ lỗi bản vẽ, thiếu mặt bằng, xin gia hạn'], ['Tư vấn giám sát', 'bắt lỗi chất lượng, đòi dừng thi công']] },
+      suco: { name: '🚨 Xử lý sự cố hiện trường', opps: [['Giám đốc dự án', 'hỏi nguyên nhân, trách nhiệm, phương án khắc phục ngay'], ['Thanh tra an toàn', 'chất vấn hồ sơ ATLĐ, biện pháp thi công, người chịu trách nhiệm'], ['Chủ nhà / khách hàng', 'bức xúc, đòi bồi thường, dọa báo chí']] },
+      vo: { name: '💰 Đàm phán VO, khối lượng, thanh toán', opps: [['Nhà thầu chính', 'đòi phát sinh lớn, gia hạn, tăng đơn giá do trượt giá'], ['Ban QLDA Chủ đầu tư', 'cắt giảm khối lượng, chậm thanh toán, phạt tiến độ'], ['QS Tư vấn', 'soi định mức, đơn giá, khối lượng bất thường']] },
+      nghiemthu: { name: '✅ Nghiệm thu & hoàn công', opps: [['Tư vấn giám sát', 'không ký nghiệm thu vì thiếu hồ sơ, sai thiết kế'], ['Cơ quan chuyên môn về xây dựng', 'kiểm tra công tác nghiệm thu, hồ sơ chất lượng'], ['Cảnh sát PCCC', 'nghiệm thu PCCC, yêu cầu bổ sung thiết bị']] },
+      nhanuoc: { name: '🏛️ Làm việc cơ quan nhà nước', opps: [['Thanh tra xây dựng', 'lập biên bản vi phạm, sai phép, đình chỉ'], ['Cán bộ cấp phép', 'trả hồ sơ, yêu cầu bổ sung, quy hoạch'], ['UBND phường', 'khiếu nại hàng xóm lún nứt, bụi, ồn']] },
+      chudautu: { name: '📊 Báo cáo Chủ đầu tư / HĐQT', opps: [['Chủ tịch HĐQT', 'chất vấn vượt chi phí, hiệu quả đầu tư'], ['Giám đốc Tài chính', 'dòng tiền, giải ngân, dự phòng'], ['Tổng giám đốc', 'tiến độ mở bán, rủi ro pháp lý']] }
+    };
+    // Câu hỏi mẫu offline theo bối cảnh (khi chưa có API key hoặc mất mạng): ghép ngẫu nhiên 2–4 ý → mỗi lần khác nhau
+    const CX_BANK = {
+      phongvan: ['Anh nói thử một dự án anh trực tiếp xử lý chậm tiến độ, con số cụ thể là bao nhiêu?', 'Tại sao anh nghỉ công ty cũ?', 'Mức lương anh mong muốn là bao nhiêu, nếu công ty chỉ trả bằng 70% thì sao?', 'Điểm yếu lớn nhất của anh là gì?', 'Nếu Chủ đầu tư ép ký nghiệm thu khi chất lượng chưa đạt anh làm gì?', 'Luật Xây dựng mới có gì thay đổi ảnh hưởng đến vị trí này?', 'Anh dùng BIM hay phần mềm gì để kiểm soát khối lượng?', 'Trong 90 ngày đầu anh sẽ làm gì?'],
+      giaoban: ['Tầng 5 đã trễ 12 ngày so với kế hoạch, tuần này phải đổ bê tông, anh cam kết được không?', 'Bản vẽ shop drawing MEP vẫn xung đột với dầm, ai chịu trách nhiệm?', 'Nhà thầu thiếu nhân công, tuần sau có thêm bao nhiêu người?', 'Tư vấn giám sát yêu cầu dừng đổ bê tông vì thép chưa nghiệm thu.', 'Mưa liên tục, nhà thầu xin gia hạn 15 ngày.', 'Biên bản họp tuần trước còn 6 việc chưa xử lý.'],
+      suco: ['Sàn tầng 3 vừa xuất hiện vết nứt dài 2 mét, nguyên nhân là gì và xử lý ngay thế nào?', 'Công nhân té từ giàn giáo, hồ sơ an toàn có đầy đủ không?', 'Nhà bên cạnh báo lún nứt tường do mình đào móng, anh giải quyết sao?', 'Cẩu tháp báo lỗi giữa ca, ai cho phép vận hành?', 'Kết quả nén mẫu bê tông R28 chỉ đạt 85% mác thiết kế.', 'Chập điện tủ tạm gây cháy nhỏ, biện pháp phòng ngừa là gì?'],
+      vo: ['Bên tôi đề nghị phát sinh 12% giá trị hợp đồng do thay đổi thiết kế.', 'Giá thép tăng 18%, đề nghị điều chỉnh đơn giá.', 'Khối lượng cốt thép quyết toán vượt dự toán 9%, giải thích thế nào?', 'Chủ đầu tư sẽ phạt tiến độ 0,1% mỗi ngày trễ.', 'Đợt thanh toán 4 sẽ chậm 45 ngày vì chờ giải ngân.', 'Đơn giá nhân công các anh áp cao hơn công bố giá địa phương.'],
+      nghiemthu: ['Hồ sơ nghiệm thu thiếu biên bản lấy mẫu vật liệu đầu vào.', 'Bản vẽ hoàn công khác thiết kế được duyệt ở vị trí cột trục C.', 'Hệ thống chữa cháy tự động chưa đạt áp lực thử.', 'Nhật ký thi công không khớp ngày với biên bản nghiệm thu.', 'Chưa có kết quả thí nghiệm chống thấm sàn vệ sinh.', 'Cơ quan chuyên môn yêu cầu bổ sung hồ sơ quản lý chất lượng trước khi kiểm tra.'],
+      nhanuoc: ['Công trình xây sai giấy phép ở phần ban công tầng 4, chúng tôi lập biên bản.', 'Hồ sơ xin phép thiếu ý kiến thẩm duyệt PCCC.', 'Hàng xóm khiếu nại bụi và tiếng ồn sau 22 giờ.', 'Công trường chưa có biển báo thông tin công trình đúng quy định.', 'Đơn vị thi công có đủ điều kiện năng lực không?', 'Yêu cầu tạm dừng thi công để kiểm tra.'],
+      chudautu: ['Tổng mức đầu tư đã vượt 8%, ai chịu trách nhiệm?', 'Tiến độ mở bán lùi 2 tháng ảnh hưởng dòng tiền thế nào?', 'Dự phòng phí còn bao nhiêu, có đủ đến khi hoàn thành không?', 'Tại sao không chọn nhà thầu giá thấp nhất?', 'Rủi ro pháp lý lớn nhất của dự án lúc này là gì?', 'Có phương án nào cắt giảm 5% chi phí mà không ảnh hưởng chất lượng?']
+    };
+
+    // ---------- Link văn bản (chỉ link chắc chắn mở đúng nơi) ----------
+    function cxGoogle(q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q + ' site:thuvienphapluat.vn'); }
+    const CX_LAW_LINKS = [
+      { re: /135\/2025|Luật Xây dựng 2025/i, name: 'Luật Xây dựng 135/2025/QH15 (Bộ Xây dựng giới thiệu)', url: 'https://www.moc.gov.vn/Images/editor/files/Phobienphapluat/2026/Tai%20lieu%20gioi%20thieu%20noi%20dung%20co%20ban%20cua%20Luat%20XD.pdf' },
+      { re: /206\/2026/i, name: 'Nghị định 206/2026/NĐ-CP (QLDA GXD)', url: 'https://qlda.gxd.vn/van-ban/chi-phi/nghi-dinh-206-2026' },
+      { re: /217\/2026/i, name: 'Nghị định 217/2026/NĐ-CP', url: cxGoogle('Nghị định 217/2026/NĐ-CP') },
+      { re: /212\/2026/i, name: 'Nghị định 212/2026/NĐ-CP', url: cxGoogle('Nghị định 212/2026/NĐ-CP') },
+      { re: /207\/2026/i, name: 'Nghị định 207/2026/NĐ-CP (chất lượng)', url: cxGoogle('Nghị định 207/2026/NĐ-CP') },
+      { re: /339\/2026/i, name: 'Nghị định 339/2026/NĐ-CP (xử phạt)', url: cxGoogle('Nghị định 339/2026/NĐ-CP') },
+      { re: /32\/2026\/TT/i, name: 'Thông tư 32/2026/TT-BXD', url: cxGoogle('Thông tư 32/2026/TT-BXD') },
+      { re: /36\/2026\/TT/i, name: 'Thông tư 36/2026/TT-BXD', url: cxGoogle('Thông tư 36/2026/TT-BXD') },
+      { re: /55\/2024|PCCC/i, name: 'Luật PCCC & CNCH 55/2024/QH15', url: cxGoogle('Luật Phòng cháy chữa cháy và cứu nạn cứu hộ 55/2024/QH15') },
+      { re: /QCVN 06/i, name: 'QCVN 06 an toàn cháy', url: cxGoogle('QCVN 06 an toàn cháy cho nhà và công trình') },
+      { re: /214\/2025|đấu thầu/i, name: 'Nghị định 214/2025/NĐ-CP (đấu thầu)', url: cxGoogle('Nghị định 214/2025/NĐ-CP') },
+      { re: /FIDIC/i, name: 'FIDIC (tra cứu)', url: 'https://www.google.com/search?q=FIDIC+h%E1%BB%A3p+%C4%91%E1%BB%93ng+x%C3%A2y+d%E1%BB%B1ng' }
+    ];
+    function cxRenderLinks(el, text) {
+      if (!el) return;
+      const out = [];
+      CX_LAW_LINKS.forEach(function (l) { if (l.re.test(text || '')) out.push(l); });
+      el.innerHTML = out.map(function (l) { return '<a href="' + l.url + '" target="_blank" rel="noopener" style="display:inline-block;margin:3px 8px 0 0;font-size:12px;">🔗 ' + l.name + '</a>'; }).join('');
+    }
+
+    // ---------- Trả lời đủ ý khi offline ----------
+    function cxSplitPoints(text) {
+      return (text || '').split(/(?<=[.?!;])\s+|\s+(?:còn|ngoài ra|thêm nữa|hơn nữa|đồng thời|với lại)\s+/i).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 8; });
+    }
+    function cxOfflineMulti(q) {
+      const pts = cxSplitPoints(q);
+      if (pts.length < 2) return null;
+      const res = pts.slice(0, 5).map(function (p) { return { y: p, r: offlineFallbackMatch(p) }; });
+      const ord = ['Thứ nhất', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm'];
+      return {
+        whisper: res.map(function (x, i) { return (i + 1) + ') ' + x.r.bullets[0]; }).join(' ').split(' ').slice(0, 40).join(' '),
+        trap: 'Người hỏi dồn ' + res.length + ' ý cùng lúc để xem anh có bỏ sót ý nào không. (Offline)',
+        bullets: res.map(function (x, i) { return 'Ý ' + (i + 1) + ' – ' + x.y + ' → ' + x.r.bullets[0]; }),
+        fullAnswer: 'Em xin trả lời lần lượt ' + res.length + ' ý.\n' + res.map(function (x, i) { return ord[i] + ', về "' + x.y + '": ' + x.r.bullets.join(' '); }).join('\n') + '\nTóm lại, em sẽ gửi phương án chi tiết bằng văn bản kèm mốc thời gian cụ thể.',
+        keywords: res.map(function (x) { return x.r.keywords; }).join(' • ')
+      };
+    }
+    function cxPretty(t) { return (t || '').replace(/\s+(Thứ (?:nhất|hai|ba|tư|năm|sáu)|Cuối cùng|Tóm lại)([,:])/g, '\n$1$2').trim(); }
+
+    // ---------- Diễn tập vô hạn ----------
+    const CXR = { active: false, sit: 'phongvan', opp: 'mix', level: 'kho', turns: [], used: [], mark: 0, busy: false, full: [] };
+    function cxPick(a, n) { a = a.slice(); const o = []; while (a.length && o.length < n) o.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return o; }
+    function cxFillOpps() {
+      const s = CX_SITUATIONS[$('cxSit').value] || CX_SITUATIONS.phongvan;
+      $('cxOpp').innerHTML = '<option value="mix">🔀 Luân phiên các bên</option>' + s.opps.map(function (o, i) { return '<option value="' + i + '">' + o[0] + '</option>'; }).join('');
+    }
+    function cxUI() {
+      $('cxRehBar').style.display = CXR.active ? 'block' : 'none';
+      $('cxTurnInfo').textContent = CXR.active ? '• ' + CX_SITUATIONS[CXR.sit].name + ' • lượt ' + CXR.turns.filter(function (t) { return t.who === 'opp'; }).length : '';
+    }
+    function cxAnswerSoFar() {
+      return state.liveTranscriptLog.slice(CXR.mark).filter(function (x) { return x.text.indexOf('🏢') !== 0; }).map(function (x) { return x.text; }).join(' ').trim();
+    }
+    function cxStart() {
+      CXR.sit = $('cxSit').value; CXR.opp = $('cxOpp').value; CXR.level = $('cxLevel').value;
+      CXR.active = true; CXR.turns = []; CXR.used = [];
+      switchTab('tab-live'); cxUI(); cxOppTurn();
+    }
+    function cxStop() { CXR.active = false; cxUI(); }
+    async function cxOppTurn() {
+      if (CXR.busy) return; CXR.busy = true;
+      const btn = $('cxNextBtn'); btn.disabled = true; btn.textContent = '⏳ Bên kia đang nói...';
+      const ans = cxAnswerSoFar();
+      if (CXR.turns.length && ans) CXR.turns.push({ who: 'me', text: ans });
+      const sit = CX_SITUATIONS[CXR.sit];
+      const o = CXR.opp === 'mix' ? cxPick(sit.opps, 1)[0] : sit.opps[+CXR.opp];
+      const n = CXR.level === 'de' ? 1 : CXR.level === 'kho' ? 2 + Math.floor(Math.random() * 2) : 3 + Math.floor(Math.random() * 2);
+      const role = getEffectiveRole(), company = getEffectiveCompany();
+      let speech = '';
+      try {
+        if (!getApiKey() || !navigator.onLine) throw new Error('offline');
+        const hist = CXR.turns.slice(-6).map(function (t) { return (t.who === 'opp' ? 'BÊN KIA: ' : 'TÔI: ') + t.text; }).join('\n');
+        const docs = state.docs.filter(function (d) { return d.active; }).map(function (d) { return d.name; }).join(', ');
+        const resp = await callGeminiAPI({
+          contents: [{ role: 'user', parts: [{ text:
+            'ĐÓNG VAI "' + o[0] + '" (' + o[1] + ') trong bối cảnh: ' + sit.name + '. Người đối diện là tôi – vị trí ' + role + ' tại ' + company + '. ' +
+            'Mức độ: ' + (CXR.level === 'lao' ? 'cực khó, lão làng, gài bẫy, đánh tráo khái niệm, gây áp lực' : CXR.level === 'kho' ? 'khó, hỏi dồn' : 'vừa') + '. ' +
+            (docs ? 'Có thể dựa vào hồ sơ đang mở: ' + docs + '. ' : '') +
+            (hist ? 'Diễn biến trước:\n' + hist + '\nHãy PHẢN BÁC đúng chỗ yếu hoặc ý tôi trả lời thiếu, rồi nêu thêm vấn đề mới. ' : 'Đây là lượt mở đầu. ') +
+            'Chủ đề tham khảo chưa dùng (có thể biến tấu): ' + cxPick(CX_BANK[CXR.sit].filter(function (x) { return CXR.used.indexOf(x) < 0; }), 4).join(' | ') + '. ' +
+            'Mã ngẫu nhiên: ' + Math.random().toString(36).slice(2, 8) + ' (mỗi lần phải khác). Nói ' + n + ' ý trong MỘT lượt liền mạch, văn nói tự nhiên như người thật, có số liệu cụ thể, 60–140 từ, không đánh số, không markdown. Chỉ trả về lời nói.' }] }],
+          maxTokens: 500, firstTokenMs: 12000, totalMs: 30000
+        });
+        speech = resp.text.replace(/^["“]|["”]$/g, '').trim();
+      } catch (e) {
+        const pick = cxPick(CX_BANK[CXR.sit].filter(function (x) { return CXR.used.indexOf(x) < 0; }), n);
+        if (!pick.length) CXR.used = [];
+        pick.forEach(function (x) { CXR.used.push(x); });
+        speech = pick.join(' Ngoài ra, ');
+      }
+      CXR.turns.push({ who: 'opp', text: speech, name: o[0] });
+      const line = { time: nowTimeStr(), text: '🏢 ' + o[0] + ': ' + speech };
+      state.liveTranscriptLog.push(line); CXR.full.push(line);
+      CXR.mark = state.liveTranscriptLog.length;
+      renderLiveTranscript(); cxUI();
+      btn.disabled = false; btn.textContent = '🏢 Bên kia nói tiếp'; CXR.busy = false;
+      if ($('cxSpeak').checked) AudioController.speak(speech, getPanelistVoiceOptions(DEFAULT_APP_CONFIG.panelistProfiles[Math.floor(Math.random() * 6)]));
+      setTimeout(function () { analyzeLiveQuestion(speech); }, 50);
+    }
+    async function cxFinish() {
+      const ans = cxAnswerSoFar(); if (ans) CXR.turns.push({ who: 'me', text: ans });
+      const hist = CXR.turns.map(function (t) { return (t.who === 'opp' ? '🏢 ' + t.name + ': ' : '🙋 Tôi: ') + t.text; }).join('\n');
+      const out = cxOpenSheet('🏁 Chấm điểm buổi diễn tập', '⏳ Hội đồng chuyên gia đang chấm...');
+      if (!getApiKey()) { out.textContent = 'Chưa có API Key – tự kiểm tra: mỗi lượt bên kia nêu mấy ý, anh trả lời đủ chưa, có số liệu và căn cứ chưa.\n\n' + hist; cxStop(); return; }
+      try {
+        const r = await callGeminiAPI({ contents: [{ role: 'user', parts: [{ text: 'Chấm buổi diễn tập (' + CX_SITUATIONS[CXR.sit].name + ', vị trí ' + getEffectiveRole() + '). Câu trả lời của tôi nhận bằng giọng nói nên có thể sai chính tả:\n' + hist + '\n\nTrả về: 1. ĐIỂM tổng /10 và từng lượt. 2. Ý BỊ BỎ SÓT từng lượt. 3. Chỗ sai chuyên môn hoặc viện dẫn văn bản hết hiệu lực. 4. Câu trả lời mẫu cho lượt yếu nhất (trả lời đủ từng ý). 5. 3 việc cần tập thêm.' }] }], maxTokens: 2200, totalMs: 60000, onDelta: function (f) { out.textContent = f + ' ▍'; } });
+        out.textContent = r.text;
+      } catch (e) { out.textContent = 'Lỗi AI: ' + e.message + '\n\n' + hist; }
+      cxStop();
+    }
+
+    // ---------- Tổng kết & chốt (biên bản họp / phương án chốt / thư cảm ơn) ----------
+    async function cxClosing() {
+      const log = (CXR.full.length ? CXR.full : state.liveTranscriptLog).concat(state.liveTranscriptLog.filter(function (x) { return CXR.full.indexOf(x) < 0; }));
+      const text = log.map(function (x) { return '[' + x.time + '] ' + x.text; }).join('\n');
+      const out = cxOpenSheet('🏁 Tổng kết & chốt cuối buổi', '⏳ Hội đồng chuyên gia đang tổng hợp...');
+      if (!text.trim()) { out.textContent = 'Chưa có nội dung buổi làm việc.'; return; }
+      if (!getApiKey()) { out.textContent = 'Chưa có API Key.\n\nNhật ký:\n' + text; return; }
+      const sit = CX_SITUATIONS[$('cxSit') ? $('cxSit').value : 'giaoban'];
+      try {
+        const r = await callGeminiAPI({ contents: [{ role: 'user', parts: buildActiveDocParts($('chkLiveAttachDocs').checked, 8000).concat([{ text: 'Nhật ký buổi làm việc (' + (sit ? sit.name : '') + ', tôi ở vị trí ' + getEffectiveRole() + '; dòng 🏢 là bên kia):\n' + text.slice(-9000) +
+          '\n\nLập bản TỔNG KẾT & CHỐT tối ưu cho tôi:\n1. Các vấn đề bên kia nêu và tôi đã trả lời đủ/thiếu.\n2. Đã thống nhất – chưa thống nhất (có số liệu, ngày).\n3. Rủi ro và chỗ bên kia có thể thao túng.\n4. PHƯƠNG ÁN CHỐT: việc cần làm – người phụ trách – hạn hoàn thành (dạng bảng gạch đầu dòng).\n5. CÂU CHỐT để tôi nói cuối buổi (văn nói, 60–120 từ).\n6. Nội dung đưa vào BIÊN BẢN cuộc họp.\n7. Nếu là phỏng vấn: thư cảm ơn gửi nhà tuyển dụng.' }]) }], maxTokens: 3000, totalMs: 90000, onDelta: function (f) { out.textContent = f + ' ▍'; } });
+        out.textContent = r.text;
+      } catch (e) { out.textContent = 'Lỗi AI: ' + e.message + '\n\n' + text; }
+    }
+
+    // ---------- Bảng kết quả + trợ lý từng mục ----------
+    let cxSheetObs = null;
+    function cxOpenSheet(title, init) {
+      $('cxSheetTitle').textContent = title; $('cxSheetBody').textContent = init || ''; $('cxSheet').style.display = 'flex';
+      if (!cxSheetObs) { cxSheetObs = new MutationObserver(function () { cxRenderLinks($('cxSheetLinks'), $('cxSheetBody').textContent); }); cxSheetObs.observe($('cxSheetBody'), { childList: true, characterData: true, subtree: true }); }
+      return $('cxSheetBody');
+    }
+    function cxCloseSheet() { $('cxSheet').style.display = 'none'; }
+    function cxDownloadDoc(title, body) {
+      const esc = function (s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+      const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.4;margin:2cm 1.5cm 2cm 3cm}pre{white-space:pre-wrap;font-family:"Times New Roman",serif}</style></head><body><h2 style="text-align:center">' + esc(title) + '</h2><pre>' + esc(body) + '</pre></body></html>';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' })); a.download = title.replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '_') + '.doc'; a.click();
+    }
+    const CX_ASSIST = {
+      'tab-live': ['Bên kia vừa hỏi gì mà tôi chưa trả lời?', 'Bằng chứng, số liệu nào tôi nên đưa ra?', 'Văn bản pháp lý hiện hành nào áp dụng ở đây?'],
+      'tab-docs': ['Tóm tắt các file đang mở và rủi ro chính', 'Soi lỗi bản vẽ / xung đột bộ môn', 'Kiểm tra dự toán theo NĐ 206/2026'],
+      'tab-practice': ['Người hỏi lão làng hay dùng chiêu gì?', 'Cách trả lời khi bị hỏi dồn nhiều ý', 'Gợi ý 5 tình huống khó cho vị trí của tôi'],
+      'tab-role': ['Vị trí của tôi cần nắm văn bản nào?', 'KPI thường dùng cho vị trí này', 'Lương thị trường vị trí này ở TP.HCM'],
+      'tab-handbook': ['Tóm tắt điểm mới Luật Xây dựng 135/2025', 'Quy trình nghiệm thu theo văn bản mới', 'Khác biệt NĐ 206/2026 với NĐ 10/2021'],
+      'tab-settings': ['Hỏi cả hội đồng một vấn đề', 'So sánh 2 phương án kỹ thuật', 'Viết email gửi chủ đầu tư']
+    };
+    function cxOpenAssist() {
+      const act = document.querySelector('.tab-panel.active'); const tab = act ? act.id : 'tab-live';
+      $('cxAssistChips').innerHTML = (CX_ASSIST[tab] || CX_ASSIST['tab-live']).map(function (c) { return '<button type="button" class="chip" onclick="cxAsk(this.textContent)">' + c + '</button>'; }).join('');
+      $('cxAssistOut').textContent = 'Chọn câu gợi ý hoặc gõ câu hỏi. Trợ lý dùng hồ sơ đang bật ở Kho Hồ Sơ, trả lời kèm bằng chứng, căn cứ và link văn bản.';
+      $('cxAssistLinks').innerHTML = ''; $('cxAssist').dataset.tab = tab; $('cxAssist').style.display = 'flex';
+    }
+    async function cxAsk(q) {
+      q = (q || $('cxAssistInput').value).trim(); if (!q) return; $('cxAssistInput').value = '';
+      const out = $('cxAssistOut');
+      if (!getApiKey()) { const m = cxOfflineMulti(q) || offlineFallbackMatch(q); out.textContent = '[Offline]\n' + m.fullAnswer + '\n\n' + m.keywords; cxRenderLinks($('cxAssistLinks'), out.textContent); return; }
+      out.textContent = '⏳ Hội đồng chuyên gia đang trả lời...';
+      const ex = $('cxExpert').value; const exObj = CX_EXPERTS.filter(function (e) { return e.id === ex; })[0];
+      const logTxt = $('cxAssist').dataset.tab === 'tab-live' ? '\nNhật ký gần nhất:\n' + state.liveTranscriptLog.slice(-12).map(function (x) { return x.text; }).join('\n') : '';
+      try {
+        const r = await callGeminiAPI({ contents: [{ role: 'user', parts: buildActiveDocParts(true, 20000).concat([{ text: (exObj ? '[Hỏi riêng ' + exObj.ico + ' ' + exObj.name + ']\n' : '[Cả hội đồng]\n') + q + logTxt + '\n\nTrả lời đủ ý: (1) trả lời; (2) bằng chứng, số liệu, hồ sơ cần có (nếu có file đính kèm thì trích "Theo tài liệu [tên file]"); (3) căn cứ: số hiệu văn bản hiện hành + điều khoản; (4) việc làm ngay.' }]) }], maxTokens: 2200, totalMs: 60000, onDelta: function (f) { out.textContent = f + ' ▍'; } });
+        out.textContent = r.text;
+      } catch (e) { out.textContent = 'Lỗi AI: ' + e.message; }
+      cxRenderLinks($('cxAssistLinks'), out.textContent);
+    }
+
+    // ---------- Nguồn: link web / YouTube / Drive, video, âm thanh, Word, Excel, DXF ----------
+    function cxLoadScript(src) { return new Promise(function (res, rej) { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+    async function cxReadDocx(file) {
+      if (!window.mammoth) await cxLoadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js');
+      const r = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() }); return r.value;
+    }
+    async function cxReadXlsx(file) {
+      if (!window.XLSX) await cxLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+      const wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      return wb.SheetNames.map(function (n) { return '=== Sheet: ' + n + ' ===\n' + window.XLSX.utils.sheet_to_csv(wb.Sheets[n]); }).join('\n\n');
+    }
+    async function cxAddLink() {
+      const url = (prompt('Dán link (trang web, YouTube, Google Drive/Docs chia sẻ công khai):') || '').trim();
+      if (!/^https?:\/\//i.test(url)) { if (url) showToast('Link phải bắt đầu bằng http:// hoặc https://'); return; }
+      const yt = /youtu\.?be/i.test(url);
+      await DocsDB.put({ id: 'doc-' + Date.now(), name: (yt ? '▶️ YouTube: ' : '🔗 ') + url.replace(/^https?:\/\//, '').slice(0, 60), category: $('selUploadCategory') ? $('selUploadCategory').value : 'Khác', size: url.length, kind: 'link', url: url, mimeType: 'text/uri-list', active: true, createdAt: Date.now() });
+      await refreshDocsFromDB(); showToast('✅ Đã thêm link vào Kho Hồ Sơ.');
+    }
+    function cxQuickAttach() { $('fileDocInput').click(); }
+
+    // ---------- Ghi âm + biên bản → Google Drive ----------
+    const CXREC = { rec: null, stream: null, chunks: [], start: null, end: null, blob: null, mime: '' };
+    const CXRecDB = {
+      db: null,
+      open: function () { const self = this; return new Promise(function (res, rej) { if (self.db) return res(self.db); const r = indexedDB.open('cx_rec', 1); r.onupgradeneeded = function () { r.result.createObjectStore('chunks', { autoIncrement: true }); }; r.onsuccess = function () { self.db = r.result; res(self.db); }; r.onerror = function () { rej(r.error); }; }); },
+      add: async function (v) { const db = await this.open(); return new Promise(function (r) { const tx = db.transaction('chunks', 'readwrite'); tx.objectStore('chunks').add(v); tx.oncomplete = r; tx.onerror = r; }); },
+      all: async function () { const db = await this.open(); return new Promise(function (r) { const q = db.transaction('chunks').objectStore('chunks').getAll(); q.onsuccess = function () { r(q.result || []); }; q.onerror = function () { r([]); }; }); },
+      clear: async function () { const db = await this.open(); return new Promise(function (r) { const tx = db.transaction('chunks', 'readwrite'); tx.objectStore('chunks').clear(); tx.oncomplete = r; }); }
+    };
+    let cxRecTick = null;
+    function cxRecUI() {
+      const on = CXREC.rec && CXREC.rec.state === 'recording';
+      $('cxRecBtn').textContent = on ? '⏹️ Dừng ghi âm' : '🔴 Ghi âm buổi làm việc';
+      $('cxRecBtn').className = 'btn btn-sm ' + (on ? 'btn-danger' : '');
+      $('cxRecSave').style.display = CXREC.blob ? 'inline-flex' : 'none';
+    }
+    async function cxToggleRec() {
+      if (CXREC.rec && CXREC.rec.state === 'recording') { CXREC.rec.stop(); return; }
+      try { CXREC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { showToast('Chưa cấp quyền micro để ghi âm.'); return; }
+      CXREC.mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].filter(function (m) { return window.MediaRecorder && MediaRecorder.isTypeSupported(m); })[0] || '';
+      CXREC.rec = new MediaRecorder(CXREC.stream, CXREC.mime ? { mimeType: CXREC.mime } : undefined);
+      CXREC.mime = CXREC.rec.mimeType || CXREC.mime || 'audio/webm';
+      CXREC.chunks = []; CXREC.blob = null; CXREC.start = new Date(); CXREC.end = null;
+      await CXRecDB.clear(); localStorage.setItem('cx_rec_meta', JSON.stringify({ start: CXREC.start.toISOString(), mime: CXREC.mime }));
+      CXREC.rec.ondataavailable = function (e) { if (e.data && e.data.size) { CXREC.chunks.push(e.data); CXRecDB.add(e.data); } };
+      CXREC.rec.onstop = function () {
+        CXREC.end = new Date(); CXREC.blob = new Blob(CXREC.chunks, { type: CXREC.mime });
+        CXREC.stream.getTracks().forEach(function (t) { t.stop(); }); clearInterval(cxRecTick);
+        $('cxRecInfo').textContent = 'Đã ghi ' + Math.max(1, Math.round((CXREC.end - CXREC.start) / 60000)) + ' phút • ' + (CXREC.blob.size / 1048576).toFixed(1) + ' MB'; cxRecUI();
+      };
+      CXREC.rec.start(5000);
+      cxRecTick = setInterval(function () { const s = Math.round((Date.now() - CXREC.start) / 1000); $('cxRecInfo').textContent = '🔴 ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
+      cxRecUI();
+    }
+    async function cxRecRestore() {
+      const m = JSON.parse(localStorage.getItem('cx_rec_meta') || 'null'); const parts = await CXRecDB.all();
+      if (!m || !parts.length) { showToast('Không có bản ghi cần khôi phục.'); return; }
+      CXREC.mime = m.mime; CXREC.start = new Date(m.start); CXREC.end = new Date(); CXREC.blob = new Blob(parts, { type: m.mime });
+      $('cxRecInfo').textContent = 'Đã khôi phục ' + (CXREC.blob.size / 1048576).toFixed(1) + ' MB'; cxRecUI();
+    }
+    async function cxSaveDrive() {
+      const d = CXREC.start || new Date();
+      const base = 'Buoi_lam_viec_' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '_' + String(d.getHours()).padStart(2, '0') + 'h' + String(d.getMinutes()).padStart(2, '0');
+      const ext = (CXREC.mime || '').indexOf('mp4') >= 0 ? 'm4a' : ((CXREC.mime || '').indexOf('ogg') >= 0 ? 'ogg' : 'webm');
+      $('cxRecInfo').textContent = '⏳ Đang lập biên bản...';
+      let hash = '(không có file ghi âm)';
+      if (CXREC.blob) { try { const h = await crypto.subtle.digest('SHA-256', await CXREC.blob.arrayBuffer()); hash = Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); } catch (e) {} }
+      const log = state.liveTranscriptLog.map(function (x) { return '[' + x.time + '] ' + x.text; }).join('\n');
+      let summary = '';
+      if (getApiKey() && log) { try { summary = (await callGeminiAPI({ contents: [{ role: 'user', parts: [{ text: 'Lập BIÊN BẢN cuộc họp khách quan (ngôi thứ ba): thành phần, nội dung các bên trình bày, kết luận, việc cần làm – người phụ trách – thời hạn.\n\n' + log.slice(-9000) }] }], maxTokens: 1800, totalMs: 60000 })).text; } catch (e) {} }
+      const esc = function (s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+      const fmt = function (x) { return x ? x.toLocaleString('vi-VN', { hour12: false }) : '—'; };
+      const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.4;margin:2cm 1.5cm 2cm 3cm}h2,h3{text-align:center}td{border:1px solid #000;padding:4pt;vertical-align:top}table{border-collapse:collapse;width:100%}pre{white-space:pre-wrap;font-family:"Times New Roman",serif;font-size:12pt}</style></head><body>' +
+        '<p style="text-align:center"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập – Tự do – Hạnh phúc</b></p><h2>BIÊN BẢN CUỘC HỌP / BUỔI LÀM VIỆC</h2>' +
+        '<p><b>Thời gian:</b> ' + fmt(CXREC.start) + ' – ' + fmt(CXREC.end) + '<br><b>Địa điểm:</b> ……………………………………<br><b>Thành phần:</b> ……………………………………<br><b>Người lập:</b> ' + esc(getEffectiveRole()) + ' – ' + esc(getEffectiveCompany()) + '</p>' +
+        '<h3>I. NỘI DUNG & KẾT LUẬN</h3><pre>' + esc(summary || '(Chưa có tóm tắt AI – xem nhật ký bên dưới)') + '</pre><h3>II. NHẬT KÝ THEO THỜI GIAN (nhận giọng nói tự động)</h3><pre>' + esc(log || '(trống)') + '</pre>' +
+        '<h3>III. XUẤT XỨ FILE GHI ÂM</h3><table><tr><td>Tên file</td><td>' + base + '_ghi_am.' + ext + '</td></tr><tr><td>Bắt đầu – kết thúc</td><td>' + fmt(CXREC.start) + ' – ' + fmt(CXREC.end) + '</td></tr><tr><td>Dung lượng</td><td>' + (CXREC.blob ? (CXREC.blob.size / 1048576).toFixed(2) + ' MB' : '—') + '</td></tr><tr><td>Mã kiểm tra SHA-256</td><td style="word-break:break-all">' + hash + '</td></tr></table>' +
+        '<p>Người ghi cam đoan file ghi âm được ghi trực tiếp tại buổi làm việc, không cắt ghép, chỉnh sửa.</p><table style="border:none"><tr><td style="border:none;text-align:center;width:50%"><b>ĐẠI DIỆN CÁC BÊN</b><br><i>(ký, ghi rõ họ tên)</i></td><td style="border:none;text-align:center"><b>NGƯỜI LẬP</b><br><i>(ký, ghi rõ họ tên)</i></td></tr></table></body></html>';
+      const files = [];
+      if (CXREC.blob) files.push(new File([CXREC.blob], base + '_ghi_am.' + ext, { type: CXREC.mime }));
+      files.push(new File([new Blob(['\ufeff', html], { type: 'application/msword' })], base + '_bien_ban.doc', { type: 'application/msword' }));
+      files.push(new File([log], base + '_nhat_ky.txt', { type: 'text/plain' }));
+      $('cxRecInfo').textContent = '✅ Đã lập biên bản – chọn "Drive" trong bảng chia sẻ';
+      if (navigator.canShare && navigator.canShare({ files: files })) { try { await navigator.share({ files: files, title: base }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      files.forEach(function (f) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); });
+      showToast('Đã tải 3 file về máy – mở app Drive bấm + → Tải lên.');
+    }
+
+    function cxInit() {
+      // Cập nhật văn bản pháp lý mới cho cấu hình cũ còn lưu trong máy
+      if (!state.config.legalStandards || /62\/2020|175\/2024/.test(state.config.legalStandards)) { state.config.legalStandards = LEGAL_2026; try { saveRoleConfig(); } catch (e) {} }
+      $('cxSit').innerHTML = Object.keys(CX_SITUATIONS).map(function (k) { return '<option value="' + k + '">' + CX_SITUATIONS[k].name + '</option>'; }).join('');
+      cxFillOpps();
+      $('cxExpert').innerHTML = '<option value="">👥 Cả hội đồng</option>' + CX_EXPERTS.map(function (e) { return '<option value="' + e.id + '">' + e.ico + ' ' + e.name + '</option>'; }).join('');
+    }
+    Object.assign(window, { cxState: function () { return state; }, cxStart: cxStart, cxStop: cxStop, cxOppTurn: cxOppTurn, cxFinish: cxFinish, cxClosing: cxClosing, cxOpenSheet: cxOpenSheet, cxCloseSheet: cxCloseSheet, cxDownloadDoc: cxDownloadDoc, cxOpenAssist: cxOpenAssist, cxAsk: cxAsk, cxAddLink: cxAddLink, cxQuickAttach: cxQuickAttach, cxToggleRec: cxToggleRec, cxRecRestore: cxRecRestore, cxSaveDrive: cxSaveDrive, cxFillOpps: cxFillOpps, cxSpeak: function (t) { AudioController.speak(t, getCandidateVoiceOptions(1.0)); }, cxMute: function () { try { AudioController.emergencyMute(); } catch (e) { speechSynthesis.cancel(); } } });
+
     function initApp() {
       AudioController.initVoices();
       applyStealthMode(localStorage.getItem(STORAGE_KEYS.STEALTH) === '1');
@@ -4442,6 +4865,7 @@ const SafeTTS = {
       refreshDocsFromDB();
       bindEvents();
       AudioController.updateInterlockUI();
+      try { cxInit(); } catch (e) { console.error(e); }
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
