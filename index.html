@@ -818,6 +818,7 @@
   </style>
 <script>
 /* ==== FAST AI ENGINE v4 (Tèo 19/12/2026): stream từng chữ, giới hạn thời gian, giảm "suy nghĩ" của model ==== */
+let FastAI_lastSources = [];
 const FastAI = (function () {
   const THINK_KEY = 'fastai_think_mode_v1'; // lưu chế độ suy nghĩ hợp lệ cho từng model
   let thinkMap = {};
@@ -852,6 +853,7 @@ const FastAI = (function () {
       ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(opts.key);
 
     let full = '';
+    const srcs = [];
     try {
       const res = await fetch(url, {
         method: 'POST',
@@ -881,6 +883,10 @@ const FastAI = (function () {
           let j = null;
           try { j = JSON.parse(payload); } catch (e) { continue; }
           const parts = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+          const gm = j && j.candidates && j.candidates[0] && j.candidates[0].groundingMetadata;
+          if (gm && gm.groundingChunks) gm.groundingChunks.forEach(function (c) {
+            if (c && c.web && c.web.uri && !srcs.some(function (x) { return x.uri === c.web.uri; })) srcs.push({ uri: c.web.uri, title: c.web.title || c.web.uri });
+          });
           let piece = '';
           for (let i = 0; i < parts.length; i++) {
             if (parts[i].thought) continue;
@@ -908,6 +914,8 @@ const FastAI = (function () {
       if (opts.signal) opts.signal.removeEventListener('abort', onOuterAbort);
     }
     if (!full.trim()) { const em = new Error('Mô hình không trả về nội dung văn bản.'); em.empty = true; throw em; }
+    FastAI_lastSources = srcs;
+    if (typeof opts.onSources === 'function') { try { opts.onSources(srcs); } catch (e) {} }
     return full.trim();
   }
 
@@ -953,7 +961,16 @@ const FastAI = (function () {
     return { value: out, done: false };
   }
 
-  return { call: call, shouldTryNext: shouldTryNext, jsonField: jsonField };
+  // Hiển thị danh sách nguồn Google Search mà model đã dùng (grounding)
+  function sourcesHtml(srcs) {
+    if (!srcs || !srcs.length) return '<div style="margin-top:6px;font-size:12px;color:#b45309">⚠️ Câu này AI không kèm nguồn tra cứu – chỉ dùng phần có ghi điều khoản đã kiểm chứng, phần còn lại coi là CHƯA XÁC MINH.</div>';
+    return '<div style="margin-top:6px;font-size:12px"><b>📚 Nguồn AI đã tra (Google):</b> ' + srcs.slice(0, 8).map(function (s, i) {
+      return '<a href="' + String(s.uri).replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">[' + (i + 1) + '] ' + String(s.title).replace(/</g, '&lt;') + '</a>';
+    }).join(' · ') + '</div>';
+  }
+  function lastSources() { return FastAI_lastSources || []; }
+
+  return { call: call, shouldTryNext: shouldTryNext, jsonField: jsonField, sourcesHtml: sourcesHtml, lastSources: lastSources };
 })();
 
 /* Đọc giọng nói an toàn: chia đoạn ngắn + "chó canh" chống treo loa trên Android/Chrome */
@@ -1003,7 +1020,7 @@ const SafeTTS = {
 
   <!-- COMPACT LIVE STATUS BAR -->
   <div class="status-strip">
-    <div id="globalStatusText"><span class="status-dot" id="globalStatusDot"></span>Sẵn sàng (v5 Xây dựng • Hội đồng chuyên gia)</div>
+    <div id="globalStatusText"><span class="status-dot" id="globalStatusDot"></span>Sẵn sàng (v6 Có dẫn chứng • Hội đồng chuyên gia)</div>
     <div class="btn-row" style="gap:4px;">
       <button type="button" id="btnInstallPWA" class="btn btn-sm btn-primary hidden">📲 Cài App</button>
       <span class="badge" id="activeModelBadge">Chưa gắn API Key</span>
@@ -1663,7 +1680,7 @@ const SafeTTS = {
         }
       ],
       legalStandards:
-        'Luật Xây dựng 135/2025/QH15 (hiệu lực 01/7/2026); NĐ 217/2026/NĐ-CP (quản lý hoạt động xây dựng); NĐ 212/2026/NĐ-CP (năng lực, CSDL); NĐ 206/2026/NĐ-CP (chi phí đầu tư xây dựng, thay NĐ 206/2026); NĐ 207/2026/NĐ-CP (chất lượng); NĐ 339/2026/NĐ-CP (xử phạt); TT 32, 33, 34, 36/2026/TT-BXD; NĐ 214/2025/NĐ-CP (đấu thầu); Luật PCCC & CNCH 55/2024/QH15; QCVN 06; Luật Nhà ở & Luật Kinh doanh BĐS 2023; TCVN thi công – nghiệm thu; FIDIC'
+        'Luật Xây dựng 135/2025/QH15 (hiệu lực 01/7/2026); NĐ 217/2026/NĐ-CP (quản lý hoạt động xây dựng); NĐ 212/2026/NĐ-CP (năng lực, CSDL); NĐ 206/2026/NĐ-CP (chi phí đầu tư xây dựng, thay NĐ 10/2021); NĐ 207/2026/NĐ-CP (chất lượng); NĐ 339/2026/NĐ-CP (xử phạt); TT 32, 33, 34, 36/2026/TT-BXD; NĐ 214/2025/NĐ-CP (đấu thầu); Luật PCCC & CNCH 55/2024/QH15; QCVN 06; Luật Nhà ở & Luật Kinh doanh BĐS 2023; TCVN thi công – nghiệm thu; FIDIC'
     };
     /* ==================================================================== */
 
@@ -1697,7 +1714,7 @@ const SafeTTS = {
         trap:
           'Hội đồng kiểm tra tư duy "Chủ đầu tư thực chiến": PM không chỉ biết vẽ tiến độ lý thuyết mà phải biết gắn tiến độ thi công với dòng tiền bán hàng/ngân hàng (Cashflow-driven Schedule) và nghệ thuật đàm phán nhà thầu.',
         modelAnswer:
-          '1. 30 ngày đầu – Kiểm toán hiện trạng & Chốt đường găng dòng tiền (Cashflow-driven Baseline):\n- Thực hiện rà soát toàn diện 3 trục: Pháp lý còn tồn đọng, khối lượng dở dang/chất lượng kết cấu phơi mưa nắng (kiểm định lại thép chờ, chống thấm theo NĐ 207/2026) và đối chiếu công nợ thực tế với từng nhà thầu.\n- Làm việc cùng Ban Tài chính & Kinh doanh chia nhỏ phân khu ưu tiên (Quick-win Zones): tập trung nguồn lực cho các block gần mốc đủ điều kiện bán hàng/thu tiền theo Luật Kinh doanh BĐS 2023 hoặc gần mốc bàn giao để tạo dòng tiền dương nuôi dự án.\n\n2. 30 ngày tiếp theo – Tái cấu trúc nhà thầu & Cơ chế thanh toán minh bạch:\n- Ký phụ lục tái khởi động gắn tiến độ cam kết với cơ chế giải ngân trực tiếp (hoặc bảo lãnh/tài khoản phong tỏa ngân hàng) theo mốc nghiệm thu 14–30 ngày thay vì hứa suông.\n- Với nhà thầu yếu không đủ năng lực, áp dụng cơ chế tách gói (Descoping) đúng điều khoản hợp đồng FIDIC để đưa nhà thầu phụ mới vào kéo đường găng.\n\n3. 30 ngày cuối – Thiết lập kỷ luật vận hành & Dashboard kiểm soát:\n- Áp dụng họp giao ban Look-ahead 3 tuần (3-Week Lookahead), kiểm soát chặt chi phí thực tế so với ngân sách (EAC vs BAC) và khóa rủi ro phát sinh VO ngay từ khâu thiết kế thi công.\n- Mục tiêu sau 90 ngày: ổn định 100% nhân lực mũi nhọn, đạt tối thiểu 90% kế hoạch mốc thanh toán ngân hàng và không phát sinh tranh chấp pháp lý.',
+          '1. 30 ngày đầu – Kiểm toán hiện trạng & Chốt đường găng dòng tiền (Cashflow-driven Baseline):\n- Thực hiện rà soát toàn diện 3 trục: Pháp lý còn tồn đọng, khối lượng dở dang/chất lượng kết cấu phơi mưa nắng (kiểm định lại thép chờ, chống thấm) và đối chiếu công nợ thực tế với từng nhà thầu.\n- Làm việc cùng Ban Tài chính & Kinh doanh chia nhỏ phân khu ưu tiên (Quick-win Zones): tập trung nguồn lực cho các block gần mốc đủ điều kiện bán hàng/thu tiền theo Luật Kinh doanh BĐS 2023 hoặc gần mốc bàn giao để tạo dòng tiền dương nuôi dự án.\n\n2. 30 ngày tiếp theo – Tái cấu trúc nhà thầu & Cơ chế thanh toán minh bạch:\n- Ký phụ lục tái khởi động gắn tiến độ cam kết với cơ chế giải ngân trực tiếp (hoặc bảo lãnh/tài khoản phong tỏa ngân hàng) theo mốc nghiệm thu 14–30 ngày thay vì hứa suông.\n- Với nhà thầu yếu không đủ năng lực, áp dụng cơ chế tách gói (Descoping) đúng điều khoản hợp đồng FIDIC để đưa nhà thầu phụ mới vào kéo đường găng.\n\n3. 30 ngày cuối – Thiết lập kỷ luật vận hành & Dashboard kiểm soát:\n- Áp dụng họp giao ban Look-ahead 3 tuần (3-Week Lookahead), kiểm soát chặt chi phí thực tế so với ngân sách (EAC vs BAC) và khóa rủi ro phát sinh VO ngay từ khâu thiết kế thi công.\n- Mục tiêu sau 90 ngày: ổn định 100% nhân lực mũi nhọn, đạt tối thiểu 90% kế hoạch mốc thanh toán ngân hàng và không phát sinh tranh chấp pháp lý.',
         legal: 'Luật KDBĐS 2023 • NĐ 207/2026/NĐ-CP • Quản trị dòng tiền EAC/BAC • FIDIC Descoping'
       },
       {
@@ -1711,8 +1728,8 @@ const SafeTTS = {
         trap:
           'Bẫy tuân thủ pháp luật: tuyệt đối không hùa theo ý muốn chủ quan "cứ làm chui phần cọc trước rồi hợp thức hóa". PM cấp cao phải vừa bảo vệ Chủ đầu tư khỏi rủi ro đình chỉ/phạt nặng vừa đưa ra giải pháp đẩy nhanh hợp pháp.',
         modelAnswer:
-          '1. Nguyên tắc bất di bất dịch – Điều kiện khởi công hợp pháp:\n- Căn cứ Luật Xây dựng 135/2025/QH15 và Nghị định 217/2026/NĐ-CP (điều khoản cụ thể cần đối chiếu), công trình chỉ được khởi công khi đủ điều kiện: có mặt bằng, có GPXD (hoặc thuộc diện miễn GPXD sau khi cơ quan chuyên môn thẩm định TKBVTC đạt yêu cầu và đủ điều kiện theo quy định), có TKBVTC được phê duyệt, hợp đồng thi công và thông báo khởi công trước ít nhất 03 ngày làm việc.\n- Tuyệt đối tham mưu Ban Lãnh đạo không thi công cọc đại trà khi chưa có GPXD phần ngầm/công trình vì rủi ro bị đình chỉ, xử phạt vi phạm hành chính và đình trệ mở bán về sau lớn gấp nhiều lần lợi ích truyền thông.\n\n2. Giải pháp tối ưu tiến độ hợp pháp (Fast-track Pháp lý):\n- Tách bước chuẩn bị hợp pháp: triển khai trước các công tác không cần GPXD như rào chắn, khảo sát địa chất bổ sung, thí nghiệm nén tĩnh cọc thử (khi đã được chấp thuận phương án), chuẩn bị mặt bằng, hàng rào dự án và lễ động thổ.\n- Thực hiện cơ chế "thẩm định song song" theo NĐ 217/2026: phân kỳ đề nghị cấp GPXD theo giai đoạn (giai đoạn phần ngầm trước, phần thân sau) nếu đủ điều kiện hồ sơ.\n- Với PCCC theo Luật 55/2024/QH15 (hiệu lực 01/07/2025) & QCVN 06: rà soát ngay từ bước TKCS/BCNCKT về khoảng cách an toàn cháy, lối thoát nạn, bậc chịu lửa và giải pháp ngăn cháy lan; tổ chức thẩm tra độc lập trước khi nộp cơ quan thẩm định để tránh bị trả hồ sơ nhiều vòng.\n\n3. Cam kết điều hành:\n- Lập Legal Critical Path Matrix theo dõi từng ngày hồ sơ tại Sở XD, Cục QLXD và Cảnh sát PCCC, rút ngắn chu kỳ hoàn thiện hồ sơ từ 30–40% mà vẫn an toàn pháp lý 100%.',
-        legal: 'Luật Xây dựng 135/2025/QH15 (Điều 89, 107) • NĐ 217/2026/NĐ-CP • Luật PCCC 55/2024/QH15 • QCVN 06'
+          '1. Nguyên tắc bất di bất dịch – Điều kiện khởi công hợp pháp:\n- Căn cứ Luật Xây dựng 135/2025/QH15 và Nghị định 217/2026/NĐ-CP (điều khoản cụ thể cần đối chiếu), công trình chỉ được khởi công khi đủ điều kiện: có mặt bằng, có GPXD (hoặc thuộc diện miễn GPXD sau khi cơ quan chuyên môn thẩm định TKBVTC đạt yêu cầu và đủ điều kiện theo quy định), có TKBVTC được phê duyệt, hợp đồng thi công và thông báo khởi công trước ít nhất 03 ngày làm việc.\n- Tuyệt đối tham mưu Ban Lãnh đạo không thi công cọc đại trà khi chưa có GPXD phần ngầm/công trình vì rủi ro bị đình chỉ, xử phạt vi phạm hành chính và đình trệ mở bán về sau lớn gấp nhiều lần lợi ích truyền thông.\n\n2. Giải pháp tối ưu tiến độ hợp pháp (Fast-track Pháp lý):\n- Tách bước chuẩn bị hợp pháp: triển khai trước các công tác không cần GPXD như rào chắn, khảo sát địa chất bổ sung, thí nghiệm nén tĩnh cọc thử (khi đã được chấp thuận phương án), chuẩn bị mặt bằng, hàng rào dự án và lễ động thổ.\n- Nhận định (cần đối chiếu NĐ 217/2026 trước khi áp dụng): đề nghị cấp GPXD theo giai đoạn (giai đoạn phần ngầm trước, phần thân sau) nếu đủ điều kiện hồ sơ.\n- Với PCCC theo Luật 55/2024/QH15 (hiệu lực 01/07/2025) & QCVN 06: rà soát ngay từ bước TKCS/BCNCKT về khoảng cách an toàn cháy, lối thoát nạn, bậc chịu lửa và giải pháp ngăn cháy lan; tổ chức thẩm tra độc lập trước khi nộp cơ quan thẩm định để tránh bị trả hồ sơ nhiều vòng.\n\n3. Cam kết điều hành:\n- Lập Legal Critical Path Matrix theo dõi từng ngày hồ sơ tại Sở XD, Cục QLXD và Cảnh sát PCCC, rút ngắn chu kỳ hoàn thiện hồ sơ từ 30–40% mà vẫn an toàn pháp lý 100%.',
+        legal: 'Luật Xây dựng 135/2025/QH15 • NĐ 217/2026/NĐ-CP • Luật PCCC 55/2024/QH15 • QCVN 06'
       },
       {
         id: 'round-3',
@@ -1725,8 +1742,8 @@ const SafeTTS = {
         trap:
           'Kiểm tra năng lực xử lý sự cố chất lượng đúng chuẩn pháp luật (không che giấu, không tự ý đập bỏ hay bỏ qua) và khả năng dùng BIM phối hợp đa bộ môn để triệt tiêu gốc rễ xung đột.',
         modelAnswer:
-          '1. Xử lý ngay sự cố bê tông cột vách R28 không đạt (theo Nghị định 207/2026/NĐ-CP & TCVN):\n- Bước 1 (Khoanh vùng tức thì): Ban hành lệnh dừng đổ bê tông phần kết cấu chịu lực phía trên khu vực liên quan, lập biên bản sự cố chất lượng (NCR) có đủ CĐT – TVGS – Nhà thầu – Trạm trộn.\n- Bước 2 (Kiểm định khoa học): Tổ chức thí nghiệm không phá hủy (súng bật nẩy, siêu âm) kết hợp khoan rút lõi bê tông trực tiếp tại cấu kiện (theo TCVN 3118 / TCVN 12252) do phòng LAS-XD độc lập thực hiện.\n- Bước 3 (Tính toán & Phê duyệt biện pháp): Chuyển kết quả khoan lõi cho Tư vấn Thiết kế (TVTK) kiểm toán lại khả năng chịu lực. Nếu còn hệ số an toàn đạt chuẩn thì TVTK xác nhận bằng văn bản; nếu không đạt thì lập phương án gia cường (bọc sợi carbon CFRP, mở rộng tiết diện) hoặc đục bỏ đổ lại, toàn bộ chi phí do nhà thầu/trạm trộn chịu.\n\n2. Triệt tiêu xung đột KT – KC – MEP bằng quy trình BIM & Pull Planning:\n- Thiết lập "Phòng chiến tranh phối hợp kỹ thuật" (BIM Coordination Room) trong 72 giờ: gộp mô hình Revit KT-KC-MEP (LOD 350–400), chạy Clash Detection (Navisworks) chốt bản vẽ Combined Services Drawing (CSD) và bản vẽ lỗ mở xuyên dầm/vách trước khi thi công ít nhất 14 ngày.\n- Quy định kỷ luật cứng: chỉ duyệt bản vẽ Shopdrawing có đủ chữ ký phối hợp 3 bộ môn và không cho phép thi công ngoài hiện trường nếu chưa qua bước nghiệm thu kiểm soát xung đột.\n\n3. Kéo lại 3 tuần đường găng:\n- Tái sắp xếp dây chuyền thi công theo từng zone, tăng ca cục bộ ở công tác hoàn thiện và lắp đặt MEP dạng tiền chế (prefab) để lấy lại 3 tuần mà không hy sinh chất lượng.',
-        legal: 'NĐ 207/2026/NĐ-CP (Quản lý chất lượng & Sự cố) • TCVN 3118 / TCVN 4453 • BIM LOD 350-400 • NCR'
+          '1. Xử lý ngay sự cố bê tông cột vách R28 không đạt (theo Nghị định 207/2026/NĐ-CP & TCVN):\n- Bước 1 (Khoanh vùng tức thì): Ban hành lệnh dừng đổ bê tông phần kết cấu chịu lực phía trên khu vực liên quan, lập biên bản sự cố chất lượng (NCR) có đủ CĐT – TVGS – Nhà thầu – Trạm trộn.\n- Bước 2 (Kiểm định khoa học): Tổ chức thí nghiệm không phá hủy (súng bật nẩy, siêu âm) kết hợp khoan rút lõi bê tông trực tiếp tại cấu kiện (theo TCVN 3118 / TCVN 12252 (kiểm tra phiên bản hiện hành)) do phòng LAS-XD độc lập thực hiện.\n- Bước 3 (Tính toán & Phê duyệt biện pháp): Chuyển kết quả khoan lõi cho Tư vấn Thiết kế (TVTK) kiểm toán lại khả năng chịu lực. Nếu còn hệ số an toàn đạt chuẩn thì TVTK xác nhận bằng văn bản; nếu không đạt thì lập phương án gia cường (bọc sợi carbon CFRP, mở rộng tiết diện) hoặc đục bỏ đổ lại, toàn bộ chi phí do nhà thầu/trạm trộn chịu.\n\n2. Triệt tiêu xung đột KT – KC – MEP bằng quy trình BIM & Pull Planning:\n- Thiết lập "Phòng chiến tranh phối hợp kỹ thuật" (BIM Coordination Room) trong 72 giờ: gộp mô hình Revit KT-KC-MEP (LOD 350–400), chạy Clash Detection (Navisworks) chốt bản vẽ Combined Services Drawing (CSD) và bản vẽ lỗ mở xuyên dầm/vách trước khi thi công ít nhất 14 ngày.\n- Quy định kỷ luật cứng: chỉ duyệt bản vẽ Shopdrawing có đủ chữ ký phối hợp 3 bộ môn và không cho phép thi công ngoài hiện trường nếu chưa qua bước nghiệm thu kiểm soát xung đột.\n\n3. Kéo lại 3 tuần đường găng:\n- Tái sắp xếp dây chuyền thi công theo từng zone, tăng ca cục bộ ở công tác hoàn thiện và lắp đặt MEP dạng tiền chế (prefab) để lấy lại 3 tuần mà không hy sinh chất lượng.',
+        legal: 'NĐ 207/2026/NĐ-CP (Quản lý chất lượng & Sự cố) • TCVN 3118 / TCVN 4453 (kiểm tra phiên bản hiện hành) • BIM LOD 350-400 • NCR'
       },
       {
         id: 'round-4',
@@ -1753,8 +1770,8 @@ const SafeTTS = {
         trap:
           'Bẫy ưu tiên tiến độ bỏ qua tính mạng con người. Với các Tập đoàn lớn, ATLĐ và PCCC thi công là lằn ranh đỏ tuyệt đối (Zero Fatality).',
         modelAnswer:
-          '1. Ưu tiên số 1 – Chặn đứng ngay nguy cơ tai nạn & cháy nổ (Zero Tolerance):\n- Lập tức ban hành Lệnh dừng thi công khẩn cấp (Stop Work Order) tại khu vực vi phạm làm việc trên cao và hàn cắt không có Giấy phép làm việc sinh nhiệt (Hot Work Permit), che chắn tia lửa và bình chữa cháy tại chỗ.\n- Căn cứ NĐ 207/2026/NĐ-CP và Luật PCCC 55/2024: phạt nguội nghiêm theo hợp đồng, buộc nhà thầu tái huấn luyện ATLĐ, bổ sung dây đai an toàn 2 móc, lưới chống rơi và người giám sát cháy (Fire Watch) trước khi cho phép mở lại khu vực.\n\n2. Giải quyết tận gốc khủng hoảng công nhân ngừng việc & dòng tiền nhà thầu phụ:\n- Triệu tập ngay Lãnh đạo Tổng thầu và Nhà thầu phụ MEP để đối chiếu hồ sơ thanh toán thực tế.\n- Không để công nhân tụ tập kích động gây mất an ninh/hình ảnh Tập đoàn: đề xuất cơ chế thanh toán 3 bên (Direct Payment Agreement) nếu hợp đồng cho phép — Chủ đầu tư chuyển thẳng phần giá trị đã nghiệm thu để trả lương công nhân và khấu trừ trực tiếp vào công nợ Tổng thầu.\n\n3. Dự phòng năng lực thi công & Kiểm soát lâu dài:\n- Nếu nhà thầu phụ mất khả năng duy trì quân số, kích hoạt ngay danh sách nhà thầu dự phòng (Backup Vendor) hỗ trợ cuốn chiếu.\n- Áp dụng điểm danh kiểm soát quân số hằng ngày bằng mã QR/nhận diện, họp Safety Stand-down toàn công trường 15 phút và đánh giá KPI nhà thầu hàng tuần.',
-        legal: 'NĐ 207/2026/NĐ-CP (Quản lý ATLĐ) • QCVN 18:2021/BXD • Luật PCCC 55/2024 • Stop Work Order'
+          '1. Ưu tiên số 1 – Chặn đứng ngay nguy cơ tai nạn & cháy nổ (Zero Tolerance):\n- Lập tức ban hành Lệnh dừng thi công khẩn cấp (Stop Work Order) tại khu vực vi phạm làm việc trên cao và hàn cắt không có Giấy phép làm việc sinh nhiệt (Hot Work Permit), che chắn tia lửa và bình chữa cháy tại chỗ.\n- Căn cứ hợp đồng thi công và QCVN 18:2021/BXD: phạt theo điều khoản hợp đồng, buộc nhà thầu tái huấn luyện ATLĐ, bổ sung dây đai an toàn 2 móc, lưới chống rơi và người giám sát cháy (Fire Watch) trước khi cho phép mở lại khu vực.\n\n2. Giải quyết tận gốc khủng hoảng công nhân ngừng việc & dòng tiền nhà thầu phụ:\n- Triệu tập ngay Lãnh đạo Tổng thầu và Nhà thầu phụ MEP để đối chiếu hồ sơ thanh toán thực tế.\n- Không để công nhân tụ tập kích động gây mất an ninh/hình ảnh Tập đoàn: đề xuất cơ chế thanh toán 3 bên (Direct Payment Agreement) nếu hợp đồng cho phép — Chủ đầu tư chuyển thẳng phần giá trị đã nghiệm thu để trả lương công nhân và khấu trừ trực tiếp vào công nợ Tổng thầu.\n\n3. Dự phòng năng lực thi công & Kiểm soát lâu dài:\n- Nếu nhà thầu phụ mất khả năng duy trì quân số, kích hoạt ngay danh sách nhà thầu dự phòng (Backup Vendor) hỗ trợ cuốn chiếu.\n- Áp dụng điểm danh kiểm soát quân số hằng ngày bằng mã QR/nhận diện, họp Safety Stand-down toàn công trường 15 phút và đánh giá KPI nhà thầu hàng tuần.',
+        legal: 'NĐ 207/2026/NĐ-CP (quản lý chất lượng, thi công và bảo trì) • QCVN 18:2021/BXD • Luật PCCC 55/2024 • Stop Work Order'
       },
       {
         id: 'round-6',
@@ -1767,8 +1784,8 @@ const SafeTTS = {
         trap:
           'Kiểm tra tư duy "Customer-centric PM": dự án chỉ thực sự thành công khi đủ điều kiện pháp lý đưa vào sử dụng, khách hàng hài lòng nhận nhà và Ban Quản lý vận hành tiếp nhận trơn tru.',
         modelAnswer:
-          '1. Khóa chặt 2 "Chìa khóa pháp lý" trước ngày bàn giao (Không có không được bàn giao):\n- Nghiệm thu PCCC theo Luật PCCC & CNCH 55/2024/QH15: chạy thử liên động hệ thống báo cháy, tăng áp cầu thang, hút khói, sprinkler trước tối thiểu 30 ngày (Pre-testing) để ra văn bản chấp thuận nghiệm thu PCCC ngay lần đầu.\n- Kiểm tra công tác nghiệm thu hoàn thành công trình của Cơ quan chuyên môn về xây dựng (Cục Giám định / Sở XD theo NĐ 207/2026/NĐ-CP và TT 32/2026/TT-BXD): hoàn thiện 100% hồ sơ hoàn công, biên bản nghiệm thu thiết bị, đo đạc diện tích thông thủy chuẩn Luật Nhà ở & KDBĐS 2023.\n\n2. Chiến dịch kiểm soát chất lượng 3 lớp (Zero-Defect Handover) trong 60 ngày:\n- Lớp 1 (Ngày D-60 đến D-35): Nhà thầu tự nghiệm thu & test nước chống thấm sàn vệ sinh, lô gia, test áp lực ống cấp nước, đóng điện.\n- Lớp 2 (Ngày D-35 đến D-15): Bộ phận QA/QC CĐT + TVGS + Ban Quản lý Vận hành (Property Management) đi nghiệm thu nội bộ (Soft Handover), đánh dấu toàn bộ lỗi (Snagging/Defect List) trên ứng dụng số hóa kèm ảnh chụp và hạn khắc phục 7 ngày.\n- Lớp 3 (Ngày D-15 đến D-1): Phối hợp CSKH vệ sinh công nghiệp, kiểm tra lại 100% căn đạt chuẩn "Ready-to-Handover" và sắp lịch đón khách theo khung giờ (trung bình 25–35 căn/ngày có đội sửa nhanh Quick-fix túc trực tại tầng).\n\n3. Chuyển giao vận hành & Bảo hành (O&M & DLP):\n- Bàn giao trọn bộ bản vẽ hoàn công As-built/BIM 6D-7D, hướng dẫn vận hành O&M, đào tạo kỹ thuật tòa nhà và khóa bảo lãnh bảo hành của nhà thầu (thường 5% trong 12–24 tháng) để xử lý triệt để mọi phát sinh sau bàn giao.',
-        legal: 'NĐ 207/2026/NĐ-CP (Điều 24) • Luật PCCC 55/2024 • Luật Nhà ở & KDBĐS 2023 • Soft Handover & DLP'
+          '1. Khóa chặt 2 "Chìa khóa pháp lý" trước ngày bàn giao (Không có không được bàn giao):\n- Nghiệm thu PCCC theo Luật PCCC & CNCH 55/2024/QH15: chạy thử liên động hệ thống báo cháy, tăng áp cầu thang, hút khói, sprinkler trước tối thiểu 30 ngày (Pre-testing) để ra văn bản chấp thuận nghiệm thu PCCC ngay lần đầu.\n- Kiểm tra công tác nghiệm thu hoàn thành công trình của Cơ quan chuyên môn về xây dựng (thẩm quyền theo NĐ 207/2026/NĐ-CP và TT 32/2026/TT-BXD (điều khoản cụ thể cần đối chiếu văn bản gốc)): hoàn thiện 100% hồ sơ hoàn công, biên bản nghiệm thu thiết bị, đo đạc diện tích thông thủy chuẩn Luật Nhà ở & KDBĐS 2023.\n\n2. Chiến dịch kiểm soát chất lượng 3 lớp (Zero-Defect Handover) trong 60 ngày:\n- Lớp 1 (Ngày D-60 đến D-35): Nhà thầu tự nghiệm thu & test nước chống thấm sàn vệ sinh, lô gia, test áp lực ống cấp nước, đóng điện.\n- Lớp 2 (Ngày D-35 đến D-15): Bộ phận QA/QC CĐT + TVGS + Ban Quản lý Vận hành (Property Management) đi nghiệm thu nội bộ (Soft Handover), đánh dấu toàn bộ lỗi (Snagging/Defect List) trên ứng dụng số hóa kèm ảnh chụp và hạn khắc phục 7 ngày.\n- Lớp 3 (Ngày D-15 đến D-1): Phối hợp CSKH vệ sinh công nghiệp, kiểm tra lại 100% căn đạt chuẩn "Ready-to-Handover" và sắp lịch đón khách theo khung giờ (trung bình 25–35 căn/ngày có đội sửa nhanh Quick-fix túc trực tại tầng).\n\n3. Chuyển giao vận hành & Bảo hành (O&M & DLP):\n- Bàn giao trọn bộ bản vẽ hoàn công As-built/BIM 6D-7D, hướng dẫn vận hành O&M, đào tạo kỹ thuật tòa nhà và khóa bảo lãnh bảo hành của nhà thầu (mức và thời hạn theo hợp đồng – Nhận định: thông lệ hay gặp 5%, 12–24 tháng, cần đối chiếu NĐ 210/2026 và hợp đồng) để xử lý triệt để mọi phát sinh sau bàn giao.',
+        legal: 'NĐ 207/2026/NĐ-CP • Luật PCCC 55/2024 • Luật Nhà ở & KDBĐS 2023 • Soft Handover & DLP'
       }
     ];
 
@@ -1807,9 +1824,9 @@ const SafeTTS = {
         tag: 'Pháp lý',
         title: '3. Vướng pháp lý GPXD / 1/500 / PCCC Luật 55/2024',
         trap: 'Bẫy xem bạn có dám "làm chui" hay biết xoay xở hợp pháp theo NĐ 217/2026.',
-        whisper: 'Tuyệt đối không khởi công khi chưa đủ điều kiện, tách việc chuẩn bị hợp pháp và thẩm định song song theo Nghị định 175.',
+        whisper: 'Tuyệt đối không khởi công khi chưa đủ điều kiện, tách việc chuẩn bị hợp pháp; khả năng cấp phép theo giai đoạn phải đối chiếu NĐ 217/2026.',
         bullets: [
-          'Tuân thủ tuyệt đối Điều 107 Luật Xây dựng & NĐ 217/2026: không thi công phần công trình khi chưa có GPXD/miễn GPXD hợp lệ.',
+          'Tuân thủ điều kiện khởi công theo Luật Xây dựng 135/2025 & NĐ 217/2026 (điều khoản cụ thể cần đối chiếu văn bản gốc): không thi công phần công trình khi chưa có GPXD/miễn GPXD hợp lệ.',
           'Triển khai trước các công tác chuẩn bị hợp pháp (khảo sát, rào chắn, cọc thử có chấp thuận) và xin phân kỳ GPXD phần ngầm.',
           'Thẩm tra độc lập PCCC theo Luật 55/2024 & QCVN 06 ngay từ TKCS để nộp một lần đạt, rút ngắn thời gian chờ.'
         ],
@@ -1913,11 +1930,11 @@ const SafeTTS = {
         phase: 'Giai đoạn 2: Thiết kế, Thẩm định, PCCC & Cấp GPXD',
         law: 'Nghị định 217/2026/NĐ-CP • Luật PCCC & CNCH 55/2024/QH15 • QCVN 06',
         steps: [
-          '1. Lập Báo cáo nghiên cứu khả thi (BCNCKT) gồm Thiết kế cơ sở (TKCS) -> Thẩm tra độc lập -> Trình Cơ quan chuyên môn về xây dựng (Cục QLXD / Sở XD) thẩm định theo phân cấp NĐ 217/2026.',
+          '1. Lập Báo cáo nghiên cứu khả thi (BCNCKT) gồm Thiết kế cơ sở (TKCS) -> Thẩm tra độc lập -> Trình Cơ quan chuyên môn về xây dựng thẩm định theo phân cấp tại NĐ 217/2026 (điều khoản cụ thể cần đối chiếu văn bản gốc).',
           '2. Thẩm định thiết kế về PCCC theo Luật PCCC & CNCH 55/2024/QH15 (hiệu lực 01/07/2025) & QCVN 06 về an toàn cháy cho nhà và công trình.',
           '3. Chủ đầu tư phê duyệt Dự án đầu tư xây dựng -> Triển khai Thiết kế bản vẽ thi công (TKBVTC), thẩm tra và thẩm định bước thiết kế sau TKCS (nếu thuộc diện yêu cầu).',
           '4. Xin cấp Giấy phép xây dựng (GPXD) hoặc hoàn tất điều kiện miễn GPXD theo Luật Xây dựng 135/2025/QH15 & NĐ 217/2026/NĐ-CP (có thể phân kỳ GPXD phần ngầm trước).',
-          '5. Đáp ứng đủ Điều kiện khởi công (Điều 107 Luật XD) & gửi Thông báo khởi công trước tối thiểu 03 ngày làm việc kèm hồ sơ theo quy định.'
+          '5. Đáp ứng đủ Điều kiện khởi công (theo Luật Xây dựng 135/2025/QH15 (điều khoản cụ thể cần đối chiếu văn bản gốc)) & gửi Thông báo khởi công trước tối thiểu 03 ngày làm việc kèm hồ sơ theo quy định.'
         ]
       },
       {
@@ -1932,7 +1949,7 @@ const SafeTTS = {
       },
       {
         phase: 'Giai đoạn 4: Nghiệm thu Hoàn thành, Bàn giao & Vận hành',
-        law: 'NĐ 207/2026/NĐ-CP (Điều 24) • Luật PCCC 55/2024 • Luật Nhà ở & KDBĐS 2023',
+        law: 'NĐ 207/2026/NĐ-CP • Luật PCCC 55/2024 • Luật Nhà ở & KDBĐS 2023',
         steps: [
           '1. Chạy thử đơn động và liên động toàn bộ hệ thống MEP & PCCC -> Nghiệm thu PCCC và nhận văn bản chấp thuận kết quả nghiệm thu về PCCC theo Luật 55/2024.',
           '2. Hoàn thiện bản vẽ hoàn công (As-built), Hồ sơ quản lý chất lượng, đo đạc diện tích thực tế -> Trình Cơ quan chuyên môn về xây dựng (Cục Giám định / Sở XD) kiểm tra công tác nghiệm thu và ra Thông báo chấp thuận kết quả nghiệm thu.',
@@ -2421,7 +2438,7 @@ const SafeTTS = {
           setGlobalStatus('Đang lắng nghe liên tục (vi-VN)...', 'listening');
         } else {
           badge.textContent = '🔓 Micro sẵn sàng';
-          setGlobalStatus(navigator.onLine ? 'Sẵn sàng (v5 Xây dựng • Hội đồng chuyên gia)' : 'Chế độ Offline 100% (Dữ liệu lõi sẵn sàng)', navigator.onLine ? '' : 'offline');
+          setGlobalStatus(navigator.onLine ? 'Sẵn sàng (v6 Có dẫn chứng • Hội đồng chuyên gia)' : 'Chế độ Offline 100% (Dữ liệu lõi sẵn sàng)', navigator.onLine ? '' : 'offline');
         }
       },
 
@@ -2769,7 +2786,7 @@ const SafeTTS = {
 
       sp +=
         'Nguyên tắc trả lời: Thực chiến, sắc sảo bậc Giám đốc/Chuyên gia đầu ngành, có cấu trúc rõ ràng, trích dẫn chính xác quy chuẩn/điều luật hiện hành, không nói sáo rỗng, tiếng Việt tự nhiên và chuyên nghiệp. Khi người hỏi nêu nhiều ý, phải trả lời ĐỦ TỪNG Ý theo thứ tự.';
-      return sp + (typeof CX_COUNCIL !== 'undefined' ? CX_COUNCIL : '');
+      return sp + (typeof CX_COUNCIL !== 'undefined' ? CX_COUNCIL : '') + (typeof cxEvidencePrompt === 'function' ? cxEvidencePrompt() : '');
     }
 
     function buildActiveDocParts(includeDocs, perDocChars) {
@@ -2869,13 +2886,19 @@ const SafeTTS = {
           firstTokenMs: o.firstTokenMs || 15000, totalMs: o.totalMs || 50000
         });
       };
-      if (JSON.stringify(contents).indexOf('[LINK THAM KHẢO') !== -1 && !o.json) {
-        body.tools = [{ url_context: {} }];
+      const hasLink = JSON.stringify(contents).indexOf('[LINK THAM KHẢO') !== -1;
+      const noG = (window.__noGround = window.__noGround || {});
+      if (!o.json && (hasLink || (o.ground && !noG[modelName]))) {
+        body.tools = [];
+        if (hasLink) body.tools.push({ url_context: {} });
+        if (o.ground && !noG[modelName]) body.tools.push({ google_search: {} });
         try { return await callOnce(); } catch (e) {
           if (e.status !== 400) throw e;
-          delete body.tools; // model chưa hỗ trợ đọc link → gửi lại không kèm công cụ đọc link
+          if (o.ground) noG[modelName] = true; // model chưa hỗ trợ tra cứu → gửi lại không kèm công cụ
+          delete body.tools;
         }
       }
+      FastAI_lastSources = [];
       return callOnce();
     }
 
@@ -2898,7 +2921,7 @@ const SafeTTS = {
         if (ci !== -1) candidates.splice(ci, 1);
         candidates.unshift(cached);
       }
-      const callOpts = { onDelta: options.onDelta, signal: options.signal, json: options.json, maxTokens: options.maxTokens, firstTokenMs: options.firstTokenMs, totalMs: options.totalMs };
+      const callOpts = { onDelta: options.onDelta, signal: options.signal, json: options.json, ground: options.ground, maxTokens: options.maxTokens, firstTokenMs: options.firstTokenMs, totalMs: options.totalMs };
 
       const tried = {};
       let lastError = null;
@@ -3033,11 +3056,16 @@ const SafeTTS = {
         ['nhà thầu', 'đình công', 'công nợ', 'tài chính', 'nhân lực']
       ];
 
+      // khớp nguyên từ (tránh "vo" khớp nhầm trong từ khác), cụm nhiều chữ được cộng điểm cao hơn
+      const hasWord = function (kw) {
+        const esc = kw.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
+        return new RegExp('(^|[^\\p{L}\\p{N}])' + esc + '($|[^\\p{L}\\p{N}])', 'u').test(q);
+      };
       for (let i = 0; i < QUICK_REACTION_CARDS.length; i++) {
         let sc = 0;
         const kws = keywordsMap[i] || [];
         for (let k = 0; k < kws.length; k++) {
-          if (q.indexOf(kws[k]) !== -1) sc += 2;
+          if (hasWord(kws[k])) sc += kws[k].indexOf(' ') > 0 ? 3 : 2;
         }
         if (sc > bestScore) {
           bestScore = sc;
@@ -3045,6 +3073,16 @@ const SafeTTS = {
         }
       }
 
+      if (bestScore <= 0) {
+        return {
+          noMatch: true,
+          whisper: 'Câu này chưa có thẻ offline phù hợp. Nói: "Em xin ghi nhận, em kiểm tra hồ sơ và căn cứ rồi trả lời bằng văn bản."',
+          trap: 'Không có thẻ khớp – cần AI tra cứu (nhập Gemini API Key và bật mạng). Tèo không đưa thẻ không liên quan để tránh trả lời sai.',
+          bullets: ['Ghi nhận đúng câu hỏi, hỏi lại phạm vi nếu chưa rõ.', 'Không nêu điều luật, con số khi chưa kiểm tra nguồn.', 'Hẹn thời điểm trả lời bằng văn bản có căn cứ.'],
+          fullAnswer: 'Câu hỏi này chưa có trong kho thẻ offline. Em xin ghi nhận và sẽ trả lời bằng văn bản sau khi kiểm tra hồ sơ và văn bản pháp lý hiện hành.',
+          keywords: ''
+        };
+      }
       return {
         whisper: bestCard.whisper,
         trap: bestCard.trap + ' (Chế độ Offline / Chưa gắn Gemini API Key)',
@@ -3449,9 +3487,10 @@ const SafeTTS = {
 
       try {
         const resp = await callGeminiAPI({
-          contents: [{ role: 'user', parts: parts }]
+          contents: [{ role: 'user', parts: parts }], ground: true, totalMs: 80000
         });
         $('docAnswerText').textContent = resp.text;
+        cxEvidenceAfter($('docAnswerText'), resp.text);
         $('docAnswerWrap').classList.remove('hidden');
         showToast('✅ Đã phân tích hồ sơ xong (' + resp.model + ')');
       } catch (err) {
@@ -3507,7 +3546,8 @@ const SafeTTS = {
 
       $('prQuestionText').textContent = cur.question;
       $('prTrapBox').textContent = '🎯 Ý đồ Hội đồng: ' + (cur.trap || '');
-      $('prModelAnswer').textContent = cur.modelAnswer || '';
+      $('prModelAnswer').textContent = (cur.modelAnswer ? '⚠️ Câu mẫu: số liệu thành tích (%, số ngày, tỷ đồng) chỉ là minh họa – thay bằng số liệu thật của anh; điều khoản cụ thể đối chiếu văn bản gốc.\n\n' + cur.modelAnswer : '');
+      cxEvidenceAfter($('prModelAnswer'), (cur.modelAnswer || '') + ' ' + (cur.legal || ''));
       $('prLegalTags').textContent = '📐 Căn cứ & Từ khóa: ' + (cur.legal || '');
       syncCandidateVoiceUI();
     }
@@ -3933,12 +3973,13 @@ const SafeTTS = {
         let resp;
         try {
           resp = await callGeminiAPI({
-            contents: sendContents,
+            contents: sendContents, ground: true, totalMs: 70000,
             onDelta: function (full) { live.textContent = full + ' ▍'; $('chatMessagesBox').scrollTop = $('chatMessagesBox').scrollHeight; }
           });
         } finally { live.remove(); }
         state.chatHistory.push({ role: 'model', parts: [{ text: resp.text }] });
         appendChatBubble('model', resp.text);
+        { const bs = $('chatMessagesBox').querySelectorAll('.chat-ai'); if (bs.length) cxEvidenceAfter(bs[bs.length - 1], resp.text, true); }
       } catch (err) {
         state.chatHistory.pop();
         appendChatBubble('model', '⚠️ Lỗi kết nối Gemini: ' + err.message);
@@ -4545,11 +4586,11 @@ const SafeTTS = {
 
     // ==================== v5 XÂY DỰNG (Tèo 20/12/2026): hội đồng chuyên gia, tình huống vô hạn theo vị trí, trả lời đủ ý, tổng kết, ghi âm → Drive, nguồn link/video/Word/Excel ====================
     const LEGAL_2026 =
-      'Luật Xây dựng 135/2025/QH15 (hiệu lực 01/7/2026, thay Luật Xây dựng 50/2014 và các luật sửa đổi); Nghị định 217/2026/NĐ-CP (quản lý hoạt động xây dựng); Nghị định 212/2026/NĐ-CP (điều kiện năng lực, CSDL hoạt động xây dựng); ' +
-      'Nghị định 206/2026/NĐ-CP (quản lý chi phí đầu tư xây dựng, thay NĐ 10/2021 từ 01/7/2026); Nghị định 207/2026/NĐ-CP (quản lý chất lượng công trình); Nghị định 339/2026/NĐ-CP (xử phạt vi phạm hành chính xây dựng); ' +
+      'Luật Xây dựng 135/2025/QH15 (hiệu lực 01/7/2026, thay Luật Xây dựng 50/2014 và các luật sửa đổi); Nghị định 217/2026/NĐ-CP (quản lý hoạt động xây dựng, thay NĐ 175/2024); Nghị định 212/2026/NĐ-CP (điều kiện năng lực, CSDL hoạt động xây dựng, thay NĐ 111/2024; CCHN thu hẹp còn 04 lĩnh vực); ' +
+      'Nghị định 206/2026/NĐ-CP (quản lý chi phí đầu tư xây dựng, thay NĐ 10/2021 từ 01/7/2026); Nghị định 207/2026/NĐ-CP (quản lý chất lượng, thi công xây dựng và bảo trì, thay NĐ 06/2021); Nghị định 210/2026/NĐ-CP (hợp đồng xây dựng); Nghị định 209/2026/NĐ-CP (vật liệu xây dựng); Nghị định 339/2026/NĐ-CP (xử phạt vi phạm hành chính xây dựng, hiệu lực 26/8/2026, thay NĐ 16/2022); QCVN 18:2021/BXD (an toàn trong thi công); ' +
       'Thông tư 32/2026/TT-BXD (quản lý chất lượng), 33/2026/TT-BXD (đánh giá an toàn), 34/2026/TT-BXD (cấp công trình), 36/2026/TT-BXD (quản lý chi phí); Nghị định 214/2025/NĐ-CP (đấu thầu); ' +
       'Luật PCCC & CNCH 55/2024/QH15; QCVN 06 về an toàn cháy; Luật Nhà ở & Luật Kinh doanh BĐS 2023; hệ thống TCVN thi công – nghiệm thu; hợp đồng FIDIC. ' +
-      'LƯU Ý: Luật XD 50/2014 (sửa đổi bởi Luật 62/2020), NĐ 15/2021, NĐ 175/2024, NĐ 06/2021, NĐ 10/2021 chỉ nhắc khi nói về chuyển tiếp hoặc dự án áp dụng trước 01/7/2026; số điều khoản của văn bản mới nếu không chắc thì ghi "cần đối chiếu".';
+      'LƯU Ý: Luật XD 50/2014 (sửa đổi bởi Luật 62/2020), NĐ 15/2021, NĐ 175/2024, NĐ 06/2021, NĐ 10/2021, NĐ 16/2022, NĐ 111/2024 chỉ nhắc khi nói về chuyển tiếp hoặc dự án áp dụng trước 01/7/2026; số điều khoản của văn bản mới nếu không chắc thì ghi "cần đối chiếu".';
 
     const CX_EXPERTS = [
       { id: 'kts', ico: '🏛️', name: 'Kiến trúc sư chủ trì', focus: 'công năng, quy hoạch, thẩm mỹ, hồ sơ thiết kế, phối hợp bộ môn' },
@@ -4563,6 +4604,7 @@ const SafeTTS = {
       { id: 'bim', ico: '🧊', name: 'BIM Manager', focus: 'mô hình 3D–7D, phối hợp va chạm, IFC, CDE' },
       { id: 'hr', ico: '🎤', name: 'Chuyên gia tuyển dụng & đàm phán', focus: 'cách trả lời phỏng vấn, đàm phán lương, ứng biến với người hỏi khó, nhận diện bẫy' }
     ];
+    function cxEvidencePrompt() { return '\n\nQUY TẮC DẪN CHỨNG BẮT BUỘC (anh Đạo yêu cầu 20/12/2026 – không được suy diễn):\n1. Mọi điều luật, số liệu, tiêu chuẩn phải có nguồn: tài liệu anh tải lên (ghi "Theo file ..."), DANH MỤC VĂN BẢN đã kiểm chứng bên dưới, hoặc kết quả Google Search.\n2. Không có nguồn thì không nêu, hoặc ghi rõ "(CHƯA XÁC MINH)". Không tự đặt số điều, số khoản của văn bản mới; không gán điều khoản của Luật 50/2014, NĐ 175/2024, NĐ 06/2021 sang văn bản mới.\n3. Số liệu thành tích trong câu mẫu (%, tỷ đồng, số ngày) chỉ là minh họa – ghi "(thay bằng số liệu thật)".\n4. Trả lời đúng câu hỏi; ý nào là kinh nghiệm/chiến thuật thì ghi "Nhận định:".\nDANH MỤC VĂN BẢN ĐÃ KIỂM CHỨNG:\n' + CX_LAW_LINKS.map(function (l) { return '- ' + l.name; }).join('\n'); }
     const CX_COUNCIL = '\n\nBẠN LÀ HỘI ĐỒNG CHUYÊN GIA XÂY DỰNG gồm: ' + CX_EXPERTS.map(function (e) { return e.ico + ' ' + e.name + ' (' + e.focus + ')'; }).join('; ') +
       '. Cả hội đồng cùng xét mỗi câu hỏi; chọn chuyên gia phù hợp nhất để trả lời từng ý. Văn bản pháp lý hiện hành bắt buộc: ' + LEGAL_2026 + ' Không bịa số hiệu, số liệu; chỗ nào cần kiểm tra thực tế thì nói rõ.';
 
@@ -4589,25 +4631,57 @@ const SafeTTS = {
 
     // ---------- Link văn bản (chỉ link chắc chắn mở đúng nơi) ----------
     function cxGoogle(q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q + ' site:thuvienphapluat.vn'); }
+    // Nguồn kiểm chứng – Tèo tra cứu 20/12/2026; mỗi link nói đúng văn bản được viện dẫn
     const CX_LAW_LINKS = [
-      { re: /135\/2025|Luật Xây dựng 2025/i, name: 'Luật Xây dựng 135/2025/QH15 (Bộ Xây dựng giới thiệu)', url: 'https://www.moc.gov.vn/Images/editor/files/Phobienphapluat/2026/Tai%20lieu%20gioi%20thieu%20noi%20dung%20co%20ban%20cua%20Luat%20XD.pdf' },
-      { re: /206\/2026/i, name: 'Nghị định 206/2026/NĐ-CP (QLDA GXD)', url: 'https://qlda.gxd.vn/van-ban/chi-phi/nghi-dinh-206-2026' },
-      { re: /217\/2026/i, name: 'Nghị định 217/2026/NĐ-CP', url: cxGoogle('Nghị định 217/2026/NĐ-CP') },
-      { re: /212\/2026/i, name: 'Nghị định 212/2026/NĐ-CP', url: cxGoogle('Nghị định 212/2026/NĐ-CP') },
-      { re: /207\/2026/i, name: 'Nghị định 207/2026/NĐ-CP (chất lượng)', url: cxGoogle('Nghị định 207/2026/NĐ-CP') },
-      { re: /339\/2026/i, name: 'Nghị định 339/2026/NĐ-CP (xử phạt)', url: cxGoogle('Nghị định 339/2026/NĐ-CP') },
-      { re: /32\/2026\/TT/i, name: 'Thông tư 32/2026/TT-BXD', url: cxGoogle('Thông tư 32/2026/TT-BXD') },
-      { re: /36\/2026\/TT/i, name: 'Thông tư 36/2026/TT-BXD', url: cxGoogle('Thông tư 36/2026/TT-BXD') },
-      { re: /55\/2024|PCCC/i, name: 'Luật PCCC & CNCH 55/2024/QH15', url: cxGoogle('Luật Phòng cháy chữa cháy và cứu nạn cứu hộ 55/2024/QH15') },
-      { re: /QCVN 06/i, name: 'QCVN 06 an toàn cháy', url: cxGoogle('QCVN 06 an toàn cháy cho nhà và công trình') },
-      { re: /214\/2025|đấu thầu/i, name: 'Nghị định 214/2025/NĐ-CP (đấu thầu)', url: cxGoogle('Nghị định 214/2025/NĐ-CP') },
-      { re: /FIDIC/i, name: 'FIDIC (tra cứu)', url: 'https://www.google.com/search?q=FIDIC+h%E1%BB%A3p+%C4%91%E1%BB%93ng+x%C3%A2y+d%E1%BB%B1ng' }
+      { re: /135\/2025|Luật Xây dựng 2025|Luật XD 135/i, name: 'Luật Xây dựng 135/2025/QH15 – hiệu lực 01/7/2026 (Bộ Xây dựng giới thiệu)', url: 'https://www.moc.gov.vn/Images/editor/files/Phobienphapluat/2026/Tai%20lieu%20gioi%20thieu%20noi%20dung%20co%20ban%20cua%20Luat%20XD.pdf' },
+      { re: /217\/2026|NĐ 217|GPXD|giấy phép xây dựng/i, name: 'NĐ 217/2026/NĐ-CP quản lý hoạt động xây dựng – thay NĐ 175/2024 từ 01/7/2026', url: 'https://pbgdpl.cantho.gov.vn/cac-loai-giay-to-hop-phap-ve-dat-dai-de-cap-giay-phep-xay-dung-tu-0172026' },
+      { re: /206\/2026|chi phí đầu tư|dự toán/i, name: 'NĐ 206/2026/NĐ-CP quản lý chi phí đầu tư xây dựng – hiệu lực 01/7/2026 (Bộ Xây dựng)', url: 'https://moc.gov.vn/pl/pages/ChiTietVanBan.aspx?vID=713&TypeVB=1' },
+      { re: /207\/2026|nghiệm thu|chất lượng|bảo trì/i, name: 'NĐ 207/2026/NĐ-CP quản lý chất lượng, thi công, bảo trì – thay NĐ 06/2021', url: 'https://luatvietnam.vn/linh-vuc-khac/bang-so-sanh-nghi-dinh-207-2026-nd-cp-va-nghi-dinh-06-2021-nd-cp-ve-quan-ly-chat-luong-thi-cong-xay-dung-883-109774-article.html' },
+      { re: /210\/2026|hợp đồng xây dựng|FIDIC|VO\b|phát sinh/i, name: 'NĐ 210/2026/NĐ-CP hợp đồng xây dựng (Forvis Mazars tổng hợp 6 nghị định)', url: 'https://www.forvismazars.com/vn/vi/an-pham-su-kien/cap-nhat-ve-viet-nam/goc-nhin-chuyen-mon/cap-nhat-luat-xay-dung-viet-nam-2026' },
+      { re: /212\/2026|chứng chỉ hành nghề|CCHN|năng lực/i, name: 'NĐ 212/2026/NĐ-CP năng lực hoạt động xây dựng – thay NĐ 111/2024 (KPMG)', url: 'https://kpmg.com/vn/vi/insights/2026/08/legal-update-on-decree-212.html' },
+      { re: /339\/2026|xử phạt/i, name: 'NĐ 339/2026/NĐ-CP xử phạt VPHC xây dựng – hiệu lực 26/8/2026, thay NĐ 16/2022', url: 'https://moc.gov.vn/vn/tin-tuc/1196/96705/chinh-phu-ban-hanh-chinh-sach-moi-ve-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-xay-dung.aspx' },
+      { re: /32\/2026|TT 32/i, name: 'TT 32/2026/TT-BXD quản lý chất lượng – hiệu lực 01/7/2026', url: 'https://hatinh.gov.vn/vi/bai-viet/thong-tu-322026tt-bxd-tang-cuong-quan-ly-chat-luong-cong-trinh-tu-thi-cong-den-bao-tri' },
+      { re: /3[346]\/2026\/TT|TT 3[346]/i, name: 'TT 33, 34, 36/2026/TT-BXD (danh mục văn bản – QLDA GXD)', url: 'https://qlda.gxd.vn/van-ban/csdl/nghi-dinh-212-2026' },
+      { re: /214\/2025|đấu thầu/i, name: 'NĐ 214/2025/NĐ-CP đấu thầu (danh mục văn bản – QLDA GXD)', url: 'https://qlda.gxd.vn/van-ban/csdl/nghi-dinh-212-2026' },
+      { re: /55\/2024|PCCC|phòng cháy/i, name: 'Luật PCCC & CNCH 55/2024/QH15 – hiệu lực 01/7/2025', url: 'https://luatvietnam.vn/tin-van-ban-moi/da-co-luat-phong-chay-chua-chay-va-cuu-nan-cuu-ho-cua-quoc-hoi-so-55-2024-qh15-186-100286-article.html' },
+      { re: /QCVN 18|an toàn lao động|ATLĐ|an toàn trong thi công/i, name: 'QCVN 18:2021/BXD an toàn trong thi công – Bộ Xây dựng vẫn viện dẫn năm 2026', url: 'https://moc.gov.vn/pl/tin-tuc/441/tuyen-truyenpho-bien-tai-lieu-huong-dan-thuc-hien-qcvn-18-2021bxd-ve-an-toan-trong-thi-cong-xay-dungky-thuat-an-toan-khi-lam-viec-tren-cao-va-trong--.aspx' }
     ];
+    // Văn bản đã kiểm chứng còn hiệu lực / đã bị thay
+    const CX_VERIFIED = ['135/2025', '217/2026', '206/2026', '207/2026', '210/2026', '209/2026', '212/2026', '339/2026', '32/2026', '33/2026', '34/2026', '36/2026', '214/2025', '55/2024', '18:2021', '27/2023', '29/2023'];
+    const CX_OUTDATED = { '50/2014': 'Luật Xây dựng 50/2014 đã được thay bằng Luật 135/2025/QH15 từ 01/7/2026', '62/2020': 'Luật 62/2020 (sửa Luật XD 2014) hết áp dụng từ 01/7/2026 – dùng Luật 135/2025', '175/2024': 'NĐ 175/2024 đã được thay bằng NĐ 217/2026 từ 01/7/2026', '06/2021': 'NĐ 06/2021 đã được thay bằng NĐ 207/2026 từ 01/7/2026', '10/2021': 'NĐ 10/2021 đã được thay bằng NĐ 206/2026 từ 01/7/2026', '15/2021': 'NĐ 15/2021 đã hết hiệu lực (thay bởi NĐ 175/2024, nay là NĐ 217/2026)', '16/2022': 'NĐ 16/2022 đã được thay bằng NĐ 339/2026 từ 26/8/2026', '111/2024': 'NĐ 111/2024 đã được thay bằng NĐ 212/2026 từ 01/7/2026' };
+    function cxVerify(text) {
+      const t = text || '', warn = [], seen = {};
+      const re = /(?:Nghị định|NĐ|Thông tư|TT|Luật[^\d\n]{0,25}|QCVN)\s*(?:số\s*)?(\d{1,4}[\/:]\d{4})/gi;
+      let m;
+      while ((m = re.exec(t))) {
+        const no = m[1];
+        if (seen[no]) continue;
+        if (/thay(\s+thế)?\s*(cho\s*)?$/i.test(t.slice(Math.max(0, m.index - 14), m.index))) continue;
+        seen[no] = 1;
+        if (CX_OUTDATED[no]) warn.push('❌ ' + CX_OUTDATED[no]);
+        else if (CX_VERIFIED.indexOf(no) < 0) warn.push('⚠️ "' + m[0].trim() + '" chưa có trong danh mục Tèo đã kiểm chứng – tra lại trước khi dùng');
+      }
+      return warn;
+    }
+
     function cxRenderLinks(el, text) {
       if (!el) return;
       const out = [];
       CX_LAW_LINKS.forEach(function (l) { if (l.re.test(text || '')) out.push(l); });
-      el.innerHTML = out.map(function (l) { return '<a href="' + l.url + '" target="_blank" rel="noopener" style="display:inline-block;margin:3px 8px 0 0;font-size:12px;">🔗 ' + l.name + '</a>'; }).join('');
+      const w = cxVerify(text);
+      el.innerHTML = (out.length ? '<div style="font-size:12px;font-weight:700;margin-top:6px">📚 Nguồn kiểm chứng:</div>' : '') + out.map(function (l) { return '<a href="' + l.url + '" target="_blank" rel="noopener" style="display:inline-block;margin:3px 8px 0 0;font-size:12px;">🔗 ' + l.name + '</a>'; }).join('') +
+        (w.length ? '<div style="margin-top:6px;font-size:12px;color:#b45309">' + w.join('<br>') + '</div>' : '');
+    }
+
+    // Gắn nguồn kiểm chứng + cảnh báo viện dẫn + nguồn Google ngay sau một khối trả lời AI
+    function cxEvidenceAfter(el, text, inside) {
+      if (!el) return;
+      const box = document.createElement('div'); box.className = 'cx-evidence';
+      cxRenderLinks(box, text);
+      box.insertAdjacentHTML('beforeend', FastAI.sourcesHtml(FastAI.lastSources()));
+      const old = inside ? el.querySelector('.cx-evidence') : (el.nextElementSibling && el.nextElementSibling.classList.contains('cx-evidence') ? el.nextElementSibling : null);
+      if (old) old.remove();
+      if (inside) el.appendChild(box); else el.parentNode.insertBefore(box, el.nextSibling);
     }
 
     // ---------- Trả lời đủ ý khi offline ----------
@@ -4617,7 +4691,8 @@ const SafeTTS = {
     function cxOfflineMulti(q) {
       const pts = cxSplitPoints(q);
       if (pts.length < 2) return null;
-      const res = pts.slice(0, 5).map(function (p) { return { y: p, r: offlineFallbackMatch(p) }; });
+      const res = pts.slice(0, 5).map(function (p) { return { y: p, r: offlineFallbackMatch(p) }; }).filter(function (x) { return !x.r.noMatch; });
+      if (res.length < 2) return null;
       const ord = ['Thứ nhất', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm'];
       return {
         whisper: res.map(function (x, i) { return (i + 1) + ') ' + x.r.bullets[0]; }).join(' ').split(' ').slice(0, 40).join(' '),
@@ -4751,10 +4826,11 @@ const SafeTTS = {
       const ex = $('cxExpert').value; const exObj = CX_EXPERTS.filter(function (e) { return e.id === ex; })[0];
       const logTxt = $('cxAssist').dataset.tab === 'tab-live' ? '\nNhật ký gần nhất:\n' + state.liveTranscriptLog.slice(-12).map(function (x) { return x.text; }).join('\n') : '';
       try {
-        const r = await callGeminiAPI({ contents: [{ role: 'user', parts: buildActiveDocParts(true, 20000).concat([{ text: (exObj ? '[Hỏi riêng ' + exObj.ico + ' ' + exObj.name + ']\n' : '[Cả hội đồng]\n') + q + logTxt + '\n\nTrả lời đủ ý: (1) trả lời; (2) bằng chứng, số liệu, hồ sơ cần có (nếu có file đính kèm thì trích "Theo tài liệu [tên file]"); (3) căn cứ: số hiệu văn bản hiện hành + điều khoản; (4) việc làm ngay.' }]) }], maxTokens: 2200, totalMs: 60000, onDelta: function (f) { out.textContent = f + ' ▍'; } });
+        const r = await callGeminiAPI({ contents: [{ role: 'user', parts: buildActiveDocParts(true, 20000).concat([{ text: (exObj ? '[Hỏi riêng ' + exObj.ico + ' ' + exObj.name + ']\n' : '[Cả hội đồng]\n') + q + logTxt + '\n\nTrả lời đủ ý: (1) trả lời; (2) bằng chứng, số liệu, hồ sơ cần có (nếu có file đính kèm thì trích "Theo tài liệu [tên file]"); (3) căn cứ: số hiệu văn bản hiện hành, chỉ ghi điều khoản khi có nguồn, không chắc ghi (CHƯA XÁC MINH); (4) việc làm ngay.' }]) }], maxTokens: 2200, totalMs: 70000, ground: true, onDelta: function (f) { out.textContent = f + ' ▍'; } });
         out.textContent = r.text;
       } catch (e) { out.textContent = 'Lỗi AI: ' + e.message; }
       cxRenderLinks($('cxAssistLinks'), out.textContent);
+      if (!/^Lỗi AI/.test(out.textContent)) $('cxAssistLinks').insertAdjacentHTML('beforeend', FastAI.sourcesHtml(FastAI.lastSources()));
     }
 
     // ---------- Nguồn: link web / YouTube / Drive, video, âm thanh, Word, Excel, DXF ----------
