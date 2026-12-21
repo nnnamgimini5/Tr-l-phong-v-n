@@ -1495,7 +1495,7 @@ const SafeTTS = {
     <section id="tab-handbook" class="tab-panel">
       <div class="card">
         <div class="card-title">📚 Cẩm Nang Thực Chiến (100% Offline)</div>
-        <input type="text" id="hbSearchInput" placeholder="🔎 Tìm nhanh tình huống, điều luật, từ khóa (VD: PCCC, VO, 175, R28)..." style="margin-bottom:10px;" />
+        <input type="text" id="hbSearchInput" placeholder="🔎 Tìm nhanh tình huống, điều luật, từ khóa (VD: PCCC, VO, 217, R28)..." style="margin-bottom:10px;" />
 
         <div class="subtab-row">
           <button type="button" class="btn btn-sm btn-primary hb-subbtn" data-hb="cards">⚡ 09 Thẻ Khó</button>
@@ -5385,7 +5385,7 @@ const SafeTTS = {
       bb7TypeChanged(); bb7RenderPeople(); bb7RenderTasks(); bb7Render(); bb7RenderHistory();
       if (bb7.summary) { $('bb7Summary').style.display = 'block'; $('bb7Summary').textContent = bb7.summary; }
     }
-    Object.assign(window, { bb7Save: bb7Save, bb7Set: bb7Set, bb7Add: bb7Add, bb7Del: bb7Del, bb7TypeChanged: bb7TypeChanged, bb7Summarize: bb7Summarize, bb7Make: bb7Make, bb7Speak: bb7Speak, bb7ToggleEdit: bb7ToggleEdit, bb7Word: bb7Word, bb7Print: bb7Print, bb7Share: bb7Share, bb7Heard: bb7Heard, bb7Judge: bb7Judge, bb7Apply: bb7Apply, bb7Restore: bb7Restore, bb7Pick: bb7Pick, bb7Review: bb7Review, bb7ClearPhotos: bb7ClearPhotos, bb7SpeakFixes: bb7SpeakFixes, bgmToggle: bgmToggle, bgmVol: bgmVol, bgmOwn: bgmOwn, shareApps: shareApps, bb7State: function () { return bb7; }, bb7Html: function () { return bb7Html(true); } });
+    Object.assign(window, { bb7Save: bb7Save, bb7Set: bb7Set, bb7Add: bb7Add, bb7Del: bb7Del, bb7TypeChanged: bb7TypeChanged, bb7Summarize: bb7Summarize, bb7Make: bb7Make, bb7Speak: bb7Speak, bb7ToggleEdit: bb7ToggleEdit, bb7Word: bb7Word, bb7Print: bb7Print, bb7Share: bb7Share, bb7Heard: bb7Heard, bb7Judge: bb7Judge, bb7Apply: bb7Apply, bb7Restore: bb7Restore, bb7Pick: bb7Pick, bb7Review: bb7Review, bb7ClearPhotos: bb7ClearPhotos, bb7SpeakFixes: bb7SpeakFixes, bgmToggle: bgmToggle, bgmVol: bgmVol, bgmOwn: bgmOwn, shareApps: shareApps, bb7State: function () { return bb7; }, bb7Init: bb7Init, bb7Html: function () { return bb7Html(true); } });
 
     function initApp() {
       AudioController.initVoices();
